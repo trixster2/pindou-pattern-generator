@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拼豆图纸生成器</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo"></span>
+    <h1>拼豆图纸生成器</h1>
+    <span class="sub" id="aiBadge">AI 权重检测中…</span>
+  </div>
+  <div class="acts">
+    <button id="btnTheme" class="ghost icon" title="深色模式 (T)" aria-label="切换深色模式"></button>
+    <button id="btnUndo" title="撤销 (Ctrl+Z)" disabled>撤销</button>
+    <button id="btnRedo" title="重做 (Ctrl+Y)" disabled>重做</button>
+    <span class="sep"></span>
+    <button id="btnExportPng">导出图纸 PNG</button>
+    <button id="btnExportSvg">导出 SVG</button>
+    <button id="btnExportPixel" title="1 格 = 1 像素，透明底，无网格/色号">导出像素图</button>
+    <button id="btnExportPrint">导出 1:1 打印图</button>
+    <button id="btnExportCsv">用豆清单 CSV</button>
+    <button id="btnSave">保存工程</button>
+    <button id="btnLoad">打开工程</button>
+    <button id="btnPrint" class="primary">打印</button>
+    <input type="file" id="fileLoad" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============ 左栏：参数 ============ -->
+  <aside class="side left" id="sideLeft">
+
+    <section class="card">
+      <h2>① 输入</h2>
+      <div class="drop" id="drop">
+        <b>点击 / 拖拽 / 粘贴图片</b>
+        <span>支持 PNG · JPG · WebP · GIF，本地处理不上传</span>
+      </div>
+      <input type="file" id="fileImg" accept="image/*" hidden>
+      <div class="row gap">
+        <button id="btnSample" class="ghost">用示例图</button>
+        <button id="btnCrop" class="ghost" disabled>裁剪</button>
+        <button id="btnClear" class="ghost" disabled>清空</button>
+      </div>
+      <div class="srcwrap">
+        <canvas id="srcPreview" width="260" height="260"></canvas>
+        <div class="srcmeta" id="srcMeta">未载入图片</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>② AI 像素化 <small>可选 · 本地权重</small></h2>
+      <div class="row gap">
+        <button id="btnAiArt" class="accent" disabled>图片 → 像素画</button>
+        <select id="aiSize" title="输出格数">
+          <option value="32">32×32</option>
+          <option value="64">64×64</option>
+        </select>
+      </div>
+      <p class="hint">OutlineNet 切轮廓 + 自适应调色板填色，背景自动透明。适合照片、复杂图。</p>
+      <div class="row gap">
+        <input type="text" id="t2pText" placeholder="文生像素画：心 / 苹果 / cat …" list="t2pList">
+        <button id="btnT2P" class="accent">生成</button>
+      </div>
+      <datalist id="t2pList"></datalist>
+      <p class="hint" id="t2pHint">Text2Pixel 权重，73 个概念，中英皆可。</p>
+    </section>
+
+    <section class="card">
+      <h2>③ 图纸尺寸</h2>
+      <div class="row gap">
+        <label class="fld">宽<input type="number" id="cols" min="1" max="600" value="52"></label>
+        <label class="fld">高<input type="number" id="rows" min="1" max="600" value="52"></label>
+        <label class="chk"><input type="checkbox" id="lockRatio" checked>锁比例</label>
+      </div>
+      <div class="chips" id="sizePresets"></div>
+      <label class="fld full">适应方式
+        <select id="fitMode">
+          <option value="contain">完整显示（留白）</option>
+          <option value="cover" selected>裁切填满</option>
+          <option value="stretch">拉伸变形</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>④ 图像处理</h2>
+      <label class="fld full">背景去除
+        <select id="bgMode">
+          <option value="auto" selected>自动（四角泛洪抠底）</option>
+          <option value="alpha">按透明度</option>
+          <option value="white">去掉近白底</option>
+          <option value="none">不去背景</option>
+        </select>
+      </label>
+      <div class="slider"><span>亮度</span><input type="range" id="adjB" min="-60" max="60" value="0"><em id="adjBv">0</em></div>
+      <div class="slider"><span>对比度</span><input type="range" id="adjC" min="-60" max="60" value="0"><em id="adjCv">0</em></div>
+      <div class="slider"><span>饱和度</span><input type="range" id="adjS" min="-100" max="100" value="0"><em id="adjSv">0</em></div>
+      <div class="slider"><span>抠底容差</span><input type="range" id="bgTol" min="0" max="120" value="36"><em id="bgTolv">36</em></div>
+    </section>
+
+    <section class="card">
+      <h2>⑤ 色板</h2>
+      <label class="fld full">品牌
+        <select id="brand"></select>
+      </label>
+      <label class="fld full" id="setWrap">套装
+        <select id="set"></select>
+      </label>
+      <div class="row wrap gap4" id="specialFilters"></div>
+      <div class="row gap" style="margin-top:6px">
+        <input type="color" id="customColor" value="#ff6b6b" title="自定义颜色">
+        <button id="btnAddCustom" class="ghost">加入色板</button>
+        <span class="hint" id="customMeta"></span>
+      </div>
+      <div class="swatches" id="swatches"></div>
+      <div class="row gap">
+        <button id="btnResetEx" class="ghost">恢复全部色号</button>
+        <span class="hint" id="palMeta"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>⑥ 匹配与精简</h2>
+      <label class="fld full">色差算法
+        <select id="algo"></select>
+      </label>
+      <label class="fld full">取色方式
+        <select id="pickMode">
+          <option value="smart" selected>智能（边缘保主色，推荐）</option>
+          <option value="dominant">主导色（色块分明，适合卡通/Logo）</option>
+          <option value="mean">平均色（过渡柔和，适合照片）</option>
+          <option value="median">中位色（抗噪点）</option>
+        </select>
+      </label>
+      <label class="fld full">抖动
+        <select id="dither">
+          <option value="none" selected>不抖动（色块干净）</option>
+          <option value="floyd">Floyd–Steinberg（照片渐变）</option>
+          <option value="bayer">有序抖动（规则纹理）</option>
+        </select>
+      </label>
+      <div class="slider" id="ditherWrap"><span>抖动强度</span><input type="range" id="ditherS" min="0" max="100" value="60"><em id="ditherSv">60%</em></div>
+      <label class="fld full">限色方式
+        <select id="mergeMode">
+          <option value="kmeans" selected>K-Means 聚类（全局最优，推荐）</option>
+          <option value="greedy">贪心合并（先并用量最少的）</option>
+        </select>
+      </label>
+      <div class="slider"><span>颜色上限</span><input type="range" id="maxColors" min="2" max="64" value="24"><em id="maxColorsV">24</em></div>
+      <div class="slider"><span>去杂色</span><input type="range" id="despeckle" min="1" max="12" value="2"><em id="despeckleV">&lt;2 格</em></div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="stray" checked>去单像素杂点</label>
+    </section>
+
+    <section class="card">
+      <h2>⑦ 物理属性</h2>
+      <label class="fld full">豆径
+        <select id="beadKey"></select>
+      </label>
+      <label class="fld full">拼板规格
+        <select id="boardId"></select>
+      </label>
+      <label class="fld full">材质
+        <select id="materialKey"></select>
+      </label>
+      <div class="slider"><span>熨烫收缩</span><input type="range" id="shrink" min="0" max="10" value="0"><em id="shrinkV">0%</em></div>
+      <div class="slider"><span>摆放速度</span><input type="range" id="rate" min="5" max="200" value="25"><em id="rateV">25 颗/分</em></div>
+    </section>
+
+  </aside>
+
+  <!-- ============ 中间：画布 ============ -->
+  <section class="stage">
+    <div class="toolbar">
+      <div class="seg" id="viewSeg">
+        <button data-v="pattern" class="on">图纸</button>
+        <button data-v="bead">豆子</button>
+        <button data-v="ironed">熨烫后</button>
+        <button data-v="flat">色块</button>
+      </div>
+      <div class="seg" id="toolSeg">
+        <button data-t="none" class="on" title="只查看">查看</button>
+        <button data-t="brush" title="画笔 (B)">画笔</button>
+        <button data-t="eraser" title="橡皮 (E)">橡皮</button>
+        <button data-t="pick" title="吸管 (I)">吸管</button>
+        <button data-t="fill" title="填充 (G)">填充</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="mirrorH">左右镜像</label>
+      <label class="chk"><input type="checkbox" id="mirrorV">上下镜像</label>
+      <label class="chk"><input type="checkbox" id="showCodes" checked>色号</label>
+      <label class="chk"><input type="checkbox" id="showGrid" checked>网格</label>
+      <label class="chk"><input type="checkbox" id="showCoords" checked>坐标</label>
+      <label class="chk"><input type="checkbox" id="showBoards" checked>分板线</label>
+      <div class="zoom">
+        <button id="btnZoomOut">−</button>
+        <input type="range" id="zoom" min="1" max="60" value="20">
+        <button id="btnZoomIn">＋</button>
+        <span id="zoomV">20px</span>
+        <button id="btnFit">适应</button>
+      </div>
+    </div>
+    <div class="canvaswrap" id="canvasWrap">
+      <canvas id="stageCanvas" tabindex="0" aria-label="拼豆图纸画布：方向键移动光标，空格落笔，Delete 擦除"></canvas>
+      <div class="empty" id="emptyHint">
+        <b>还没有图纸</b>
+        <span>左侧上传图片，或点「用示例图」</span>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span id="stSize">—</span>
+      <span id="stBeads">—</span>
+      <span id="stColors">—</span>
+      <span id="stDelta">—</span>
+      <span id="stHover"></span>
+    </div>
+  </section>
+
+  <!-- ============ 右栏：结果 ============ -->
+  <aside class="side right" id="sideRight">
+    <section class="card">
+      <h2>成品参数</h2>
+      <div class="kv" id="physBox"></div>
+    </section>
+
+    <section class="card">
+      <h2>熨烫建议</h2>
+      <div class="kv" id="ironBox"></div>
+    </section>
+
+    <section class="card grow">
+      <h2>用豆清单 <small id="bomMeta"></small></h2>
+      <div class="bomtools">
+        <button id="btnMarkAll" class="ghost">全部标为已拼</button>
+        <button id="btnClearDone" class="ghost">清除标记</button>
+      </div>
+      <div class="bom" id="bom"></div>
+      <p class="hint">点色块 = 只看这一色；点数量 = 标记已拼完。</p>
+    </section>
+  </aside>
+</main>
+
+<!-- 裁剪弹窗 -->
+<div class="modal" id="cropModal" hidden>
+  <div class="modalbox">
+    <h3>裁剪</h3>
+    <div class="cropstage"><canvas id="cropCanvas" width="520" height="520"></canvas></div>
+    <div class="row gap end">
+      <button id="btnCropCancel" class="ghost">取消</button>
+      <button id="btnCropApply" class="primary">应用裁剪</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/palettes.js"></script>
+<script src="js/core.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
