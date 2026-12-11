@@ -8,6 +8,8 @@
 ![界面截图](docs/screenshot.png)
 ![深色模式](docs/screenshot-dark.png)
 
+**在线试用（静态版，AI 功能需本地服务）：<https://trixster2.github.io/pindou-pattern-generator/>**
+
 ## 是什么
 
 把任意图片转成**可以照着摆豆子的拼豆图纸**：自动抠背景、按真实品牌色号取色、限色去杂点、
@@ -128,7 +130,7 @@ pindou/
 
 ```bash
 node tests/core.test.js          # 纯函数单测，无需浏览器
-python tests/e2e.py              # 需要先启动 server.py，并安装 playwright
+python tests/e2e.py              # 需要先启动 server.py，并安装 playwright 与 pillow
 ```
 
 端到端测试覆盖：首屏、明暗主题、示例图生成、换品牌/套装、豆径与拼板、四种视图、
