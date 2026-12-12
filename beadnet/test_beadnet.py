@@ -29,6 +29,19 @@ def test_fg_requires_mask():
     except ValueError: pass
 def test_empty_no_crash():
     g=np.full((10,10),-1); assert check(g)['beads']==0
+def test_check_counts_articulation():
+    g=np.full((5,9),-1); g[1:4,1:4]=1; g[2,4]=1; g[1:4,5:8]=1
+    assert check(g)['articulation_count']>=1
+def test_full_color_noise():
+    from beadnet.labelgen import inject_color_noise
+    g=np.zeros((10,10),int); g2,log=inject_color_noise(g,random.Random(0))
+    assert log['changed']>0 and log['colors_after']>1
+def test_small_grid_no_crash():
+    for n in (1,2):
+        g=np.zeros((n,n),int); inject_isolated(g,random.Random(0))
+def test_tie_fill_deterministic():
+    g=np.array([[1,2,1],[2,-1,2],[1,2,1]])
+    results={repair(g)[0][1,1] for _ in range(5)}; assert len(results)==1
 if __name__=='__main__':
     for n,f in list(globals().items()):
         if n.startswith('test_'): f(); print('PASS',n)

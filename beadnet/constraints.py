@@ -19,7 +19,7 @@ def components(fg):
                 sizes.append(n)
     return ids,sizes
 def articulation(fg):
-    """Tarjan articulation points on 4-neighbor grid graph, iterative DFS."""
+    """Tarjan articulation points on 4-neighbor grid graph, recursive DFS."""
     H,W=fg.shape; disc=np.full((H,W),-1,int); low=np.zeros((H,W),int)
     out=np.zeros_like(fg); timer=[0]
     import sys as _s; _s.setrecursionlimit(100000)
@@ -43,7 +43,7 @@ def check(grid,per_cell=False):
     fg=grid>=0; neigh=_neigh(fg)
     isolated=fg&(neigh==0); endpoint=fg&(neigh==1)
     ids,sizes=components(fg)
-    art=articulation(fg) if per_cell else np.zeros_like(fg)
+    art=articulation(fg)
     colors=len(set(grid[fg].tolist())) if fg.any() else 0
     r=dict(beads=int(fg.sum()),colors=colors,isolated=int(isolated.sum()),
            endpoint_count=int(endpoint.sum()),articulation_count=int(art.sum()),
@@ -67,7 +67,7 @@ def repair(grid):
         fg=g>=0; neigh=_neigh(fg)
         for y,x in zip(*np.where((~fg)&(neigh==4))):  # strict enclosed hole only
             vals=[g[y+dy,x+dx] for dy,dx in [(1,0),(-1,0),(0,1),(0,-1)]]
-            new=int(max(set(vals),key=vals.count))
+            new=int(sorted(set(vals),key=lambda v:(-vals.count(v),v))[0])  # tie: smallest index
             changes.append(dict(operation='fill_enclosed_hole',position=[int(y),int(x)],
                                 old_color=-1,new_color=new))
             g[y,x]=new; acted=True
