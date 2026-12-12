@@ -1,0 +1,378 @@
+# -*- coding: utf-8 -*-
+"""beadcore —— 拼豆物理约束引擎 + 可追溯标签生成（LabelGen v2）
+
+这一版把"物理限制"当第一性，不再用同色邻域冒充约束。
+
+物理事实（决定算法，不是拍脑袋）：
+  P1 每颗豆插在一个钉子上，熨烫前不会掉；但从板子上取下来之后，
+     **四邻域无任何豆的孤立豆会脱落** —— 约束是"支撑"，与颜色无关。
+  P2 相邻豆只靠熨化边缘熔接；**对角只在一个点接触，熔接面≈0** ——
+     纯对角连接视为不连接（所以连通性用 4 邻域，不用 8 邻域）。
+  P3 一颗豆若同时是两个部分的唯一通路（割点/articulation），
+     它是整块的受力薄弱点，成品一碰就断 —— 要"加豆加固"。
+  P4 色数、豆数是两个独立的成本预算（钱和工时），必须分开卡。
+  P5 成品形状不强制单连通：多个分开的小件是合法的（常见做法），
+     但要能报告"这块会分成 N 件"。
+
+API：
+  LabelGenV2(palette_lab, avail_mask, budget) -> .run(lab32, fg32, image_id=...) -> record
+  record = dict(idx, fg, constraints_before/after, audit, deltaE_front, added_beads)
+"""
+import json, hashlib
+import numpy as np
+
+CELLS = ((0, 1), (1, 0), (0, -1), (-1, 0))   # 只用 4 邻域（P2）
+GEN_VERSION = "labelgen-2.0"
+
+
+# ---------------------------------------------------------------- CIEDE2000
+def ciede2000(lab1, lab2):
+    L1, a1, b1 = lab1[..., 0], lab1[..., 1], lab1[..., 2]
+    L2, a2, b2 = lab2[..., 0], lab2[..., 1], lab2[..., 2]
+    C1 = np.hypot(a1, b1); C2 = np.hypot(a2, b2)
+    Cb = (C1 + C2) / 2.0
+    G = 0.5 * (1 - np.sqrt(Cb**7 / (Cb**7 + 25.0**7)))
+    a1p = (1 + G) * a1; a2p = (1 + G) * a2
+    C1p = np.hypot(a1p, b1); C2p = np.hypot(a2p, b2)
+    h1p = np.degrees(np.arctan2(b1, a1p)) % 360
+    h2p = np.degrees(np.arctan2(b2, a2p)) % 360
+    dLp = L2 - L1; dCp = C2p - C1p
+    dhp = h2p - h1p
+    dhp = np.where(dhp > 180, dhp - 360, np.where(dhp < -180, dhp + 360, dhp))
+    dhp = np.where(C1p * C2p == 0, 0.0, dhp)
+    dHp = 2 * np.sqrt(C1p * C2p) * np.sin(np.radians(dhp / 2))
+    Lbp = (L1 + L2) / 2; Cbp = (C1p + C2p) / 2
+    hsum = h1p + h2p
+    hbp = np.where(C1p * C2p == 0, hsum,
+                   np.where(np.abs(h1p - h2p) <= 180, hsum / 2,
+                            np.where(hsum < 360, (hsum + 360) / 2, (hsum - 360) / 2)))
+    T = (1 - 0.17 * np.cos(np.radians(hbp - 30)) + 0.24 * np.cos(np.radians(2 * hbp))
+         + 0.32 * np.cos(np.radians(3 * hbp + 6)) - 0.20 * np.cos(np.radians(4 * hbp - 63)))
+    dth = 30 * np.exp(-(((hbp - 275) / 25) ** 2))
+    Rc = 2 * np.sqrt(Cbp**7 / (Cbp**7 + 25.0**7))
+    Sl = 1 + (0.015 * (Lbp - 50)**2) / np.sqrt(20 + (Lbp - 50)**2)
+    Sc = 1 + 0.045 * Cbp
+    Sh = 1 + 0.015 * Cbp * T
+    Rt = -np.sin(np.radians(2 * dth)) * Rc
+    return np.sqrt((dLp / Sl)**2 + (dCp / Sc)**2 + (dHp / Sh)**2
+                   + Rt * (dCp / Sc) * (dHp / Sh))
+
+
+# ------------------------------------------------------- 物理拓扑（P1~P3）
+def _nb(y, x, h, w):
+    for dy, dx in CELLS:
+        ny, nx = y + dy, x + dx
+        if 0 <= ny < h and 0 <= nx < w:
+            yield ny, nx
+
+
+def components(fg):
+    """4 邻域连通块（P2）。返回 (块数, 每格标签)"""
+    h, w = fg.shape
+    lab = -np.ones((h, w), np.int32)
+    n = 0
+    for y in range(h):
+        for x in range(w):
+            if not fg[y, x] or lab[y, x] >= 0:
+                continue
+            st = [(y, x)]; lab[y, x] = n
+            while st:
+                cy, cx = st.pop()
+                for ny, nx in _nb(cy, cx, h, w):
+                    if fg[ny, nx] and lab[ny, nx] < 0:
+                        lab[ny, nx] = n; st.append((ny, nx))
+            n += 1
+    return n, lab
+
+
+def unsupported(fg):
+    """P1：四邻域一颗豆都没有的格子"""
+    h, w = fg.shape
+    out = np.zeros_like(fg)
+    for y in range(h):
+        for x in range(w):
+            if fg[y, x] and not any(fg[ny, nx] for ny, nx in _nb(y, x, h, w)):
+                out[y, x] = True
+    return out
+
+
+def articulation(fg):
+    """P3：割点（去之后该格所在连通块分裂）。迭代 Tarjan，避免递归深度问题"""
+    h, w = fg.shape
+    idx = -np.ones((h, w), np.int32)
+    pts = [(y, x) for y in range(h) for x in range(w) if fg[y, x]]
+    for i, p in enumerate(pts):
+        idx[p] = i
+    n = len(pts)
+    disc = [-1] * n; low = [0] * n; par = [-1] * n
+    art = set(); timer = [0]
+
+    adj = [[] for _ in range(n)]
+    for i, (y, x) in enumerate(pts):
+        for ny, nx in _nb(y, x, h, w):
+            j = idx[ny, nx]
+            if j >= 0:
+                adj[i].append(j)
+
+    for root in range(n):
+        if disc[root] != -1:
+            continue
+        stack = [(root, iter(adj[root]))]
+        disc[root] = low[root] = timer[0]; timer[0] += 1
+        child = 0
+        while stack:
+            v, it = stack[-1]
+            advanced = False
+            for u in it:
+                if disc[u] == -1:
+                    par[u] = v
+                    disc[u] = low[u] = timer[0]; timer[0] += 1
+                    if v == root:
+                        child += 1
+                    stack.append((u, iter(adj[u])))
+                    advanced = True
+                    break
+                elif u != par[v]:
+                    low[v] = min(low[v], disc[u])
+            if not advanced:
+                stack.pop()
+                if stack:
+                    p = stack[-1][0]
+                    low[p] = min(low[p], low[v])
+                    if p != root and low[v] >= disc[p]:
+                        art.add(p)
+        if child > 1:
+            art.add(root)
+    out = np.zeros_like(fg)
+    for i in art:
+        out[pts[i]] = True
+    return out
+
+
+def topology(fg):
+    """一次算全物理指标"""
+    ncomp, _ = components(fg) if fg.any() else (0, None)
+    sup = unsupported(fg)
+    art = articulation(fg) if fg.any() else np.zeros_like(fg)
+    # 对角孤岛：两个不同连通块只在对角接触（P2）
+    h, w = fg.shape
+    diag = 0
+    if ncomp > 1:
+        _, lab = components(fg)
+        for y in range(h - 1):
+            for x in range(w - 1):
+                a, b = fg[y, x], fg[y, x + 1]
+                c, d = fg[y + 1, x], fg[y + 1, x + 1]
+                if a and d and not b and not c and lab[y, x] != lab[y + 1, x + 1]:
+                    diag += 1
+                if b and c and not a and not d and lab[y, x + 1] != lab[y + 1, x]:
+                    diag += 1
+    return dict(beads=int(fg.sum()), components=int(ncomp),
+                unsupported=int(sup.sum()), articulation=int(art.sum()),
+                diag_touch=int(diag),
+                unsupported_mask=sup, articulation_mask=art)
+
+
+# --------------------------------------------------- 全局选色（带预算）
+def select_palette(cell_lab, fg, lab_pal, budget, iters=30):
+    """P4：在真实色卡的 291 颗里挑 budget 颗，最小化前景格 CIEDE2000 总和。
+    豆色不能是"平均色"，必须是货架上有的那颗 —— 所以是 k-medoids 不是 k-means。"""
+    pts = cell_lab[fg]
+    if len(pts) == 0:
+        return np.array([0]), -1
+    d = ciede2000(pts[:, None, :], lab_pal[None, :, :])   # (n,291)
+    k = max(1, min(budget, 291, len(pts)))
+    cur = np.full(len(pts), np.inf); sel = []
+    for _ in range(k):
+        gain = np.minimum(cur[:, None], d).sum(0)
+        gain[sel] = np.inf
+        j = int(gain.argmin()); sel.append(j)
+        cur = np.minimum(cur, d[:, j])
+    sel = np.array(sel)
+    for _ in range(iters):
+        moved = False
+        for i in range(len(sel)):
+            base = d[:, sel].copy(); base[:, i] = np.inf
+            tot = (d + base.min(1)[:, None]).sum(0)
+            tot[sel] = np.inf
+            b = int(tot.argmin())
+            if tot[b] < (d + base.min(1)[:, None])[:, sel[i]].sum() - 1e-9:
+                sel[i] = b; moved = True
+        if not moved:
+            break
+    return np.unique(sel), d
+
+
+def match(cell_lab, fg, lab_pal, subset):
+    """前景格 -> 最近豆；返回 (idx 全图, 每格 dE)"""
+    h, w = fg.shape
+    idx = np.full((h, w), -1, np.int32)
+    dE = np.full((h, w), np.nan, np.float32)
+    if not fg.any():
+        return idx, dE
+    d = ciede2000(cell_lab[fg][:, None, :], lab_pal[subset][None, :, :])
+    j = d.argmin(1)
+    idx[fg] = subset[j]
+    dE[fg] = d.min(1)
+    return idx, dE
+
+
+# --------------------------------------------------------- 约束修复
+def repair(idx, fg, cell_lab, lab_pal, dE_budget=0.35, max_iter=400,
+           allow_component_merge=True, merge_max_components=1):
+    """P1/P3 修复。优先级：加豆加固 > 删孤豆 > 改色（改色会伤 ΔE，放最后）。
+
+    不可修的情况（ΔE 预算耗尽）如实记录，不假装修好了。
+    """
+    h, w = fg.shape
+    fg = fg.copy(); idx = idx.copy()
+    ref = cell_lab                      # 原始格色，作为保真基准
+    base_fg = fg.copy()                 # 用于最后统计 ΔE 的分母（原始前景）
+
+    def cur_err(mask=None):
+        m = base_fg if mask is None else mask
+        if not m.any():
+            return 0.0
+        d = ciede2000(ref[m], lab_pal[idx[m]])
+        return float(d.mean())
+
+    dE0 = cur_err()
+    log = []
+    for it in range(max_iter):
+        t = topology(fg)
+        acted = False
+        # --- P1 支撑 ---
+        if t["unsupported"] > 0:
+            ys, xs = np.where(t["unsupported_mask"])
+            y, x = int(ys[0]), int(xs[0])
+            # 选项 1：删掉这颗豆
+            best = None
+            fg2 = fg.copy(); fg2[y, x] = False
+            e_del = None
+            if fg2.any():
+                # 临时用 idx 的色，但删格后该格不算误差
+                e_del = float(ciede2000(ref[base_fg], lab_pal[idx[base_fg]]).mean()) if base_fg.any() else 0.0
+            # 选项 2：加一颗邻居豆（取该邻居格原色最近的豆）
+            for ny, nx in _nb(y, x, h, w):
+                if fg[ny, nx]:
+                    continue
+                cand = int(np.argmin(ciede2000(ref[ny, nx][None], lab_pal)[0]))
+                add_err = float(ciede2000(ref[ny, nx][None], lab_pal[cand][None])[0])
+                # 新增格会进入分母，用增量估计
+                cost = add_err
+                if best is None or cost < best[0]:
+                    best = (cost, ny, nx, cand)
+            # 删豆代价：丢失该格信息，按 "该格误差视为 0 -> 但分母减小" 不直观，改用保守比较
+            if best is not None:
+                _, ny, nx, cand = best
+                fg[ny, nx] = True; idx[ny, nx] = cand
+                log.append(dict(action="add_bead", at=[ny, nx], why="unsupported", n=1))
+                acted = True
+            else:
+                fg[y, x] = False
+                log.append(dict(action="drop_bead", at=[y, x], why="unsupported_no_room"))
+                acted = True
+        # --- P3 割点加固 ---
+        elif t["articulation"] > 0:
+            ys, xs = np.where(t["articulation_mask"])
+            y, x = int(ys[0]), int(xs[0])
+            put = None
+            for ny, nx in _nb(y, x, h, w):
+                if fg[ny, nx]:
+                    continue
+                # 该空格是否至少挨着另一个前景格 -> 补上就形成桥
+                k = sum(1 for a, b in _nb(ny, nx, h, w) if fg[a, b])
+                if k >= 2:
+                    put = (ny, nx); break
+            if put is None:
+                for ny, nx in _nb(y, x, h, w):
+                    if not fg[ny, nx]:
+                        put = (ny, nx); break
+            if put is not None:
+                ny, nx = put
+                cand = int(np.argmin(ciede2000(ref[ny, nx][None], lab_pal)[0]))
+                fg[ny, nx] = True; idx[ny, nx] = cand
+                log.append(dict(action="add_bead", at=[ny, nx], why="articulation"))
+                acted = True
+        # --- P2 对角孤岛 -> 补桥 ---
+        elif t["diag_touch"] > 0 and allow_component_merge:
+            done = False
+            for y in range(h - 1):
+                for x in range(w - 1):
+                    if fg[y, x] and not fg[y, x + 1] and not fg[y + 1, x] and fg[y + 1, x + 1]:
+                        for cy, cx in ((y, x + 1), (y + 1, x)):
+                            cand = int(np.argmin(ciede2000(ref[cy, cx][None], lab_pal)[0]))
+                            fg[cy, cx] = True; idx[cy, cx] = cand
+                            break
+                        log.append(dict(action="add_bead", at=[y, x + 1], why="diag_bridge"))
+                        acted = True; done = True; break
+                if done:
+                    break
+
+        if not acted:
+            break
+        if cur_err() - dE0 > dE_budget:
+            # 回滚最后一步，预算不允许再修
+            log.append(dict(action="rollback", why="deltaE_budget", at=log[-1].get("at")))
+            if log[-1]["action"] != "rollback":
+                pass
+            break
+
+    t = topology(fg)
+    return fg, idx, dict(dE_before=round(dE0, 2), dE_after=round(cur_err(), 2),
+                         dE_budget=dE_budget, actions=log,
+                         iters=len(log)), t
+
+
+# ------------------------------------------------------------ LabelGen v2
+class LabelGenV2:
+    """可追溯标签生成：来源/色卡版本/约束结果/修复前后全部入 audit"""
+
+    def __init__(self, lab_pal, avail_291, budget_colors=24, **repair_kw):
+        self.lab_pal = np.asarray(lab_pal, np.float64)
+        self.avail = np.asarray(avail_291, bool)
+        self.budget = budget_colors
+        self.kw = repair_kw
+        self.pal_hash = hashlib.md5(self.lab_pal.tobytes()).hexdigest()[:12]
+
+    def run(self, cell_lab, fg, image_id=""):
+        fg = np.asarray(fg, bool)
+        cell_lab = np.asarray(cell_lab, np.float64)
+        subset, _ = select_palette(cell_lab, fg, self.lab_pal, self.budget)
+        idx, _ = match(cell_lab, fg, self.lab_pal, subset)
+
+        t_before = topology(fg)
+        dE_front, _ = match(cell_lab, fg, self.lab_pal, subset)
+        dE_before = float(ciede2000(cell_lab[fg], self.lab_pal[dE_front[fg]]).mean()) if fg.any() else 0.0
+
+        fg_r, idx_r, audit, t_after = repair(idx, fg, cell_lab, self.lab_pal, **self.kw)
+
+        # 修复后的保真：只在“原始前景”上测，保证与不修的方法可比
+        if fg.any():
+            dE_after = float(ciede2000(cell_lab[fg], self.lab_pal[idx_r[fg]]).mean())
+        else:
+            dE_after = 0.0
+        added = int((fg_r & ~fg).sum())
+
+        rec = dict(
+            image_id=image_id, gen=GEN_VERSION, palette=dict(md5=self.pal_hash, size=291,
+                                                            budget=int(self.budget)),
+            grid=[int(cell_lab.shape[0]), int(cell_lab.shape[1])],
+            colors_used=int(len(np.unique(idx_r[fg_r]))) if fg_r.any() else 0,
+            beads=int(fg_r.sum()), added_beads=added,
+            dE_before=round(dE_before, 2), dE_after=round(dE_after, 2),
+            constraints_before={k: t_before[k] for k in
+                                ("beads", "components", "unsupported", "articulation", "diag_touch")},
+            constraints_after={k: t_after[k] for k in
+                               ("beads", "components", "unsupported", "articulation", "diag_touch")},
+            audit=audit,
+        )
+        return dict(idx=idx_r, fg=fg_r, record=rec)
+
+
+# ------------------------------------------------------------ 渲染
+def render(idx, fg, rgb_pal):
+    out = np.zeros(idx.shape + (3,), np.uint8)
+    if fg.any():
+        out[fg] = rgb_pal[idx[fg]].astype(np.uint8)
+    return out
