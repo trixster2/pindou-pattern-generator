@@ -10,11 +10,14 @@ import os
 import numpy as np
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CANDIDATES = [
-    os.path.join(ROOT, "beadformer-weights"),
-    os.path.join(ROOT, "assets"),
-    os.path.join(ROOT, "beadformer", "assets"),
-]
+_PARENTS = [ROOT, os.path.dirname(ROOT)]
+CANDIDATES = []
+for _p in _PARENTS:
+    CANDIDATES += [
+        os.path.join(_p, "beadformer-weights"),   # 开发目录（beadnet/ 下）
+        os.path.join(_p, "assets"),               # beadformer/ 内联资产
+        os.path.join(_p, "beadformer", "assets"),  # 仓库克隆：<repo>/beadformer/assets
+    ]
 
 
 def find(name):

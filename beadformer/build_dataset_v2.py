@@ -222,8 +222,11 @@ def main():
                                  Image.LANCZOS)
                 ox = rng.randint(0, max(0, IN - f2.size[0]))
                 oy = rng.randint(0, max(0, IN - f2.size[1]))
+                # 关键（审核 P0-2）：不能用 layer.paste(f2, pos, f2) —— 用自身 alpha
+                # 当蒙版会把半透明边缘的 alpha 乘成 a²、RGB 同时被压暗，fg 也会收缩。
+                # 正确做法是透明画布上 alpha_composite，alpha 保持原值。
                 layer = Image.new("RGBA", (IN, IN), (0, 0, 0, 0))
-                layer.paste(f2, (ox, oy), f2)      # 用自身 alpha 做蒙版，保留真实轮廓
+                layer.alpha_composite(f2, (ox, oy))
                 comp = Image.alpha_composite(bg.convert("RGBA"), layer)
                 # fg 直接取 layer 的 alpha（= 贴图真实轮廓），缩到 32
                 cov = np.array(layer.resize((GRID, GRID), Image.BOX))[..., 3]

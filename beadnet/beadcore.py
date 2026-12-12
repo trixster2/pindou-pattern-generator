@@ -182,20 +182,33 @@ def select_palette(cell_lab, fg, lab_pal, budget, iters=30, avail=None):
     if len(pts) == 0:
         return np.array([0]), -1
     d = ciede2000(pts[:, None, :], lab_pal[None, :, :])   # (n,291)
+    valid = np.ones(291, bool)
     if avail is not None:
-        avail = np.asarray(avail, bool)
-        assert avail.shape == (291,), f"avail shape {avail.shape}"
-        if not avail.any():
+        valid = np.asarray(avail, bool)
+        assert valid.shape == (291,), f"avail shape {valid.shape}"
+        if not valid.any():
             raise ValueError("avail 掩码为空，没有可用豆")
-        d[:, ~avail] = np.inf
-    n_avail = int(avail.sum()) if avail is not None else 291
+        d[:, ~valid] = np.inf
+    n_avail = int(valid.sum())
     k = max(1, min(budget, n_avail, len(pts)))
     cur = np.full(len(pts), np.inf); sel = []
     for _ in range(k):
         gain = np.minimum(cur[:, None], d).sum(0)
+        # 关键（审核 P0-1）：只在"可用色"里选。仅把 d 置 inf 不够 ——
+        # 一旦某格误差压到 0，min(cur,inf)=0 会让不可用色的 gain 也是 0，
+        # argmin 直接选到 0 号色，色卡约束被静默突破（扁平 emoji 极易触发）。
+        gain[~valid] = np.inf
         gain[sel] = np.inf
-        j = int(gain.argmin()); sel.append(j)
+        j = int(gain.argmin())
+        if not np.isfinite(gain[j]):
+            break                                   # 没有可用候选了
+        # 无增益提前停：再加一颗也降不动总误差
+        if sel and gain[j] >= cur.sum() - 1e-9:
+            break
+        sel.append(j)
         cur = np.minimum(cur, d[:, j])
+    if not sel:
+        sel = [int(np.where(valid)[0][0])]
     sel = np.array(sel)
     for _ in range(iters):
         moved = False
@@ -206,12 +219,13 @@ def select_palette(cell_lab, fg, lab_pal, budget, iters=30, avail=None):
             # 初版写成 (d + base_min).sum(0) 是错误公式：把"新误差"变成了"相加"，
             # 越优化越差（实测 20 组全部劣于贪心 919→1648）。
             tot = np.minimum(d, base_min[:, None]).sum(0)
+            tot[~valid] = np.inf                       # 交换也只能换成可用色
             tot[sel] = np.inf
             # 保持 sel[i] 不变时的总误差 = 所有已选色的最小值之和（不是 base_min.sum：
             # base_min 已排除 i，二者只在"别的色更近"时才相等，这是第二处坑）
             cur = float(d[:, sel].min(1).sum())
             b = int(tot.argmin())
-            if tot[b] < cur - 1e-9:
+            if np.isfinite(tot[b]) and tot[b] < cur - 1e-9:
                 sel[i] = b; moved = True
         if not moved:
             break
