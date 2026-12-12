@@ -1,62 +1,73 @@
-import json,hashlib,random,sys
+import json,hashlib,random,subprocess,base64,sys
+from pathlib import Path
 import numpy as np
 from PIL import Image
-sys.path.insert(0,'/home/hatch/workspace/beadnet')
-from constraints import check,repair
-GEN_VERSION='labelgen-0.1'
-def load_palette():
-    txt=open('/home/hatch/workspace/pindou-pattern-generator/web/js/palettes.js').read()
-    data=json.loads(txt.split('=',1)[1].strip().rstrip(';'))
-    mard=[b for b in data['brands'] if b['id']=='mard'][0]
-    cols=mard['colors']
-    codes=[c['c'] for c in cols]
-    lab=np.array([[c['L'],c['a'],c['b']] for c in cols],dtype=float)
-    return codes,lab,hashlib.md5(txt.encode()).hexdigest()[:8]
-CODES,PAL_LAB,PAL_VER=load_palette()
-# Lab conversion for CIEDE2000-lite (use Lab euclidean; core.js exact match used in product)
-def rgb2lab(rgb):
-    rgb=rgb/255.0
-    rgb=np.where(rgb>0.04045,((rgb+0.055)/1.055)**2.4,rgb/12.92)
-    M=np.array([[0.4124,0.3576,0.1805],[0.2126,0.7152,0.0722],[0.0193,0.1192,0.9505]])
-    xyz=rgb@M.T/ np.array([0.95047,1.0,1.08883])
-    f=np.where(xyz>0.008856,np.cbrt(xyz),7.787*xyz+16/116)
-    return np.stack([116*f[...,1]-16,500*(f[...,0]-f[...,1]),200*(f[...,1]-f[...,2])],axis=-1)
-def make_label(img_path,mask_path=None,grid=58,mode='full',mask_thr=0.5,seed=0):
-    img=Image.open(img_path).convert('RGB')
-    w,h=img.size; s=min(w,h); img=img.crop(((w-s)//2,(h-s)//2,(w+s)//2,(h+s)//2))
-    small=np.array(img.resize((grid,grid),Image.LANCZOS),dtype=float)
-    lab=rgb2lab(small.reshape(-1,3))
-    d=((lab[:,None,:]-PAL_LAB[None])**2).sum(-1)
-    idx=d.argmin(1).reshape(grid,grid)
-    if mode=='fg' and mask_path:
-        m=Image.open(mask_path).convert('L'); mw,mh=m.size; ms=min(mw,mh)
-        m=m.crop(((mw-ms)//2,(mh-ms)//2,(mw+ms)//2,(mh+ms)//2))
-        cov=np.array(m.resize((grid,grid),Image.BOX),dtype=float)/255.0
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from beadnet.constraints import check,repair,REPAIR_VERSION
+GEN_VERSION='labelgen-0.2'
+def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def core_quantize(img_rgba,grid,max_colors=None,cell=4):
+    req=dict(rgba_b64=base64.b64encode(img_rgba.tobytes()).decode(),
+             grid=grid,cell_size=cell,mode='mean',max_colors=max_colors)
+    out=subprocess.run(['node',str(ROOT/'beadnet/core_adapter.js')],
+        input=json.dumps(req),capture_output=True,text=True)
+    if out.returncode: raise RuntimeError(out.stderr[:500])
+    r=json.loads(out.stdout)
+    return np.array(r['idx']).reshape(grid,grid),np.array(r['delta']).reshape(grid,grid),r['codes']
+def inject_isolated(grid,rng):
+    g=grid.copy(); H,W=g.shape
+    for _ in range(200):
+        y,x=rng.randrange(1,H-1),rng.randrange(1,W-1)
+        if g[y,x]<0 and (g[y-1:y+2,x-1:x+2]<0).all():
+            g[y,x]=rng.randrange(291)
+            assert check(g)['isolated']>check(grid)['isolated']
+            return g,dict(op='inject_isolated',pos=[y,x])
+    return g,dict(op='inject_isolated',pos=None,failed=True)
+def break_bridge(grid,rng):
+    g=grid.copy(); fg=g>=0
+    from beadnet.constraints import articulation
+    ys,xs=np.where(articulation(fg))
+    if len(ys)==0: return g,dict(op='break_bridge',pos=None,failed=True)
+    i=rng.randrange(len(ys)); y,x=int(ys[i]),int(xs[i]); g[y,x]=-1
+    assert check(g)['components']>check(grid)['components']
+    return g,dict(op='break_bridge',pos=[y,x])
+def make_label(img_path,mask_path=None,grid=58,mode='full',mask_thr=0.5,seed=0,max_colors=12,split='train'):
+    if mode=='fg' and not mask_path: raise ValueError('mode=fg requires mask_path')
+    img=Image.open(img_path).convert('RGBA'); w,h=img.size; s=min(w,h)
+    box=((w-s)//2,(h-s)//2,(w+s)//2,(h+s)//2)
+    img=img.crop(box).resize((grid*4,grid*4),Image.LANCZOS)
+    idx,delta,codes=core_quantize(img,grid,max_colors=max_colors)
+    if mode=='fg':
+        m=Image.open(mask_path).convert('L')
+        if m.size!=(w,h): raise ValueError(f'mask size {m.size} != image {(w,h)}')
+        cov=np.array(m.crop(box).resize((grid,grid),Image.BOX),float)/255.0
         idx=np.where(cov>=mask_thr,idx,-1)
-    target=idx.copy()
-    # destructive augmentation
-    rng=random.Random(seed); corrupted=target.copy()
-    fg=np.argwhere(corrupted>=0)
-    for _ in range(max(1,len(fg)//200)):
-        y,x=fg[rng.randrange(len(fg))]; corrupted[y,x]=-1  # break
-    for _ in range(3):
-        y,x=rng.randrange(grid),rng.randrange(grid)
-        if corrupted[y,x]<0: corrupted[y,x]=rng.randrange(len(CODES))  # isolated
+    target=idx; rng=random.Random(seed); log=[]
+    corrupted,entry=inject_isolated(target,rng); log.append(entry)
+    corrupted,entry=break_bridge(corrupted,rng); log.append(entry)
     repaired,changes=repair(corrupted)
-    return dict(palette=dict(brand='mard',set=str(len(CODES)),version=PAL_VER),
+    pal=ROOT/'web/js/palettes.js'
+    return dict(palette=dict(brand='mard',set='291',palette_sha256=sha(pal)),
         grid=dict(width=grid,height=grid,empty_value=-1),
-        target=dict(color_indices=target.tolist()),
+        target=dict(color_indices=target.tolist(),delta=delta.tolist()),
         corrupted=dict(color_indices=corrupted.tolist()),
         repaired=dict(color_indices=repaired.tolist(),changes=changes),
-        risk=dict(target=check(target),corrupted=check(corrupted),repaired=check(repaired)),
-        metadata=dict(source_id=img_path,mask_id=mask_path,mode=mode,
-                      mask_threshold=mask_thr,generator_version=GEN_VERSION,seed=seed))
+        risk=dict(target=check(target,per_cell=True),corrupted=check(corrupted,per_cell=True),
+                  repaired=check(repaired,per_cell=True)),
+        metadata=dict(source_id=str(img_path),source_sha256=sha(img_path),
+            mask_id=str(mask_path) if mask_path else None,
+            mask_sha256=sha(mask_path) if mask_path else None,
+            mode=mode,mask_threshold=mask_thr,crop_box=list(box),
+            resize_method='LANCZOS',quantization_method='core.js quantize mean',
+            color_metric='CIEDE2000',max_colors=max_colors,split=split,
+            generator_version=GEN_VERSION,repair_version=REPAIR_VERSION,
+            seed=seed,augmentation_log=log))
 if __name__=='__main__':
     lab=make_label(sys.argv[1],grid=58,mode='full')
-    print('palette',lab['palette'])
-    print('target',lab['risk']['target'])
-    print('corrupted',lab['risk']['corrupted'])
-    print('repaired',lab['risk']['repaired'],'changes',lab['repaired']['changes'])
-    # determinism test
+    for k in ('target','corrupted','repaired'):
+        r=lab['risk'][k]; print(k,{x:r[x] for x in ('beads','colors','isolated','endpoint_count','components','risk_score')})
+    print('aug',lab['metadata']['augmentation_log'])
     lab2=make_label(sys.argv[1],grid=58,mode='full')
-    print('deterministic:',lab['target']==lab2['target'] and lab['corrupted']==lab2['corrupted'])
+    print('deterministic:',lab['target']['color_indices']==lab2['target']['color_indices']
+          and lab['corrupted']==lab2['corrupted'])

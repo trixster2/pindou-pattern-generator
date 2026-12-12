@@ -1,50 +1,75 @@
 import numpy as np
 from collections import deque
-def check(grid):
-    """grid: HxW int, -1=empty, else color idx. Returns manufacturing report."""
-    H,W=grid.shape; fg=grid>=0
-    # isolated: fg cell with no 4-neighbor fg
-    pad=np.pad(fg,1)
-    neigh=pad[:-2,1:-1].astype(int)+pad[2:,1:-1]+pad[1:-1,:-2]+pad[1:-1,2:]
-    isolated=int((fg&(neigh==0)).sum())
-    narrow=int((fg&(neigh==1)).sum())  # single-connection cells (risk level2)
-    # connected components 4-neighbor
-    seen=np.zeros_like(fg); comps=[]
+REPAIR_VERSION='repair-0.2'
+def _neigh(fg):
+    p=np.pad(fg,1)
+    return p[:-2,1:-1].astype(int)+p[2:,1:-1]+p[1:-1,:-2]+p[1:-1,2:]
+def components(fg):
+    H,W=fg.shape; ids=np.full((H,W),-1,int); sizes=[]
     for y in range(H):
         for x in range(W):
-            if fg[y,x] and not seen[y,x]:
-                q=deque([(y,x)]); seen[y,x]=True; size=0
+            if fg[y,x] and ids[y,x]<0:
+                cid=len(sizes); q=deque([(y,x)]); ids[y,x]=cid; n=0
                 while q:
-                    cy,cx=q.popleft(); size+=1
+                    cy,cx=q.popleft(); n+=1
                     for dy,dx in [(1,0),(-1,0),(0,1),(0,-1)]:
                         ny,nx=cy+dy,cx+dx
-                        if 0<=ny<H and 0<=nx<W and fg[ny,nx] and not seen[ny,nx]:
-                            seen[ny,nx]=True; q.append((ny,nx))
-                comps.append(size)
+                        if 0<=ny<H and 0<=nx<W and fg[ny,nx] and ids[ny,nx]<0:
+                            ids[ny,nx]=cid; q.append((ny,nx))
+                sizes.append(n)
+    return ids,sizes
+def articulation(fg):
+    """Tarjan articulation points on 4-neighbor grid graph, iterative DFS."""
+    H,W=fg.shape; disc=np.full((H,W),-1,int); low=np.zeros((H,W),int)
+    out=np.zeros_like(fg); timer=[0]
+    import sys as _s; _s.setrecursionlimit(100000)
+    def dfs(y,x,py,px):
+        disc[y,x]=low[y,x]=timer[0]; timer[0]+=1; children=0
+        for dy,dx in [(1,0),(-1,0),(0,1),(0,-1)]:
+            ny,nx=y+dy,x+dx
+            if not(0<=ny<H and 0<=nx<W and fg[ny,nx]): continue
+            if disc[ny,nx]<0:
+                children+=1; dfs(ny,nx,y,x)
+                low[y,x]=min(low[y,x],low[ny,nx])
+                if py>=0 and low[ny,nx]>=disc[y,x]: out[y,x]=True
+            elif (ny,nx)!=(py,px):
+                low[y,x]=min(low[y,x],disc[ny,nx])
+        if py<0 and children>1: out[y,x]=True
+    for y in range(H):
+        for x in range(W):
+            if fg[y,x] and disc[y,x]<0: dfs(y,x,-1,-1)
+    return out
+def check(grid,per_cell=False):
+    fg=grid>=0; neigh=_neigh(fg)
+    isolated=fg&(neigh==0); endpoint=fg&(neigh==1)
+    ids,sizes=components(fg)
+    art=articulation(fg) if per_cell else np.zeros_like(fg)
     colors=len(set(grid[fg].tolist())) if fg.any() else 0
-    return dict(beads=int(fg.sum()),colors=colors,isolated=isolated,
-                narrow_conn=narrow,components=len(comps),
-                comp_sizes=sorted(comps,reverse=True)[:10],
-                risk_score=round(isolated*3+narrow*0.5+max(0,len(comps)-1)*2,2))
+    r=dict(beads=int(fg.sum()),colors=colors,isolated=int(isolated.sum()),
+           endpoint_count=int(endpoint.sum()),articulation_count=int(art.sum()),
+           components=len(sizes),comp_sizes=sorted(sizes,reverse=True)[:10],
+           risk_score=round(int(isolated.sum())*3+int(art.sum())*1.0+max(0,len(sizes)-1)*2,2))
+    if per_cell:
+        risk=np.zeros(grid.shape,int)
+        risk[endpoint]=1; risk[art]=2; risk[isolated]=3
+        r['risk_map']=risk.tolist(); r['isolated_mask']=isolated.tolist()
+        r['endpoint_mask']=endpoint.tolist(); r['articulation_mask']=art.tolist()
+        r['component_ids']=ids.tolist()
+    return r
 def repair(grid):
-    """Remove isolated cells, fill single-cell holes. Returns (grid, changes)."""
-    g=grid.copy(); changes=0
-    H,W=g.shape
+    g=grid.copy(); changes=[]
     for _ in range(3):
-        fg=g>=0; pad=np.pad(fg,1)
-        neigh=pad[:-2,1:-1].astype(int)+pad[2:,1:-1]+pad[1:-1,:-2]+pad[1:-1,2:]
-        iso=fg&(neigh==0)
-        if iso.any(): g[iso]=-1; changes+=int(iso.sum())
-        # fill holes: empty cell with >=3 fg neighbors -> majority color
-        holes=(~fg)&(neigh>=3)
-        ys,xs=np.where(holes)
-        for y,x in zip(ys,xs):
-            vals=[g[y+dy,x+dx] for dy,dx in [(1,0),(-1,0),(0,1),(0,-1)]
-                  if 0<=y+dy<H and 0<=x+dx<W and g[y+dy,x+dx]>=0]
-            if vals: g[y,x]=max(set(vals),key=vals.count); changes+=1
-        if not iso.any() and len(ys)==0: break
+        fg=g>=0; neigh=_neigh(fg); acted=False
+        for y,x in zip(*np.where(fg&(neigh==0))):
+            changes.append(dict(operation='remove_isolated',position=[int(y),int(x)],
+                                old_color=int(g[y,x]),new_color=-1))
+            g[y,x]=-1; acted=True
+        fg=g>=0; neigh=_neigh(fg)
+        for y,x in zip(*np.where((~fg)&(neigh==4))):  # strict enclosed hole only
+            vals=[g[y+dy,x+dx] for dy,dx in [(1,0),(-1,0),(0,1),(0,-1)]]
+            new=int(max(set(vals),key=vals.count))
+            changes.append(dict(operation='fill_enclosed_hole',position=[int(y),int(x)],
+                                old_color=-1,new_color=new))
+            g[y,x]=new; acted=True
+        if not acted: break
     return g,changes
-if __name__=='__main__':
-    g=np.full((10,10),-1); g[2:8,2:8]=1; g[0,0]=2; g[5,5]=-1
-    print('before',check(g))
-    g2,c=repair(g); print('after',check(g2),'changes',c)
