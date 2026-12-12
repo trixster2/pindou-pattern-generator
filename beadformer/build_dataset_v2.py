@@ -202,29 +202,33 @@ def main():
     if pat:
         for p in curated:
             try:
-                fgim_raw = Image.open(p).convert("RGBA")
-                if min(fgim_raw.size) < 48:
+                # 关键：用**原始 RGBA**做贴图，不要先 squareify。
+                # squareify 会把透明区填成不透明白边，拿它贴图会得到一整块
+                # 不透明方块（审核 P0-1：真实占比 0.07 却测出 0.28 的根因）。
+                fgim = Image.open(p).convert("RGBA")
+                if min(fgim.size) < 48:
                     continue
-                fgim = squareify(fgim_raw)
                 bg_img, bg_src = rng.choice(pat)
                 bg = bg_img.resize((IN, IN), Image.LANCZOS)
                 bg = bg.filter(ImageFilter.GaussianBlur(rng.choice([0, 0, 1.2])))
                 if rng.random() < 0.5:
-                    side = rng.randint(IN // 2, IN)
-                    x0, y0 = rng.randint(0, IN - side), rng.randint(0, IN - side)
-                    bg = bg.crop((x0, y0, x0 + side, y0 + side)).resize((IN, IN), Image.LANCZOS)
+                    side_c = rng.randint(IN // 2, IN)
+                    x0, y0 = rng.randint(0, IN - side_c), rng.randint(0, IN - side_c)
+                    bg = bg.crop((x0, y0, x0 + side_c, y0 + side_c)).resize((IN, IN), Image.LANCZOS)
+                # 等比缩放到 side，保持 alpha 不变
                 side = int(IN * rng.uniform(0.55, 0.92))
-                ox, oy = rng.randint(0, IN - side), rng.randint(0, IN - side)
+                r = side / max(fgim.size)
+                f2 = fgim.resize((max(1, int(fgim.size[0] * r)), max(1, int(fgim.size[1] * r))),
+                                 Image.LANCZOS)
+                ox = rng.randint(0, max(0, IN - f2.size[0]))
+                oy = rng.randint(0, max(0, IN - f2.size[1]))
                 layer = Image.new("RGBA", (IN, IN), (0, 0, 0, 0))
-                f2 = fgim.resize((side, side), Image.LANCZOS)
-                layer.paste(f2, (ox, oy), f2)
+                layer.paste(f2, (ox, oy), f2)      # 用自身 alpha 做蒙版，保留真实轮廓
                 comp = Image.alpha_composite(bg.convert("RGBA"), layer)
-                # fg = 贴图 alpha 的覆盖率（不是合成图的 alpha，后者全不透明）
+                # fg 直接取 layer 的 alpha（= 贴图真实轮廓），缩到 32
                 cov = np.array(layer.resize((GRID, GRID), Image.BOX))[..., 3]
                 fg32 = cov > 128
                 x, lab, fg = to_sample(comp.convert("RGB").convert("RGBA"), fg32)
-                # 跨域分组：composite、emoji 是同一表情本体的两种形式，必须同组；
-                # 背景照片只来自独立 bg 池，不与 photo 域文件重复。
                 add(x, lab, fg, "emoji_" + group_key(p), 2)
             except Exception:
                 continue

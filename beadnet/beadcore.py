@@ -22,7 +22,7 @@ import json, hashlib
 import numpy as np
 
 CELLS = ((0, 1), (1, 0), (0, -1), (-1, 0))   # 只用 4 邻域（P2）
-GEN_VERSION = "labelgen-2.1"
+GEN_VERSION = "labelgen-2.2"
 
 
 # ---------------------------------------------------------------- CIEDE2000
@@ -201,10 +201,17 @@ def select_palette(cell_lab, fg, lab_pal, budget, iters=30, avail=None):
         moved = False
         for i in range(len(sel)):
             base = d[:, sel].copy(); base[:, i] = np.inf
-            tot = (d + base.min(1)[:, None]).sum(0)
+            base_min = base.min(1)                     # 去掉第 i 颗后每格仍有的最小误差
+            # 目标 = 用候选 t 替换 sel[i] 后的总误差 = Σ_cells min(d[c,t], base_min[c])
+            # 初版写成 (d + base_min).sum(0) 是错误公式：把"新误差"变成了"相加"，
+            # 越优化越差（实测 20 组全部劣于贪心 919→1648）。
+            tot = np.minimum(d, base_min[:, None]).sum(0)
             tot[sel] = np.inf
+            # 保持 sel[i] 不变时的总误差 = 所有已选色的最小值之和（不是 base_min.sum：
+            # base_min 已排除 i，二者只在"别的色更近"时才相等，这是第二处坑）
+            cur = float(d[:, sel].min(1).sum())
             b = int(tot.argmin())
-            if tot[b] < (d + base.min(1)[:, None])[:, sel[i]].sum() - 1e-9:
+            if tot[b] < cur - 1e-9:
                 sel[i] = b; moved = True
         if not moved:
             break
@@ -226,40 +233,56 @@ def match(cell_lab, fg, lab_pal, subset):
 
 
 # --------------------------------------------------------- 约束修复
-def repair(idx, fg, cell_lab, lab_pal, avail=None, dE_budget=0.35, max_iter=400,
-           allow_component_merge=False):
+def repair(idx, fg, cell_lab, lab_pal, avail=None, subset=None,
+           dE_budget=0.35, max_iter=400, allow_component_merge=False,
+           drop_penalty=20.0):
     """P1/P3 修复。优先级：加豆加固 > 删孤豆 > 改色（改色会伤 ΔE，放最后）。
 
-    回滚是真的回滚：每步先存快照，ΔE 增幅超预算就恢复快照并停。
-    avail 给定时，加豆只能用可用色；不给则全 291 可用。
-    allow_component_merge 默认 False：多件成品合法，不自动补桥合并
-    （补桥会改形状，只有用户明确要求时才开）。
-
-    不可修的情况（ΔE 预算耗尽）如实记录，不假装修好了。
+    约束（审核 P0-3/P0-4）：
+      * subset 给定时，加豆只能从已选定的色号里挑 —— 否则修复会突破色数预算
+        （budget=1 能修出 2 色）。
+      * 成本按"总量"算，不按"留存格均值"算：加的豆计它的误差，删的豆计
+        drop_penalty。初版只对留存格求均值，加豆永远拉低均值、删豆缩小分母，
+        于是 dE_budget=0 也照加照删，预算门形同虚设。
+    回滚是真的回滚：每步先存快照，超预算就恢复快照并停。
     """
     h, w = fg.shape
     fg = fg.copy(); idx = idx.copy()
-    ref = cell_lab                      # 原始格色，作为保真基准
-    base_fg = fg.copy()                 # 用于最后统计 ΔE 的分母（原始前景）
-    avail_mask = np.ones(291, bool) if avail is None else np.asarray(avail, bool)
-    avail_ids = np.where(avail_mask)[0]
+    ref = cell_lab
+    base_fg = fg.copy()
+    if subset is not None:
+        allowed = np.asarray(subset, np.int64)
+    elif avail is not None:
+        allowed = np.where(np.asarray(avail, bool))[0]
+    else:
+        allowed = np.arange(291)
+    if len(allowed) == 0:
+        raise ValueError("repair: 没有可用色号")
+    allowed_lab = lab_pal[allowed]
 
-    def cur_err():
-        # 只在仍有豆的原始前景格上算；删掉的格不计（但会记入 dropped 审计）
-        m = base_fg & fg & (idx >= 0)
-        if not m.any():
-            return 0.0
-        d = ciede2000(ref[m], lab_pal[idx[m]])
-        return float(d.mean())
+    def total_err():
+        """总误差（求和，非均值）：留存格用自身误差，删掉的格记 drop_penalty，
+        新加的豆也计入自己的误差 —— 这样增删豆都有成本，预算门才有效。"""
+        kept = base_fg & fg & (idx >= 0)
+        dropped = base_fg & ~fg
+        added = (~base_fg) & fg & (idx >= 0)
+        tot = 0.0
+        if kept.any():
+            tot += float(ciede2000(ref[kept], lab_pal[idx[kept]]).sum())
+        if dropped.any():
+            tot += drop_penalty * float(dropped.sum())
+        if added.any():
+            tot += float(ciede2000(ref[added], lab_pal[idx[added]]).sum())
+        return tot
 
-    def nearest_avail(lab):
-        # 只在可用色里找最近豆；无可用色返回 -1
-        if len(avail_ids) == 0:
+    def nearest_allowed(lab):
+        if len(allowed) == 0:
             return -1
-        d = ciede2000(lab[None, :], lab_pal[avail_ids])
-        return int(avail_ids[int(d.argmin())])
+        d = ciede2000(lab[None, :], allowed_lab)
+        return int(allowed[int(d.argmin())])
 
-    dE0 = cur_err()
+    n_base = max(1, int(base_fg.sum()))
+    err0 = total_err()
     log = []
     for it in range(max_iter):
         t = topology(fg)
@@ -273,17 +296,16 @@ def repair(idx, fg, cell_lab, lab_pal, avail=None, dE_budget=0.35, max_iter=400,
             for ny, nx in _nb(y, x, h, w):
                 if fg[ny, nx]:
                     continue
-                cand = nearest_avail(ref[ny, nx])
+                cand = nearest_allowed(ref[ny, nx])
                 if cand < 0:
                     continue
                 add_err = float(ciede2000(ref[ny, nx][None], lab_pal[cand][None])[0])
-                cost = add_err
-                if best is None or cost < best[0]:
-                    best = (cost, ny, nx, cand)
+                if best is None or add_err < best[0]:
+                    best = (add_err, ny, nx, cand)
             if best is not None:
                 _, ny, nx, cand = best
                 fg[ny, nx] = True; idx[ny, nx] = cand
-                log.append(dict(action="add_bead", at=[ny, nx], why="unsupported", n=1))
+                log.append(dict(action="add_bead", at=[ny, nx], why="unsupported"))
                 acted = True
             else:
                 fg[y, x] = False; idx[y, x] = -1
@@ -306,19 +328,19 @@ def repair(idx, fg, cell_lab, lab_pal, avail=None, dE_budget=0.35, max_iter=400,
                         put = (ny, nx); break
             if put is not None:
                 ny, nx = put
-                cand = nearest_avail(ref[ny, nx])
+                cand = nearest_allowed(ref[ny, nx])
                 if cand >= 0:
                     fg[ny, nx] = True; idx[ny, nx] = cand
                     log.append(dict(action="add_bead", at=[ny, nx], why="articulation"))
                     acted = True
-        # --- P2 对角孤岛 -> 补桥（默认关；多件合法时不补）---
+        # --- P2 对角补桥（默认关）---
         elif t["diag_touch"] > 0 and allow_component_merge:
             done = False
             for y in range(h - 1):
                 for x in range(w - 1):
                     if fg[y, x] and not fg[y, x + 1] and not fg[y + 1, x] and fg[y + 1, x + 1]:
                         for cy, cx in ((y, x + 1), (y + 1, x)):
-                            cand = nearest_avail(ref[cy, cx])
+                            cand = nearest_allowed(ref[cy, cx])
                             if cand < 0:
                                 continue
                             fg[cy, cx] = True; idx[cy, cx] = cand
@@ -330,18 +352,23 @@ def repair(idx, fg, cell_lab, lab_pal, avail=None, dE_budget=0.35, max_iter=400,
 
         if not acted:
             break
-        if cur_err() - dE0 > dE_budget:
-            # 真回滚：恢复到这步之前的状态，然后停
+        # 语义分层：P1 支撑是硬约束（上不了板就必须修），不吃 ΔE 预算；
+        # P3 加固 / P2 补桥 是可选的观感优化，超预算就回滚。
+        hard = log[-1].get("why", "").startswith("unsupported") if log else False
+        if not hard and (total_err() - err0) / n_base > dE_budget:
             fg, idx = snap_fg, snap_idx
             log.append(dict(action="rollback", why="deltaE_budget",
                             at=log[-1].get("at") if log else None))
             break
 
     t = topology(fg)
-    return fg, idx, dict(dE_before=round(dE0, 2), dE_after=round(cur_err(), 2),
-                         dE_budget=dE_budget, actions=log,
-                         iters=len(log),
-                         dropped=int((base_fg & ~fg).sum())), t
+    kept = base_fg & fg & (idx >= 0)
+    dE_after = float(ciede2000(ref[kept], lab_pal[idx[kept]]).mean()) if kept.any() else 0.0
+    return fg, idx, dict(dE_before=round(float(ciede2000(
+        ref[base_fg], lab_pal[idx[base_fg]]).mean()) if base_fg.any() else 0.0, 2),
+        dE_after=round(dE_after, 2), dE_budget=dE_budget, actions=log,
+        iters=len(log), dropped=int((base_fg & ~fg).sum()),
+        added=int(((~base_fg) & fg).sum())), t
 
 
 # ------------------------------------------------------------ LabelGen v2
@@ -366,7 +393,7 @@ class LabelGenV2:
         dE_before = float(ciede2000(cell_lab[fg], self.lab_pal[dE_front[fg]]).mean()) if fg.any() else 0.0
 
         fg_r, idx_r, audit, t_after = repair(idx, fg, cell_lab, self.lab_pal,
-                                             avail=self.avail, **self.kw)
+                                             avail=self.avail, subset=subset, **self.kw)
 
         # 修复后的保真：只在“原始前景”上测，保证与不修的方法可比
         if fg.any():

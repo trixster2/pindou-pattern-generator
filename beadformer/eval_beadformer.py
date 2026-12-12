@@ -16,12 +16,17 @@ import torch.nn.functional as F
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-W = os.path.join(ROOT, "beadformer-weights")
+sys.path.insert(0, ROOT)
+import palette as _palette  # noqa: E402  统一资产路径（开发目录/仓库克隆都能跑）
+W = os.path.dirname(_palette.find("palette_lab.npy"))
 sys.path.insert(0, W)
-from model import BeadFormerS  # noqa: E402
+try:
+    from model import BeadFormerS  # noqa: E402
+except Exception:                     # 仓库克隆里没有 v1 模型文件时不该拖垮 v2
+    BeadFormerS = None
 
-LAB = np.load(os.path.join(W, "palette_lab.npy")).astype(np.float64)   # (291,3) Lab
-SETS = np.load(os.path.join(W, "sets.npz"))
+LAB = _palette.LAB.astype(np.float64)   # (291,3) Lab
+SETS = _palette.SETS
 # 从 Lab 反推 sRGB 不可逆，故另建一份 RGB：用 sets 里没有，改由 util 生成
 SRGB = np.load(os.path.join(W, "palette_rgb.npy")) if os.path.exists(os.path.join(W, "palette_rgb.npy")) else None
 
