@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """失败模式的定量归因：孤立豆率 / 前景头 IoU / 色偏 / 多网格(58)是否真训过。"""
 import os, sys, json
 import numpy as np
@@ -26,13 +26,18 @@ def cm_any(rgb, g):
 
 
 def isolated_ratio(grid):
-    """四邻域里没有任何同色邻居的格子比例（= 100% 无法上板/必须加豆加固）"""
+    """四邻域里没有任何同色邻居的格子比例（颜色孤立，仅诊断，不是物理约束）。
+
+    注意：禁止用 np.roll —— 它把首尾粘在一起（左↔右、上↔下），边界格
+    会被错误地算成"有邻居"。这里用 padding 显式处理边界：边界格的
+    图外邻居不存在，不算同色。
+    """
     g = grid
+    p = np.pad(g, 1, mode="constant", constant_values=-9999)
     same = np.zeros_like(g, bool)
     for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)):
-        s = np.roll(np.roll(g, dy, 0), dx, 1)
+        s = p[1 + dy:1 + dy + g.shape[0], 1 + dx:1 + dx + g.shape[1]]
         same |= (s == g)
-    same[0, :] |= False
     return float((~same).mean())
 
 

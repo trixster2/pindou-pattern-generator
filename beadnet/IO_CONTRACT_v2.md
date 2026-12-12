@@ -176,7 +176,7 @@ v2 不动这条线（文生图不在本期范围）。
 输出:
   lab      float32 [N,3,G,G]       每格预测 Lab（主输出 → toRgb 得像素画）
   fg       float32 [N,G,G]         前景 logit
-  risk     float32 [N,3,G,G]       风险图（端点/割点/孤立概率，诊断）
+  （risk 头已删：无监督信号时只是死参数；风险由 beadcore 的真实拓扑计算）
   logits   float32 [N,291,G,G]     辅助分类（屏蔽 -1e4；永不直接出色号）
 
 服务端后处理（Python 只做预处理+渲染，选豆交 core.js）:

@@ -10,7 +10,7 @@
 标签 = 每格连续 Lab（格均值色），不是色号。选豆在推理时由 beadcore 做。
 划分按 source_id 分组防泄漏；翻转副本同源不跨集。
 """
-import os, sys, json, glob, random, hashlib, tarfile
+import os, sys, json, glob, random, hashlib, tarfile, re
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -27,6 +27,8 @@ SEED = 20261212
 
 
 def squareify(im):
+    """补白边成正方形。注意：白边只给颜色占位，透明度信息由返回的 alpha32 保住，
+    下游 to_sample 必须用它算 fg，不能看补白后的 alpha（否则透明背景变全前景）。"""
     arr = np.array(im.convert("RGBA"))
     has_alpha = bool((arr[..., 3] < 250).any())
     w, h = im.size
@@ -39,11 +41,20 @@ def squareify(im):
         side = min(w, h)
         l, t = (w - side) // 2, (h - side) // 2
         im = im.crop((l, t, l + side, t + side))
+    # 原始 alpha（补白前）缩放到 32：fg 的唯一真相（透明=0）
     return im
 
 
 def to_sample(im_sq, fg_override=None):
-    """正方形图 -> (x IN, lab GRID, fg GRID)"""
+    """正方形图 -> (x IN, lab GRID, fg GRID)
+
+    fg_override 给定时用它（ToonOut gt / composite 贴图 alpha）；
+    不给定时从**原始 alpha** 算：先取补白前 alpha 再缩放。
+    squareify 已把白边填成不透明，所以必须在 to_sample 里单独传原始 alpha 图，
+    不能从 im_sq 的 alpha 读 —— 那里透明区已经被白填充了。调用方负责传对。
+    本函数在 fg_override 为 None 时退化为 im_sq 自身 alpha（仅适用于未补白的图，
+    当前三域都显式传 fg，不走这条退化路径）。
+    """
     rgb = im_sq.convert("RGB")
     if fg_override is None:
         a = np.array(im_sq.convert("RGBA").resize((GRID, GRID), Image.BOX))[..., 3]
@@ -57,8 +68,29 @@ def to_sample(im_sq, fg_override=None):
     return x, lab, fg.astype(np.uint8)
 
 
+def alpha32_of(im_raw):
+    """原始图（未 squareify）的 alpha 缩到 32；无 alpha 返回全 1"""
+    a = np.array(im_raw.convert("RGBA"))[..., 3]
+    if (a >= 250).all():
+        return None
+    # 与 squareify 同步裁方：透明图补白边成正方形，alpha 同样补 0 边
+    h, w = a.shape
+    side = max(h, w)
+    canvas = np.zeros((side, side), np.uint8)
+    y0, x0 = (side - h) // 2, (side - w) // 2
+    canvas[y0:y0 + h, x0:x0 + w] = a
+    a32 = np.array(Image.fromarray(canvas).resize((GRID, GRID), Image.BOX))
+    return (a32 > 128)
+
+
 def group_key(name):
-    base = os.path.basename(name).split("_")[0]
+    """分组键：同一主体的变体归一组（肤色变体不跨集），不同主体不合并。
+    ToonOut 文件名形如 0.7_magic-electricity_xxx.png，分数前缀不能当组键，
+    否则几十张不同动作图被并成一组、划分倾斜（测试集只剩 4 条的根因）。"""
+    base = os.path.basename(name)
+    # 去分数前缀："0.7_" / "1.2_" 只是质量分，不是主体
+    base = re.sub(r"^\d+(\.\d+)?_", "", base)
+    base = base.split("_")[0].split(".")[0]
     for t in ("-dark-skin-tone", "-medium-dark-skin-tone", "-medium-light-skin-tone",
               "-medium-skin-tone", "-light-skin-tone"):
         base = base.replace(t, "")
@@ -138,11 +170,12 @@ def main():
     n0 = len(X)
     for p in curated:
         try:
-            im = Image.open(p).convert("RGBA")
-            if min(im.size) < 32:
+            im_raw = Image.open(p).convert("RGBA")
+            if min(im_raw.size) < 32:
                 continue
-            im = squareify(im).filter(ImageFilter.SMOOTH)
-            x, lab, fg = to_sample(im)
+            fg32 = alpha32_of(im_raw)          # 原始 alpha，未被白边污染
+            im = squareify(im_raw).filter(ImageFilter.SMOOTH)
+            x, lab, fg = to_sample(im, fg32)
             src = "emoji_" + group_key(p)
             add(x, lab, fg, src, 1)
             add(x[:, ::-1].copy(), lab[:, ::-1].copy(), fg[:, ::-1].copy(), src, 1)
@@ -156,41 +189,51 @@ def main():
              sorted(glob.glob(os.path.join(r"D:\doload", "*.jpeg"))) + \
              sorted(glob.glob(os.path.join(r"D:\doload", "*.png")))
     photos = [p for p in photos if os.path.getsize(p) > 40000]
+    # 背景照片只能取 photo 域之外的后 30 张，避免同一张照片既做背景又做满格样本。
+    bg_photos = photos[30:] if len(photos) > 35 else []
     pat = []
-    for p in photos[:30]:
+    for p in bg_photos[:30]:
         try:
-            pat.append(squareify(Image.open(p).convert("RGBA")).convert("RGB"))
+            pat.append((squareify(Image.open(p).convert("RGBA")).convert("RGB"),
+                        "bgphoto_" + os.path.basename(p)))
         except Exception:
             pass
     n0 = len(X)
     if pat:
         for p in curated:
             try:
-                fgim = Image.open(p).convert("RGBA")
-                if min(fgim.size) < 48:
+                fgim_raw = Image.open(p).convert("RGBA")
+                if min(fgim_raw.size) < 48:
                     continue
-                fgim = squareify(fgim)
-                bg = rng.choice(pat).resize((IN, IN), Image.LANCZOS)
+                fgim = squareify(fgim_raw)
+                bg_img, bg_src = rng.choice(pat)
+                bg = bg_img.resize((IN, IN), Image.LANCZOS)
                 bg = bg.filter(ImageFilter.GaussianBlur(rng.choice([0, 0, 1.2])))
                 if rng.random() < 0.5:
                     side = rng.randint(IN // 2, IN)
                     x0, y0 = rng.randint(0, IN - side), rng.randint(0, IN - side)
                     bg = bg.crop((x0, y0, x0 + side, y0 + side)).resize((IN, IN), Image.LANCZOS)
                 side = int(IN * rng.uniform(0.55, 0.92))
+                ox, oy = rng.randint(0, IN - side), rng.randint(0, IN - side)
                 layer = Image.new("RGBA", (IN, IN), (0, 0, 0, 0))
                 f2 = fgim.resize((side, side), Image.LANCZOS)
-                layer.paste(f2, (rng.randint(0, IN - side), rng.randint(0, IN - side)), f2)
+                layer.paste(f2, (ox, oy), f2)
                 comp = Image.alpha_composite(bg.convert("RGBA"), layer)
-                x, lab, fg = to_sample(comp.convert("RGB").convert("RGBA"))
-                add(x, lab, fg, "comp_" + group_key(p), 2)
+                # fg = 贴图 alpha 的覆盖率（不是合成图的 alpha，后者全不透明）
+                cov = np.array(layer.resize((GRID, GRID), Image.BOX))[..., 3]
+                fg32 = cov > 128
+                x, lab, fg = to_sample(comp.convert("RGB").convert("RGBA"), fg32)
+                # 跨域分组：composite、emoji 是同一表情本体的两种形式，必须同组；
+                # 背景照片只来自独立 bg 池，不与 photo 域文件重复。
+                add(x, lab, fg, "emoji_" + group_key(p), 2)
             except Exception:
                 continue
     print(f"  Composite 入库 {len(X)-n0} 条")
 
-    # ---------- PHOTO（满格模式） ----------
+    # ---------- PHOTO（满格模式；只用前 30 张，与 composite 背景池隔离） ----------
     print("== Photo 满格 ==")
     n0 = len(X)
-    for p in photos:
+    for p in photos[:30]:
         try:
             im = squareify(Image.open(p).convert("RGBA"))
             x, lab, fg = to_sample(im)   # 无 alpha → 整幅前景

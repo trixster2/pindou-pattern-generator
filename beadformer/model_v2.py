@@ -13,16 +13,19 @@ import torch, torch.nn as nn, torch.nn.functional as F
 
 
 class BeadFormerV2(nn.Module):
-    def __init__(self, lab, d=192, ncolors=291):
+    def __init__(self, lab, d=192, ncolors=291, max_grid=87):
         super().__init__()
         self.ncolors = ncolors
-        # 色卡嵌入：Lab 初始化（前 3 维）+ 可学身份嵌入
+        self.d = d
+        self.max_grid = max_grid
+        # 色卡嵌入：Lab 初始化（前 3 维）+ 可学身份嵌入。
+        # 必须真正用上：avail 加权平均的色嵌入进 FiLM，模型才知道"哪几颗豆可用"。
         self.color_emb = nn.Embedding(ncolors, d)
         with torch.no_grad():
             self.color_emb.weight[:, :3] = torch.tensor(lab, dtype=torch.float32) / 50.0
             self.color_emb.weight[:, 3:] = torch.randn(ncolors, d - 3) * 0.02
-        # 条件编码器：avail(291) + mode + budget/291 + grid/87 + has_budget
-        self.cond = nn.Sequential(nn.Linear(ncolors + 4, d), nn.GELU(), nn.Linear(d, d))
+        # 条件编码器：avail 加权色嵌入(d) + mode + budget/291 + grid/87 + has_budget
+        self.cond = nn.Sequential(nn.Linear(d + 4, d), nn.GELU(), nn.Linear(d, d))
         # CNN stem: 192 -> 96 -> 48（stride 2,2），特征图再插值到网格
         self.stem = nn.Sequential(
             nn.Conv2d(3, 64, 3, padding=1), nn.GroupNorm(8, 64), nn.GELU(),
@@ -31,26 +34,34 @@ class BeadFormerV2(nn.Module):
         )
         layer = nn.TransformerEncoderLayer(d, 6, d * 4, batch_first=True, activation='gelu')
         self.tr = nn.TransformerEncoder(layer, 4)
-        self.pos = nn.Parameter(torch.randn(1, 87 * 87, d) * 0.02)
-        # 三个头：Lab 回归（主）、前景、风险
+        # 位置编码存为 2D 网格（87×87），forward 时按目标 grid 双线性插值采样，
+        # 不再用 [:, :grid*grid] 的"前裁"（前裁会让 58 格拿到 29 格的位置，错位）
+        self.pos2d = nn.Parameter(torch.randn(1, d, max_grid, max_grid) * 0.02)
+        # 两个头：Lab 回归（主）、前景。risk 头已删（无监督就是死参数）
         self.lab_head = nn.Linear(d, 3)
         self.fg_head = nn.Linear(d, 1)
-        self.risk_head = nn.Linear(d, 3)
         # 辅助分类头（仅正则，权重 0.3；永不用它出色号）
         self.color_head = nn.Linear(d, ncolors)
 
     def forward(self, x, avail, grid, mode, budget):
-        """x [B,3,192,192]; avail [B,291] bool; grid: int 或 [B] tensor;
-        mode [B] float; budget [B] float。返回 lab[B,3,G,G], fg[B,G,G], risk[B,3,G,G], logits[B,291,G,G]"""
+        """x [B,3,192,192]; avail [B,291] bool; grid: int;
+        mode [B] float; budget [B] float（0=不限）。
+        返回 lab[B,3,G,G], fg[B,G,G], logits[B,291,G,G]"""
         B = x.shape[0]
         feat = self.stem(x)                                    # [B,d,48,48]
         feat = F.interpolate(feat, size=(grid, grid), mode='bilinear', align_corners=False)
-        tok = feat.flatten(2).transpose(1, 2) + self.pos[:, :grid * grid]
+        pos = F.interpolate(self.pos2d, size=(grid, grid), mode='bilinear',
+                            align_corners=False)               # [1,d,G,G]
+        tok = feat.flatten(2).transpose(1, 2) + pos.flatten(2).transpose(1, 2)
+        # avail 加权色嵌入：可用色越大，嵌入越"实"；除以可用数避免量级爆炸
+        emb = self.color_emb.weight                          # [291,d]
+        w = avail.float()
+        pal_emb = (w.unsqueeze(-1) * emb.unsqueeze(0)).sum(1) / w.sum(1, keepdim=True).clamp(min=1)
         cond_in = torch.cat([
-            avail.float(),
+            pal_emb,
             mode.float().reshape(B, 1),
             (budget.float() / 291).reshape(B, 1),
-            torch.full((B, 1), grid / 87.0, device=x.device),
+            torch.full((B, 1), grid / float(self.max_grid), device=x.device),
             (budget > 0).float().reshape(B, 1),
         ], dim=1)
         tok = tok + self.cond(cond_in).unsqueeze(1)
@@ -64,8 +75,7 @@ class BeadFormerV2(nn.Module):
             128.0 * torch.tanh(raw[..., 2]),
         ], dim=-1).permute(0, 3, 1, 2)
         fg = self.fg_head(tok).reshape(B, grid, grid)
-        risk = self.risk_head(tok).reshape(B, grid, grid, 3).permute(0, 3, 1, 2)
         logits = self.color_head(tok).reshape(B, grid, grid, self.ncolors).permute(0, 3, 1, 2)
         # 不可用色屏蔽：-1e4（不是 -1e9！fp16 下 -1e9 直接溢出成 -inf → NaN）
         logits = logits.masked_fill(~avail.bool().reshape(B, self.ncolors, 1, 1), -1e4)
-        return lab, fg, risk, logits
+        return lab, fg, logits

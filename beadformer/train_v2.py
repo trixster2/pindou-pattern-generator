@@ -49,9 +49,11 @@ def ciede2000_torch(lab1, lab2):
     Sl = 1 + (0.015 * (Lbp - 50)**2) / torch.sqrt(20 + (Lbp - 50)**2)
     Sc = 1 + 0.045 * Cbp
     Sh = 1 + 0.015 * Cbp * T
-    Rt = -torch.sin(dth * 3.14159265 / 180) * Rc
-    return torch.sqrt((dLp / Sl)**2 + (dCp / Sc)**2 + (dHp / Sh)**2
-                      + Rt * (dCp / Sc) * (dHp / Sh))
+    # Sharma 2005: R_T = -sin(2Δθ)·R_C —— 因子 2 不能丢（初版漏了，蓝色区会错）
+    Rt = -torch.sin(2 * dth * 3.14159265 / 180) * Rc
+    inner = (dLp / Sl)**2 + (dCp / Sc)**2 + (dHp / Sh)**2 + Rt * (dCp / Sc) * (dHp / Sh)
+    # Rt 项可为负，内层在极端色差下可能为负 → clamp 防 NaN（不是精度问题，是保真问题）
+    return torch.sqrt(inner.clamp(min=0.0))
 
 
 @torch.no_grad()
@@ -64,8 +66,9 @@ def evaluate(model, data, idxs, dev):
         gt = torch.tensor(data['lab'][b], device=dev)           # [B,32,32,3]
         fgt = torch.tensor(data['fg'][b].astype(np.float32), device=dev)
         av = torch.ones(len(b), 291, dtype=torch.bool, device=dev)
-        lab, fg_logit, _risk, _logits = model(x, av, 32, torch.zeros(len(b), device=dev),
-                                              torch.zeros(len(b), device=dev))
+        mode_eval = (fgt > 0.5).reshape(len(b), -1).all(dim=1).float()
+        lab, fg_logit, _logits = model(x, av, 32, mode_eval,
+                                       torch.zeros(len(b), device=dev))
         pred_lab = lab.permute(0, 2, 3, 1)                      # [B,32,32,3]
         m = fgt > 0.5
         d = ciede2000_torch(pred_lab, gt)
@@ -96,20 +99,24 @@ def main():
     va = np.where(data['split'] == 1)[0]
     print(f"train {len(tr)} val {len(va)}", flush=True)
 
-    # 辅助头标签：每格最近的豆号（291 全卡），-1 填 0 只在 fg 上算
+    # 辅助头标签与条件里的 avail：每 batch 现场算（grid 随机，预计算的 32 网格 nearest
+    # 用不上且占内存，删）。八档掩码从权重包 sets.npz 读；缺失则退化为全 True 并警告。
     lab_pal = LAB.astype(np.float64)
     sys.path.insert(0, ROOT)
     from eval_beadformer import srgb_to_lab, palette_rgb_from_lab
     RGB_PAL = palette_rgb_from_lab(lab_pal)
     lab_pal2 = srgb_to_lab(RGB_PAL)
-    # 预计算每格最近豆（分块算，省内存）
-    n = len(data['lab'])
-    nearest = np.zeros((n, 32, 32), np.int16)
-    for s in range(0, n, 256):
-        cm = data['lab'][s:s + 256]
-        d = ((cm.reshape(-1, 1, 3) - lab_pal2.reshape(1, -1, 3)) ** 2).sum(-1)
-        nearest[s:s + 256] = d.argmin(1).reshape(-1, 32, 32).astype(np.int16)
-    print('nearest done', flush=True)
+    sets_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             'beadformer-weights', 'sets.npz')
+    TIERS = [24, 48, 72, 96, 120, 221, 264, 291]
+    tier_avail = {}
+    if os.path.exists(sets_path):
+        _sets = np.load(sets_path)
+        for t in TIERS:
+            tier_avail[t] = _sets[f'avail_{t}'].copy()
+        print(f'sets loaded: {sorted(tier_avail)}', flush=True)
+    else:
+        print(f'WARNING sets.npz not found at {sets_path}', flush=True)
 
     model = BeadFormerV2(lab_pal).to(dev)
     if args.init and os.path.exists(args.init):
@@ -151,14 +158,37 @@ def main():
             a_big = torch.tensor(data['fg'][b].astype(np.float32), device=dev)[:, None]
             fgt = (F.interpolate(a_big, size=(grid, grid), mode='area')[:, 0] > 0.5).float()
             # 辅助头标签：目标网格每格最近豆（现场算，避免池化错位）
+            # mode 语义固定为输出模式:0=去背景,1=满格。dom 只是数据域(0Toon/1Emoji/
+            # 2Composite/3Photo),不能用它冒充 mode。当前训练样本按 fg 是否全满
+            # 推断真实模式:fg 全 1=full(1),否则 strip(0);eval 也用同一口径。
             pal_t = torch.tensor(lab_pal2, device=dev)
-            d = ((gt_lab.reshape(-1, 1, 3) - pal_t.reshape(1, -1, 3)) ** 2).sum(-1)
-            near = d.argmin(1).reshape(len(b), grid, grid)
-            av = torch.ones(B, 291, dtype=torch.bool, device=dev)
+            fg_full = (fgt > 0.5).reshape(B, -1).all(dim=1)
+            mode_t = fg_full.float()
+            # 条件真采样（审核 P1）：档位随机 + 排除 0-5 色 + budget + mode
+            # 按样本逐个算最近可用色，避免 58 网格构造 [16,3364,291] 三维的显存峰值。
+            if tier_avail:
+                tier = int(rng.choice(TIERS))
+                av_np = np.tile(tier_avail[tier], (B, 1)).copy()
+                for j in range(B):
+                    cand = np.where(av_np[j])[0]
+                    if len(cand) > 10:
+                        ex = rng.choice(cand, size=int(rng.integers(0, 6)), replace=False)
+                        av_np[j, ex] = False
+                av = torch.tensor(av_np, device=dev)
+                budget_t = torch.full((B,), float(tier), device=dev)
+                near_list = []
+                for j in range(B):
+                    candidates = torch.where(av[j])[0]
+                    d_j = ((gt_lab[j].reshape(-1, 1, 3) - pal_t[candidates].reshape(1, -1, 3)) ** 2).sum(-1)
+                    near_list.append(candidates[d_j.argmin(1)].reshape(grid, grid))
+                near = torch.stack(near_list)
+            else:
+                av = torch.ones(B, 291, dtype=torch.bool, device=dev)
+                budget_t = torch.zeros(B, device=dev)
+                d_full = ((gt_lab.reshape(-1, 1, 3) - pal_t.reshape(1, -1, 3)) ** 2).sum(-1)
+                near = d_full.argmin(1).reshape(len(b), grid, grid)
             with torch.autocast('cuda', dtype=torch.bfloat16, enabled=(dev == 'cuda')):
-                lab, fg_logit, _risk, logits = model(
-                    x_full, av, grid,
-                    torch.zeros(B, device=dev), torch.zeros(B, device=dev))
+                lab, fg_logit, logits = model(x_full, av, grid, mode_t, budget_t)
                 pred_lab = lab.permute(0, 2, 3, 1).float()
                 m = fgt > 0.5
                 dE_map = ciede2000_torch(pred_lab, gt_lab.float())
