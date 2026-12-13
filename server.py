@@ -277,7 +277,8 @@ class H(BaseHTTPRequestHandler):
                 return self._json(st['v3'].pattern(
                     raw, grid=int(req.get('grid', 32)),
                     exclude=req.get('exclude') or None,
-                    keep_bg=bool(req.get('keepBg', False))))
+                    keep_bg=bool(req.get('keepBg', False)),
+                    bead=str(req.get('bead', '5'))))
             if path == '/api/ai/text2pixel':
                 text = str(req.get('text', '')).strip()
                 if not text:

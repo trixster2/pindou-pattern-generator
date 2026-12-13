@@ -14,9 +14,9 @@ def post(path, obj, timeout=180):
         return json.loads(r.read().decode())
 
 
-def main(which='anime', grid=29, out='studio_demo.html'):
+def main(which='anime', grid=29, out='studio_demo.html', bead='5'):
     raw = urllib.request.urlopen(f'{BASE}/api/beadformer/sample?which={which}', timeout=120).read()
-    data = post('/api/beadformer/pattern', {'image': base64.b64encode(raw).decode(), 'grid': grid})
+    data = post('/api/beadformer/pattern', {'image': base64.b64encode(raw).decode(), 'grid': grid, 'bead': bead})
     # 把原图也内联，保证快照页完整
     data['inputPng'] = base64.b64encode(raw).decode()
 
@@ -34,4 +34,5 @@ def main(which='anime', grid=29, out='studio_demo.html'):
 
 if __name__ == '__main__':
     which = sys.argv[1] if len(sys.argv) > 1 else 'anime'
-    main(which)
+    bead = sys.argv[2] if len(sys.argv) > 2 else '5'
+    main(which, bead=bead)

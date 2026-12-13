@@ -26,9 +26,39 @@ BEADNET = next((p for p in _CANDS if p and os.path.isdir(p)), None)
 _state = {'ok': False, 'err': '', 'model': None, 'pal': None,
           'pretty': '', 'device': '', 'gen': None}
 
-# 与 core.js BEAD_SPECS['2.6'] 对齐，仅用于返回物理量
-_BEAD = dict(mm=2.6, hole=1.2, height=2.6, density=0.93, pitch=2.6,
-             boardCols=25, boardRows=25, ratePerMin=25, packCount=1000)
+# 豆规格：对齐真实产品（Perler/Hama/Artkal 通用）
+#   5mm  → 大方针板 29×29 钉，成品 29×5mm ≈ 14.5cm（Perler 官方 5.7in）
+#   2.6mm→ 迷你方针板同为 29×29 钉，成品 29×2.6mm ≈ 7.5cm（细节翻倍、尺寸减半）
+#   10mm → 大豆板 14×14 钉
+# 关键：**板数按 29 对齐**，58×58=4 块、87×87=9 块，接缝才落在板边。
+BEADS = {
+    '2.6': dict(mm=2.6, hole=1.2, height=2.6, density=0.93, pitch=2.6,
+                board=29, ratePerMin=25, packCount=1000, packGram=10,
+                name='2.6mm 迷你豆', iron='120–150℃ · 每处 3–5 秒 · 单面'),
+    '5': dict(mm=5.0, hole=2.5, height=5.0, density=0.93, pitch=5.0,
+              board=29, ratePerMin=60, packCount=1000, packGram=68,
+              name='5mm 标准豆', iron='120–150℃ · 每处 5–7 秒 · 可分区块'),
+    '10': dict(mm=10.0, hole=5.0, height=10.0, density=0.93, pitch=10.0,
+               board=14, ratePerMin=90, packCount=200, packGram=110,
+               name='10mm 大豆', iron='110–140℃ · 每处 8–12 秒'),
+}
+_BEAD = BEADS['5']          # 默认 5mm（29 格最常见的产品配置）
+
+
+def _phys(beads, grid, bead_key):
+    """物理量：单颗重 = π/4·(D²−d²)·h × 密度；板数按 29 对齐。"""
+    b = BEADS.get(str(bead_key), _BEAD)
+    unit = (np.pi / 4 * (b['mm'] ** 2 - b['hole'] ** 2) * b['height']
+            / 1000 * b['density'])
+    side = b['board']
+    bx = int(np.ceil(grid / side)); by = int(np.ceil(grid / side))
+    return dict(beads=int(beads), grams=round(beads * unit, 2), unitGram=round(unit, 4),
+                widthMm=round(grid * b['pitch'], 1), heightMm=round(grid * b['pitch'], 1),
+                boards=bx * by, boardsX=bx, boardsY=by, boardSide=side,
+                boardName=f'{side}×{side} 钉板',
+                minutes=round(beads / b['ratePerMin'], 1),
+                packs=int(np.ceil(beads / b['packCount'])),
+                beadName=b['name'], beadMm=b['mm'], pitch=b['pitch'], iron=b['iron'])
 
 
 def _lazy():
@@ -151,7 +181,7 @@ def ai_pixelart(img_bytes, size=32, k=24, keep_bg=False):
 
     bom = pal.bom(idx)
     beads = int(fg_r.sum())
-    unit = np.pi / 4 * (_BEAD['mm'] ** 2 - _BEAD['hole'] ** 2) * _BEAD['height'] / 1000 * _BEAD['density']
+    ph = _phys(beads, grid, '5')
     return {
         'w': int(out_rgba.shape[1]), 'h': int(out_rgba.shape[0]),
         'png': _b64(out_rgba),
@@ -163,9 +193,8 @@ def ai_pixelart(img_bytes, size=32, k=24, keep_bg=False):
         'beadnet': {
             'model': 'BeadFormer v3', 'grid': int(grid),
             'dE': float(rec['dE_after']), 'beads': beads,
-            'grams': round(beads * unit, 2),
-            'boards': int(np.ceil(grid / _BEAD['boardCols']) * np.ceil(grid / _BEAD['boardRows'])),
-            'minutes': round(beads / _BEAD['ratePerMin'], 1),
+            'grams': ph['grams'], 'boards': ph['boards'],
+            'minutes': ph['minutes'], 'widthMm': ph['widthMm'], 'packs': ph['packs'],
             'unsupported': int(rec['constraints_after']['unsupported']),
             'articulation': int(rec['constraints_after']['articulation']),
             'bom': bom,
@@ -252,7 +281,7 @@ def sample_bytes(which='anime'):
     return buf.getvalue()
 
 
-def pattern(img_bytes, grid=32, ks=None, exclude=None, keep_bg=False):
+def pattern(img_bytes, grid=32, ks=None, exclude=None, keep_bg=False, bead='5'):
     """参考图 → 结构化成品包：色号矩阵 + 全部 K 变体 + ΔE 曲线 + BOM + 物理量。
 
     关键：MergeTree 建一次树，任意 K 都是切面，所以滑杆切换不需要重新推理。
@@ -306,22 +335,32 @@ def pattern(img_bytes, grid=32, ks=None, exclude=None, keep_bg=False):
         dE = float(bc.ciede2000(cell_lab[kept], pal.lab[idx2[kept]]).mean()) if kept.any() else 0.0
         bom = pal.bom(idx2)
         beads = int(fg2.sum())
-        unit = (np.pi / 4 * (_BEAD['mm'] ** 2 - _BEAD['hole'] ** 2) * _BEAD['height']
-                / 1000 * _BEAD['density'])
+        ph = _phys(beads, grid, bead)
+        # 干净版：并小块 + 去单点杂色（会牺牲一点 ΔE，但观感更"拼豆"）
+        idx_c = bc.despeckle(idx2, fg2, 2, pal.lab)
+        idx_c = bc.remove_stray(idx_c, fg2, pal.lab)
+        kept_c = fg & fg2 & (idx_c >= 0)
+        dE_c = (float(bc.ciede2000(cell_lab[kept_c], pal.lab[idx_c[kept_c]]).mean())
+                if kept_c.any() else dE)
+        changed = int((idx_c != idx2).sum())
         variants[str(K)] = dict(
             K=K, dE=round(dE, 2), colors=int(len(bom)), beads=beads,
-            grams=round(beads * unit, 2),
-            boards=int(np.ceil(grid / _BEAD['boardCols']) * np.ceil(grid / _BEAD['boardRows'])),
-            minutes=round(beads / _BEAD['ratePerMin'], 1),
+            grams=ph['grams'],
+            boards=ph['boards'], boardsX=ph['boardsX'], boardsY=ph['boardsY'],
+            minutes=ph['minutes'], packs=ph['packs'],
+            widthMm=ph['widthMm'], heightMm=ph['heightMm'],
             unsupported=int(t2['unsupported']), articulation=int(t2['articulation']),
             components=int(t2['components']), added=int(audit['added']),
             idx=[int(v) for v in idx2.reshape(-1)],
+            # 干净版（前端"清理杂点"开关用）
+            idxClean=[int(v) for v in idx_c.reshape(-1)],
+            dEclean=round(dE_c, 2), cleaned=changed,
             bom=bom,
         )
 
     # 调色板 RGB（前端 canvas 直接用，不再传 PNG，省流量且能叠字）
     return dict(
-        grid=int(grid), maxK=maxK,
+        grid=int(grid), maxK=maxK, bead=str(bead), beadInfo=BEADS.get(str(bead), _BEAD),
         curve=[[k, round(v, 3)] for k, v in tree.curve()][:60],
         palette=dict(id=pal.id, name='MARD 291', n=len(pal),
                      rgb=[[int(c) for c in pal.rgb[i]] for i in range(len(pal))],

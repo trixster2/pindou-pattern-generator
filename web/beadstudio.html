@@ -149,12 +149,23 @@ td{padding:3px 2px;border-bottom:1px solid #1a2028}
       </div>
 
       <div class="sec">
-        <h2>网格</h2>
-        <div class="ctl">
-          <div class="seg" id="gridSeg">
-            <button data-g="29" class="on">29（5mm 标准板）</button>
-            <button data-g="32">32</button>
-          </div>
+        <h2>豆径</h2>
+        <div class="seg" id="beadSeg" style="width:100%">
+          <button data-b="5" class="on" style="flex:1">5mm</button>
+          <button data-b="2.6" style="flex:1">2.6mm</button>
+          <button data-b="10" style="flex:1">10mm</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--dim2);margin-top:5px" id="beadHint"></div>
+      </div>
+
+      <div class="sec">
+        <h2>网格（按 29 钉板对齐）</h2>
+        <div class="seg" id="gridSeg" style="width:100%">
+          <button data-g="29" class="on" style="flex:1">29 格</button>
+          <button data-g="32" style="flex:1">32 格</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--dim2);margin-top:5px">
+          板缝落在板边才不会跨板断开；58 格 = 2×2 块板（需模型支持 58，暂未训）
         </div>
       </div>
 
@@ -165,7 +176,9 @@ td{padding:3px 2px;border-bottom:1px solid #1a2028}
           <div class="tgl" data-o="code">色号</div>
           <div class="tgl" data-o="board">拼板界</div>
           <div class="tgl" data-o="axis">坐标</div>
+          <div class="tgl" data-o="clean">清理杂点</div>
         </div>
+        <div style="font-size:10.5px;color:var(--dim2);margin-top:6px" id="cleanHint"></div>
       </div>
 
       <div class="sec">
@@ -208,7 +221,7 @@ td{padding:3px 2px;border-bottom:1px solid #1a2028}
 
 <script>
 const S = {
-  data:null, K:24, grid:29, zoom:1,
+  data:null, K:24, grid:29, bead:'5', zoom:1,
   opt:{grid:true, code:false, board:false, axis:false},
   imgUrl:null, highlight:null, kList:[]
 };
@@ -257,7 +270,7 @@ async function loadFile(blob){
   try{
     const r = await fetch('/api/beadformer/pattern', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({image:b64, grid:S.grid})
+      body: JSON.stringify({image:b64, grid:S.grid, bead:S.bead})
     });
     const j = await r.json();
     if(j.error) throw new Error(j.error);
@@ -277,12 +290,21 @@ function variant(){
   S.K = best;
   return S.data.variants[String(best)];
 }
+// 当前使用的色号矩阵：清理杂点开关决定用保真版还是干净版
+function curIdx(v){
+  if(S.opt.clean && v && v.idxClean) return v.idxClean;
+  return v ? v.idx : null;
+}
+function curDE(v){
+  if(!v) return 0;
+  return (S.opt.clean && v.dEclean !== undefined) ? v.dEclean : v.dE;
+}
 function syncSlider(){
   const i = S.kList.indexOf(S.K);
   $('kSlider').min=0; $('kSlider').max=S.kList.length-1; $('kSlider').value = i<0?0:i;
   $('kBig').textContent = S.K;
   const v = variant();
-  if(v) $('kHint').textContent = 'ΔE ' + v.dE;
+  if(v) $('kHint').textContent = 'ΔE ' + curDE(v);
 }
 
 function renderAll(){ syncSlider(); draw(); renderMetrics(); renderBom(); renderCurve(); }
@@ -303,10 +325,11 @@ function draw(){
     ctx.fillStyle = ((x+y)%2===0) ? '#12151b' : '#161a22';
     ctx.fillRect(pad+x*cell, pad+y*cell, cell+.5, cell+.5);
   }
+  const IDX = curIdx(v);
   const rgb = S.data.palette.rgb;
   const dim = (ci)=> S.highlight!==null && ci!==S.highlight;
   for(let y=0;y<G;y++) for(let x=0;x<G;x++){
-    const ci = v.idx[y*G+x];
+    const ci = IDX[y*G+x];
     if(ci<0) continue;
     const c = rgb[ci];
     ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -337,7 +360,7 @@ function draw(){
     ctx.font = `600 ${fs}px ui-monospace,Menlo,monospace`;
     ctx.textAlign='center'; ctx.textBaseline='middle';
     for(let y=0;y<G;y++) for(let x=0;x<G;x++){
-      const ci = v.idx[y*G+x]; if(ci<0) continue;
+      const ci = IDX[y*G+x]; if(ci<0) continue;
       if(dim(ci)) continue;
       const c = rgb[ci];
       const lum = (0.299*c[0]+0.587*c[1]+0.114*c[2])/255;
@@ -359,25 +382,32 @@ function draw(){
 /* ---------------- 指标 ---------------- */
 function renderMetrics(){
   const v = variant(); if(!v){ $('metrics').innerHTML=''; return; }
-  const cls = v.dE<5?'ok':(v.dE<8?'wa':'bd');
+  const dE = curDE(v);
+  const cls = dE<5?'ok':(dE<8?'wa':'bd');
+  const ch = $('cleanHint');
+  if(ch) ch.textContent = S.opt.clean
+    ? ('干净版：并小块 + 去单点杂色，ΔE ' + v.dE + ' → ' + v.dEclean +
+       '（改了 ' + v.cleaned + ' 格）')
+    : '';
   $('metrics').innerHTML = `
-    <div class="m"><div class="k">成品 ΔE</div><div class="v ${cls}">${v.dE}</div></div>
+    <div class="m"><div class="k">成品 ΔE</div><div class="v ${cls}">${dE}</div></div>
     <div class="m"><div class="k">实用色数</div><div class="v">${v.colors}</div></div>
     <div class="m"><div class="k">孤立豆</div>
       <div class="v ${v.unsupported===0?'ok':'bd'}">${v.unsupported}</div></div>
     <div class="m"><div class="k">割点</div>
       <div class="v ${v.articulation<8?'ok':'wa'}">${v.articulation}</div></div>`;
-  const p = S.data.meta.bead;
-  const mm = S.data.grid * p.pitch;
-  const bx = Math.ceil(S.data.grid/p.boardCols), by = Math.ceil(S.data.grid/p.boardRows);
+  const bi = S.data.beadInfo || {};
   $('phys').innerHTML = `
     <div class="m"><div class="k">总豆数</div><div class="v">${v.beads}</div></div>
     <div class="m"><div class="k">克重</div><div class="v">${v.grams}<small>g</small></div></div>
     <div class="m"><div class="k">成品尺寸</div>
-      <div class="v">${(mm/10).toFixed(1)}<small>cm</small></div></div>
-    <div class="m"><div class="k">拼板</div><div class="v">${bx*by}<small>块</small></div></div>
+      <div class="v">${(v.widthMm/10).toFixed(1)}<small>cm 见方</small></div></div>
+    <div class="m"><div class="k">拼板</div>
+      <div class="v">${v.boards}<small>块 ${v.boardsX}×${v.boardsY}</small></div></div>
     <div class="m"><div class="k">预计耗时</div><div class="v">${v.minutes}<small>分</small></div></div>
-    <div class="m"><div class="k">豆径</div><div class="v">${p.mm}<small>mm</small></div></div>`;
+    <div class="m"><div class="k">买豆</div><div class="v">${v.packs}<small>包</small></div></div>`;
+  $('beadHint').textContent = (bi.name || '') + ' · 钉距 ' + (bi.pitch || '') + 'mm · '
+    + (bi.board || 29) + '×' + (bi.board || 29) + ' 钉板 · ' + (bi.iron || '');
 }
 
 /* ---------------- BOM ---------------- */
@@ -442,8 +472,9 @@ $('btnSvg').onclick = ()=>{
   const v=variant(); if(!v) return toast('先生成图纸');
   const G=S.data.grid, rgb=S.data.palette.rgb, cell=10;
   let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${G*cell}" height="${G*cell}" shape-rendering="crispEdges">`;
+  const IDX = curIdx(v);
   for(let y=0;y<G;y++) for(let x=0;x<G;x++){
-    const ci=v.idx[y*G+x]; if(ci<0) continue;
+    const ci=IDX[y*G+x]; if(ci<0) continue;
     const c=rgb[ci];
     s+=`<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}" fill="rgb(${c[0]},${c[1]},${c[2]})"/>`;
   }
@@ -472,6 +503,13 @@ $('kSlider').oninput = e=>{
 document.querySelectorAll('.tgl').forEach(t=>{
   t.onclick = ()=>{ const o=t.dataset.o; S.opt[o]=!S.opt[o]; t.classList.toggle('on', S.opt[o]); draw(); };
 });
+$('beadSeg').querySelectorAll('button').forEach(b=>{
+  b.onclick = ()=>{
+    $('beadSeg').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); S.bead = b.dataset.b;
+    if(S.imgUrl) loadFileFromUrl(S.imgUrl);
+  };
+});
 $('gridSeg').querySelectorAll('button').forEach(b=>{
   b.onclick = ()=>{
     $('gridSeg').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
@@ -497,6 +535,11 @@ if(window.__PATTERN__){
   const under = S.kList.filter(k => k <= 24);
   S.K = under.length ? Math.max(...under) : S.kList[0];
   S.grid = S.data.grid;
+  S.bead = S.data.bead || '5';
+  [...document.querySelectorAll('#beadSeg button')].forEach(x=>
+    x.classList.toggle('on', x.dataset.b === S.bead));
+  [...document.querySelectorAll('#gridSeg button')].forEach(x=>
+    x.classList.toggle('on', +x.dataset.g === S.grid));
   if(window.__INPUT__) showPreview('data:image/png;base64,'+window.__INPUT__);
   $('badge').textContent = '快照模式 · 离线';
   $('badge').className = 'badge';
