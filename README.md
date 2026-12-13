@@ -10,6 +10,26 @@
 
 **在线试用（静态版，AI 功能需本地服务）：<https://trixster2.github.io/pindou-pattern-generator/>**
 
+## AI 模型：BeadFormer v3（全自研，已收录权重）
+
+| 项 | 值 |
+|---|---|
+| 权重 | [`beadformer/weights/beadformer_v3.pt`](beadformer/weights/beadformer_v3.pt)（14.9 MB，3.72 M 参数） |
+| 取色误差 | **ΔE 0.83**（验证集五域平均） |
+| 前景 | **fgIoU 0.943** |
+| 成品（24 色） | ΔE **5.25**，孤立豆 **0** |
+| 网格 | 29 / 32 |
+
+模型只出「每格连续 Lab + 前景概率」，**色号由结构化色卡确定性选出**（291 色带色号/工艺/跨品牌对照）。
+在 24 色档位，模型 ΔE 与「用完美真值取色」完全相同 —— 说明取色已达天花板，剩余误差是色数预算的物理极限。
+
+- 模型卡：[`beadformer/MODEL_CARD.md`](beadformer/MODEL_CARD.md)
+- 数据集说法：[`docs/DATASET.md`](docs/DATASET.md)
+- 资产清单：[`docs/ASSETS.md`](docs/ASSETS.md)
+- 原理示意：[`docs/demo.html`](docs/demo.html) · 网络结构：[`docs/net.html`](docs/net.html)
+
+专用前端 `web/beadstudio.html`：一次推理返回全部色数档位，滑杆零延迟切换（嵌套取色）。
+
 ## 是什么
 
 把任意图片转成**可以照着摆豆子的拼豆图纸**：自动抠背景、按真实品牌色号取色、限色去杂点、
