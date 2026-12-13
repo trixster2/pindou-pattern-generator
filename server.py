@@ -32,13 +32,46 @@ MIME = {
 }
 
 # ---------------------------------------------------------------- 权重懒加载
-_state = {'ok': False, 'err': '', 'torch': '', 'outline': None, 't2p': None}
+_state = {'ok': False, 'err': '', 'torch': '', 'outline': None, 't2p': None,
+          'v3': None, 'desc': ''}
 
 
 def _ensure_models():
-    """首次调用时才 import torch 并加载权重，避免启动就卡住。"""
+    """首次调用时才 import torch 并加载权重，避免启动就卡住。
+
+    优先用本项目训练的 BeadFormer v3（连续 Lab + 前景 + 结构化色卡选豆）；
+    导入或权重缺失时自动回退到旧的 OutlineNet 管线，保证服务不会起不来。
+    """
     if _state['outline'] is not None or _state['err']:
         return _state
+    # ---- 1) 先试 BeadFormer v3
+    try:
+        if HERE not in sys.path:      # 显式加仓目录，避免工作目录不同的启动方式找不到模块
+            sys.path.insert(0, HERE)
+        import beadformer_api as bf
+        st = bf.status()
+        if st.get('ok'):
+            _state['v3'] = bf
+            _state['torch'] = st.get('torch') or '2.x'
+            _state['cuda'] = st.get('device') == 'cuda'
+            _state['ok'] = True
+            _state['desc'] = st.get('desc', '')
+            # 文生像素画（text2pixel）与主引擎无关，单独尽量加载，
+            # 否则 v3 接管后概念表会变成 0 个（功能看起来像坏了）
+            try:
+                if PIXELROW not in sys.path:
+                    sys.path.insert(0, PIXELROW)
+                import t2p_api
+                _state['t2p'] = t2p_api
+            except Exception as e2:
+                print('[ai] text2pixel 不可用:', type(e2).__name__, e2, flush=True)
+            print('[ai] 使用', st.get('desc'), flush=True)
+            return _state
+        print('[ai] BeadFormer v3 不可用，回退旧管线:', st.get('error'), flush=True)
+    except Exception as e:
+        print('[ai] beadformer_api 导入失败，回退旧管线:', type(e).__name__, e, flush=True)
+
+    # ---- 2) 回退：旧的 OutlineNet 管线
     try:
         if PIXELROW not in sys.path:
             sys.path.insert(0, PIXELROW)
@@ -74,6 +107,11 @@ def ai_pixelart(img_bytes, size=32, k=12, keep_bg=False):
     st = _ensure_models()
     if not st['ok']:
         raise RuntimeError('权重不可用: ' + st['err'])
+
+    # BeadFormer v3 优先（返回契约与旧管线完全一致）
+    if st.get('v3') is not None:
+        return st['v3'].ai_pixelart(img_bytes, size=size, k=k, keep_bg=keep_bg)
+
     pipeline, predict32_bg, model = st['outline']
     from fill_adaptive import fill_adaptive
 
@@ -177,7 +215,9 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/ai/status':
             st = _ensure_models()
             out = {'ok': st['ok'], 'error': st['err'], 'torch': st.get('torch', ''),
-                   'cuda': st.get('cuda', False), 'pixelrow': PIXELROW}
+                   'cuda': st.get('cuda', False), 'pixelrow': PIXELROW,
+                   'engine': ('beadformer-v3' if st.get('v3') is not None else 'outline-net'),
+                   'engineDesc': st.get('desc', '')}
             if st['ok']:
                 try:
                     out['concepts'] = st['t2p'].concept_list()
