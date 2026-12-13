@@ -230,6 +230,20 @@ class H(BaseHTTPRequestHandler):
             if not st['ok']:
                 return self._json({'error': st['err']}, 503)
             return self._json({'concepts': st['t2p'].concept_list()})
+        # 专用前端：示例图（返回原始 PNG 字节）
+        if path == '/api/beadformer/sample':
+            q = self.path.split('?', 1)[1] if '?' in self.path else ''
+            which = 'anime'
+            for kv in q.split('&'):
+                if kv.startswith('which='):
+                    which = kv.split('=', 1)[1]
+            st = _ensure_models()
+            if st.get('v3') is None:
+                return self._send(503, 'beadformer not ready', 'text/plain; charset=utf-8')
+            try:
+                return self._send(200, st['v3'].sample_bytes(which), 'image/png')
+            except Exception as e:
+                return self._json({'error': '%s: %s' % (type(e).__name__, e)}, 500)
 
         rel = 'index.html' if path in ('/', '') else path.lstrip('/')
         full = os.path.normpath(os.path.join(WEB, rel))
@@ -252,6 +266,18 @@ class H(BaseHTTPRequestHandler):
                 return self._json(ai_pixelart(
                     raw, int(req.get('size', 32)), int(req.get('k', 12)),
                     bool(req.get('keepBg', False))))
+            # 专用前端主接口：一次推理 → 全部 K 的成品包
+            if path == '/api/beadformer/pattern':
+                st = _ensure_models()
+                if st.get('v3') is None:
+                    return self._json({'error': 'beadformer 不可用: ' + st.get('err', '')}, 503)
+                raw = base64.b64decode(req.get('image', ''))
+                if not raw:
+                    return self._json({'error': '缺少 image 字段'}, 400)
+                return self._json(st['v3'].pattern(
+                    raw, grid=int(req.get('grid', 32)),
+                    exclude=req.get('exclude') or None,
+                    keep_bg=bool(req.get('keepBg', False))))
             if path == '/api/ai/text2pixel':
                 text = str(req.get('text', '')).strip()
                 if not text:

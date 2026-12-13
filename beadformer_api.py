@@ -178,3 +178,157 @@ def _b64(arr_rgba):
     buf = io.BytesIO()
     Image.fromarray(arr_rgba, 'RGBA').save(buf, format='PNG')
     return base64.b64encode(buf.getvalue()).decode()
+
+
+# =====================================================================
+#  专用前端接口：一次推理，返回全部 K 的成品（MergeTree 嵌套的红利）
+# =====================================================================
+_KS = [4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64, 96]
+
+
+def sample_bytes(which='anime'):
+    """给前端"示例图"按钮：**保留 alpha** 的真实图，这样去背景模式才有意义。
+
+    anime → 从 anime-segmentation 的 parquet 取 target_rgba（自带 alpha）
+    emoji → 本地 OpenMoji（自带 alpha）
+    photo → 本地照片（无 alpha，走满格模式）
+    """
+    from PIL import Image
+    import numpy as np
+    if which == 'emoji':
+        d = r'D:\Atry\pixelrow\emoji_raw'
+        if os.path.isdir(d):
+            import glob
+            fs = sorted(glob.glob(os.path.join(d, '*.png')))
+            if fs:
+                # 优先挑一张干净、色彩丰富、无卡片底的表情
+                prefer = ['woman-student_1f469', 'honeybee_1f41d', 'red-heart_2764',
+                          'woman-singer_1f469', 'sun_2600']
+                pick = None
+                for p in prefer:
+                    hit = [f for f in fs if p in os.path.basename(f)]
+                    if hit:
+                        pick = hit[0]; break
+                if pick is None:
+                    pick = fs[len(fs) // 3]
+                buf = io.BytesIO()
+                Image.open(pick).convert('RGBA').save(buf, format='PNG')
+                return buf.getvalue()
+    if which == 'anime':
+        try:
+            import glob
+            import pyarrow.parquet as pq
+            fs = sorted(glob.glob(os.path.join(BEADNET, 'animeseg', '*.parquet')))
+            if fs:
+                t = pq.ParquetFile(fs[0]).read_row_group(0).to_pydict()
+                best, best_n = 0, -1
+                for i in range(min(len(t['stem']), 24)):
+                    im = Image.open(io.BytesIO(t['target_rgba'][i]['bytes'])).convert('RGBA')
+                    a = np.array(im)
+                    vis = a[a[..., 3] > 128][:, :3]
+                    if len(vis) == 0:
+                        continue
+                    n = len(np.unique((vis // 24).astype(np.int32), axis=0))
+                    if n > best_n:
+                        best, best_n = i, n
+                return t['target_rgba'][best]['bytes']
+        except Exception:
+            pass
+    if which == 'photo':
+        import glob
+        fs = sorted(glob.glob(r'D:\doload\*.jpg'))
+        if fs:
+            buf = io.BytesIO()
+            Image.open(fs[0]).convert('RGBA').save(buf, format='PNG')
+            return buf.getvalue()
+    # 兜底：数据集里的图（无 alpha）
+    d = np.load(os.path.join(BEADNET, 'data', 'beadnet_v3.npz'))
+    dom = {'anime': 0, 'toonout': 1, 'emoji': 2, 'composite': 3, 'photo': 4}.get(which, 0)
+    ids = np.where((d['split'] == 2) & (d['dom'] == dom))[0]
+    if len(ids) == 0:
+        ids = np.where(d['split'] == 2)[0]
+    buf = io.BytesIO()
+    Image.fromarray(d['x'][int(ids[0])]).save(buf, format='PNG')
+    return buf.getvalue()
+
+
+def pattern(img_bytes, grid=32, ks=None, exclude=None, keep_bg=False):
+    """参考图 → 结构化成品包：色号矩阵 + 全部 K 变体 + ΔE 曲线 + BOM + 物理量。
+
+    关键：MergeTree 建一次树，任意 K 都是切面，所以滑杆切换不需要重新推理。
+    """
+    from PIL import Image
+    st = _lazy()
+    if not st['ok']:
+        raise RuntimeError('BeadFormer 不可用: ' + st['err'])
+    torch, model, pal, bc = st['torch'], st['model'], st['pal'], st['bc']
+
+    grid = 32 if grid not in (29, 32) else grid
+    im = Image.open(io.BytesIO(img_bytes)).convert('RGBA')
+    rgb, alpha_src = _squareify_rgb(im)
+    x = np.array(rgb.resize((192, 192), Image.LANCZOS)).astype(np.float32) / 255.0
+    xt = torch.from_numpy(x.transpose(2, 0, 1)[None]).to(st['dev'])
+    av = torch.from_numpy(st['avail'])[None].to(st['dev'])
+    mode = torch.ones(1, device=st['dev']) if alpha_src is None else torch.zeros(1, device=st['dev'])
+    with torch.no_grad():
+        lab, fg_logit, _ = model(xt, av, grid, mode, torch.zeros(1, device=st['dev']))
+    cell_lab = lab.permute(0, 2, 3, 1)[0].float().cpu().numpy().astype(np.float64)
+    fg = fg_logit[0].cpu().numpy() > 0
+    if alpha_src is not None:
+        a32 = np.array(Image.fromarray(alpha_src).resize((grid, grid), Image.BOX)) > 128
+        fg = fg & a32
+    if fg.sum() < 4:
+        fg = np.ones_like(fg)
+
+    avail = st['avail'].copy()
+    if exclude:
+        for c in exclude:
+            hit = np.where(pal.codes == c)[0]
+            if len(hit):
+                avail[hit[0]] = False
+    if not avail.any():
+        avail = st['avail'].copy()
+
+    tree = bc.MergeTree(cell_lab, fg, pal.lab, avail=avail)
+    maxK = int(tree.curve()[0][0])
+    want = [k for k in (ks or _KS) if k <= maxK]
+    if not want:
+        want = [maxK]
+
+    variants = {}
+    for K in want:
+        reps = tree.reps_at(K)
+        idx, _ = bc.match(cell_lab, fg, pal.lab, reps)
+        idx = tree.shrink(idx, K)
+        fg2, idx2, audit, t2 = bc.repair(idx, fg, cell_lab, pal.lab,
+                                         avail=avail, subset=np.unique(reps))
+        kept = fg & fg2 & (idx2 >= 0)
+        dE = float(bc.ciede2000(cell_lab[kept], pal.lab[idx2[kept]]).mean()) if kept.any() else 0.0
+        bom = pal.bom(idx2)
+        beads = int(fg2.sum())
+        unit = (np.pi / 4 * (_BEAD['mm'] ** 2 - _BEAD['hole'] ** 2) * _BEAD['height']
+                / 1000 * _BEAD['density'])
+        variants[str(K)] = dict(
+            K=K, dE=round(dE, 2), colors=int(len(bom)), beads=beads,
+            grams=round(beads * unit, 2),
+            boards=int(np.ceil(grid / _BEAD['boardCols']) * np.ceil(grid / _BEAD['boardRows'])),
+            minutes=round(beads / _BEAD['ratePerMin'], 1),
+            unsupported=int(t2['unsupported']), articulation=int(t2['articulation']),
+            components=int(t2['components']), added=int(audit['added']),
+            idx=[int(v) for v in idx2.reshape(-1)],
+            bom=bom,
+        )
+
+    # 调色板 RGB（前端 canvas 直接用，不再传 PNG，省流量且能叠字）
+    return dict(
+        grid=int(grid), maxK=maxK,
+        curve=[[k, round(v, 3)] for k, v in tree.curve()][:60],
+        palette=dict(id=pal.id, name='MARD 291', n=len(pal),
+                     rgb=[[int(c) for c in pal.rgb[i]] for i in range(len(pal))],
+                     codes=[str(c) for c in pal.codes]),
+        variants=variants,
+        ks=want,
+        meta=dict(mode='strip' if alpha_src is not None else 'full',
+                  fgRatio=round(float(fg.mean()), 3),
+                  bead=_BEAD, engine='BeadFormer v3'),
+    )

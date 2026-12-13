@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BeadStudio · 拼豆图纸工作台</title>
+<style>
+:root{
+  --bg:#0d0f13; --panel:#151920; --panel2:#1b2029; --line:#252c38;
+  --txt:#e8ebf1; --dim:#8b93a7; --dim2:#5a6373;
+  --acc:#6ee7b7; --acc2:#60a5fa; --warn:#fbbf24; --bad:#f87171;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font:13.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif;
+  overflow:hidden}
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh}
+header{display:flex;align-items:center;gap:14px;padding:0 16px;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:14.5px;margin:0;font-weight:650;letter-spacing:.2px}
+.badge{font-size:11px;padding:2px 9px;border-radius:20px;
+  background:rgba(110,231,183,.12);color:var(--acc);border:1px solid rgba(110,231,183,.3)}
+.badge.off{background:rgba(248,113,113,.12);color:var(--bad);border-color:rgba(248,113,113,.3)}
+.spacer{flex:1}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  border-radius:7px;padding:6px 12px;font-size:12.5px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:#3a4456;background:#222834}
+.btn.acc{background:linear-gradient(180deg,#6ee7b7,#34d399);color:#06281d;border:0;font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.body{display:grid;grid-template-columns:276px 1fr 340px;height:100%;overflow:hidden}
+.pane{overflow-y:auto;padding:14px;background:var(--panel)}
+.pane.mid{background:#0a0c10;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;gap:12px;padding:16px}
+.pane.right{border-left:1px solid var(--line)}
+.pane.left{border-right:1px solid var(--line)}
+.sec{margin-bottom:18px}
+.sec>h2{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim2);
+  margin:0 0 8px;font-weight:600}
+
+/* 上传区 */
+.drop{border:1.5px dashed #2c3442;border-radius:10px;padding:18px 12px;text-align:center;
+  cursor:pointer;transition:.2s;background:var(--panel2)}
+.drop:hover,.drop.over{border-color:var(--acc);background:rgba(110,231,183,.06)}
+.drop b{display:block;font-size:12.5px;margin-bottom:3px}
+.drop span{font-size:10.5px;color:var(--dim2)}
+.samples{display:flex;gap:6px;margin-top:8px}
+.samples .btn{flex:1;padding:5px 0;font-size:11.5px}
+
+/* 控件 */
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ctl label{font-size:12px;color:var(--dim)}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:0;border:0;color:var(--dim);padding:5px 11px;font-size:12px;cursor:pointer}
+.seg button.on{background:rgba(96,165,250,.16);color:#cfe3ff}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;border-radius:3px;
+  background:#2a3140;outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;
+  border-radius:50%;background:var(--acc);cursor:pointer;box-shadow:0 0 0 3px rgba(110,231,183,.18)}
+.krow{display:flex;justify-content:space-between;align-items:baseline}
+.kbig{font-size:26px;font-weight:750;font-variant-numeric:tabular-nums;color:var(--acc);line-height:1}
+.kbig small{font-size:11px;color:var(--dim);font-weight:500;margin-left:3px}
+
+/* 画布 */
+#stage{background:#12151b;border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 20px 60px -30px #000;max-width:100%;max-height:100%}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tgl{font-size:11.5px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--dim);cursor:pointer;user-select:none}
+.tgl.on{background:rgba(110,231,183,.14);border-color:rgba(110,231,183,.4);color:var(--acc)}
+.zoom{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim2)}
+
+/* 指标 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.m{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.m .k{font-size:10px;color:var(--dim2);letter-spacing:.04em}
+.m .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px}
+.m .v small{font-size:10.5px;font-weight:500;color:var(--dim);margin-left:2px}
+.ok{color:var(--acc)}.wa{color:var(--warn)}.bd{color:var(--bad)}
+
+/* 曲线 */
+svg.curve{width:100%;height:88px;display:block}
+.gline{stroke:#1f2632;stroke-width:.7}
+.cv{fill:none;stroke:var(--acc2);stroke-width:1.8}
+.cur{fill:var(--acc);stroke:#0a0c10;stroke-width:1.5}
+
+/* BOM */
+.bom{max-height:230px;overflow-y:auto;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{color:var(--dim2);font-weight:500;text-align:left;padding:3px 2px;
+  border-bottom:1px solid var(--line);font-size:10px;position:sticky;top:0;background:var(--panel)}
+td{padding:3px 2px;border-bottom:1px solid #1a2028}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;vertical-align:-2px;
+  border:1px solid rgba(255,255,255,.16)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.row{cursor:pointer}
+.row:hover{background:rgba(96,165,250,.09)}
+.fin{font-size:9px;color:var(--dim2)}
+.hidden{display:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+  background:#222834;border:1px solid var(--line);border-radius:8px;padding:8px 16px;
+  font-size:12.5px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>BeadStudio</h1>
+    <span class="badge" id="badge">连接中…</span>
+    <span style="font-size:11.5px;color:var(--dim2)" id="engDesc"></span>
+    <div class="spacer"></div>
+    <button class="btn" id="btnPng">导出 PNG</button>
+    <button class="btn" id="btnSvg">导出 SVG</button>
+    <button class="btn" id="btnCsv">用豆清单 CSV</button>
+  </header>
+
+  <div class="body">
+    <!-- 左：输入与参数 -->
+    <div class="pane left">
+      <div class="sec">
+        <h2>参考图</h2>
+        <div class="drop" id="drop">
+          <b>拖入 / 点击选择</b>
+          <span>PNG · JPG · WebP</span>
+        </div>
+        <input type="file" id="file" accept="image/*" class="hidden">
+        <div id="previewWrap" class="hidden" style="margin-top:8px">
+          <img id="preview" style="width:100%;border-radius:8px;border:1px solid var(--line);
+            display:block;background:#0a0c10">
+          <div style="font-size:10.5px;color:var(--dim2);margin-top:4px" id="previewMeta"></div>
+        </div>
+        <div class="samples">
+          <button class="btn" data-s="anime">动漫示例</button>
+          <button class="btn" data-s="emoji">表情示例</button>
+          <button class="btn" data-s="photo">照片示例</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>色数预算</h2>
+        <div class="krow"><div class="kbig"><span id="kBig">24</span><small>色</small></div>
+          <div style="font-size:11px;color:var(--dim2)" id="kHint"></div></div>
+        <input type="range" id="kSlider" min="0" max="5" step="1" value="4">
+        <div style="font-size:10.5px;color:var(--dim2);margin-top:4px">
+          一次推理得到全部档位，拖动即时切换（嵌套取色，颜色不会重洗）
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>网格</h2>
+        <div class="ctl">
+          <div class="seg" id="gridSeg">
+            <button data-g="29" class="on">29（5mm 标准板）</button>
+            <button data-g="32">32</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>显示</h2>
+        <div class="toolbar" style="justify-content:flex-start">
+          <div class="tgl on" data-o="grid">网格</div>
+          <div class="tgl" data-o="code">色号</div>
+          <div class="tgl" data-o="board">拼板界</div>
+          <div class="tgl" data-o="axis">坐标</div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>ΔE(K) 曲线</h2>
+        <svg class="curve" id="curve" viewBox="0 0 300 88" preserveAspectRatio="none"></svg>
+        <div style="font-size:10.5px;color:var(--dim2);line-height:1.5">
+          拐点之后加色收益很小；成品色差 &lt;5 人眼不易察觉。
+        </div>
+      </div>
+    </div>
+
+    <!-- 中：画布 -->
+    <div class="pane mid">
+      <canvas id="stage" width="640" height="640"></canvas>
+      <div class="zoom">
+        <span>缩放</span>
+        <input type="range" id="zoom" min="1" max="3" step="0.25" value="1" style="width:120px">
+        <span id="zoomVal">1.0×</span>
+      </div>
+    </div>
+
+    <!-- 右：结果 -->
+    <div class="pane right">
+      <div class="sec">
+        <h2>成品指标</h2>
+        <div class="grid2" id="metrics"></div>
+      </div>
+      <div class="sec">
+        <h2>物理量</h2>
+        <div class="grid2" id="phys"></div>
+      </div>
+      <div class="sec">
+        <h2>用豆清单 <span id="bomCount" style="color:var(--dim2);font-weight:400"></span></h2>
+        <div class="bom"><table id="bom"></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const S = {
+  data:null, K:24, grid:29, zoom:1,
+  opt:{grid:true, code:false, board:false, axis:false},
+  imgUrl:null, highlight:null, kList:[]
+};
+
+const $ = id => document.getElementById(id);
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),1900); }
+
+async function status(){
+  try{
+    const r = await fetch('/api/ai/status'); const j = await r.json();
+    const b = $('badge');
+    if(j.ok && j.engine==='beadformer-v3'){
+      b.textContent = 'BeadFormer v3 就绪'; b.className='badge';
+      $('engDesc').textContent = j.engineDesc || '';
+    } else if(j.ok){
+      b.textContent='旧引擎（OutlineNet）'; b.className='badge off';
+      $('engDesc').textContent='请检查 beadformer 权重';
+    } else {
+      b.textContent='权重不可用'; b.className='badge off'; $('engDesc').textContent=j.error||'';
+    }
+  }catch(e){ $('badge').textContent='未连接服务'; $('badge').className='badge off'; }
+}
+
+async function useSample(which){
+  const r = await fetch('/api/beadformer/sample?which='+which);
+  if(!r.ok){ toast('示例图不可用'); return; }
+  const blob = await r.blob();
+  await loadFile(blob);
+}
+
+function showPreview(url){
+  const w = $('previewWrap'); w.classList.remove('hidden');
+  $('preview').src = url;
+  $('drop').style.display = 'none';
+}
+
+async function loadFile(blob){
+  S.imgUrl = URL.createObjectURL(blob);
+  showPreview(S.imgUrl);
+  const buf = await blob.arrayBuffer();
+  let bin=''; const u8=new Uint8Array(buf);
+  for(let i=0;i<u8.length;i+=0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i,i+0x8000));
+  const b64 = btoa(bin);
+  toast('生成中…');
+  try{
+    const r = await fetch('/api/beadformer/pattern', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({image:b64, grid:S.grid})
+    });
+    const j = await r.json();
+    if(j.error) throw new Error(j.error);
+    S.data = j;
+    S.kList = j.ks;
+    const mid = S.kList[Math.floor(S.kList.length/2)];
+    S.K = S.kList.includes(24) ? 24 : mid;
+    syncSlider(); renderAll(); toast('完成 · 取色 ΔE ' + (j.variants[String(S.K)].dE));
+  }catch(e){ toast('失败：'+e.message); }
+}
+
+function variant(){
+  if(!S.data) return null;
+  const keys = S.kList;
+  let best = keys[0];
+  for(const k of keys) if(Math.abs(k-S.K) < Math.abs(best-S.K)) best=k;
+  S.K = best;
+  return S.data.variants[String(best)];
+}
+function syncSlider(){
+  const i = S.kList.indexOf(S.K);
+  $('kSlider').min=0; $('kSlider').max=S.kList.length-1; $('kSlider').value = i<0?0:i;
+  $('kBig').textContent = S.K;
+  const v = variant();
+  if(v) $('kHint').textContent = 'ΔE ' + v.dE;
+}
+
+function renderAll(){ syncSlider(); draw(); renderMetrics(); renderBom(); renderCurve(); }
+
+/* ---------------- 画布 ---------------- */
+function draw(){
+  const cv = $('stage'); const ctx = cv.getContext('2d');
+  const v = variant();
+  if(!S.data || !v){ ctx.clearRect(0,0,cv.width,cv.height); return; }
+  const G = S.data.grid;
+  const pad = S.opt.axis ? 22 : 0;
+  const size = cv.width - pad;
+  const cell = size / G;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  // 背景（透明底棋盘）
+  const bgc = 18;
+  for(let y=0;y<G;y++) for(let x=0;x<G;x++){
+    ctx.fillStyle = ((x+y)%2===0) ? '#12151b' : '#161a22';
+    ctx.fillRect(pad+x*cell, pad+y*cell, cell+.5, cell+.5);
+  }
+  const rgb = S.data.palette.rgb;
+  const dim = (ci)=> S.highlight!==null && ci!==S.highlight;
+  for(let y=0;y<G;y++) for(let x=0;x<G;x++){
+    const ci = v.idx[y*G+x];
+    if(ci<0) continue;
+    const c = rgb[ci];
+    ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+    ctx.globalAlpha = dim(ci) ? 0.18 : 1;
+    ctx.fillRect(pad+x*cell, pad+y*cell, cell+.5, cell+.5);
+  }
+  ctx.globalAlpha = 1;
+  // 网格
+  if(S.opt.grid && cell>=6){
+    ctx.strokeStyle='rgba(255,255,255,.07)'; ctx.lineWidth=1;
+    for(let i=0;i<=G;i++){
+      ctx.beginPath(); ctx.moveTo(pad+i*cell, pad); ctx.lineTo(pad+i*cell, pad+size); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, pad+i*cell); ctx.lineTo(pad+size, pad+i*cell); ctx.stroke();
+    }
+  }
+  // 拼板界（2.6mm 板 25×25）
+  if(S.opt.board){
+    const bc=25; ctx.strokeStyle='rgba(251,191,36,.75)'; ctx.lineWidth=2;
+    for(let i=bc;i<G;i+=bc){
+      ctx.beginPath(); ctx.moveTo(pad+i*cell,pad); ctx.lineTo(pad+i*cell,pad+size); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad,pad+i*cell); ctx.lineTo(pad+size,pad+i*cell); ctx.stroke();
+    }
+  }
+  // 色号
+  if(S.opt.code && cell>=15){
+    const codes = S.data.palette.codes;
+    const fs = Math.max(7, Math.min(11, cell*0.42));
+    ctx.font = `600 ${fs}px ui-monospace,Menlo,monospace`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    for(let y=0;y<G;y++) for(let x=0;x<G;x++){
+      const ci = v.idx[y*G+x]; if(ci<0) continue;
+      if(dim(ci)) continue;
+      const c = rgb[ci];
+      const lum = (0.299*c[0]+0.587*c[1]+0.114*c[2])/255;
+      ctx.fillStyle = lum>0.6 ? 'rgba(0,0,0,.62)' : 'rgba(255,255,255,.72)';
+      ctx.fillText(codes[ci], pad+x*cell+cell/2, pad+y*cell+cell/2+0.5);
+    }
+  }
+  // 坐标
+  if(S.opt.axis){
+    const fs=9; ctx.font=`${fs}px ui-monospace,Menlo,monospace`;
+    ctx.fillStyle='#5a6373'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    for(let i=0;i<G;i+=5){
+      ctx.fillText(String(i+1), pad+i*cell+cell/2, pad/2);
+      ctx.fillText(String(i+1), pad/2, pad+i*cell+cell/2);
+    }
+  }
+}
+
+/* ---------------- 指标 ---------------- */
+function renderMetrics(){
+  const v = variant(); if(!v){ $('metrics').innerHTML=''; return; }
+  const cls = v.dE<5?'ok':(v.dE<8?'wa':'bd');
+  $('metrics').innerHTML = `
+    <div class="m"><div class="k">成品 ΔE</div><div class="v ${cls}">${v.dE}</div></div>
+    <div class="m"><div class="k">实用色数</div><div class="v">${v.colors}</div></div>
+    <div class="m"><div class="k">孤立豆</div>
+      <div class="v ${v.unsupported===0?'ok':'bd'}">${v.unsupported}</div></div>
+    <div class="m"><div class="k">割点</div>
+      <div class="v ${v.articulation<8?'ok':'wa'}">${v.articulation}</div></div>`;
+  const p = S.data.meta.bead;
+  const mm = S.data.grid * p.pitch;
+  const bx = Math.ceil(S.data.grid/p.boardCols), by = Math.ceil(S.data.grid/p.boardRows);
+  $('phys').innerHTML = `
+    <div class="m"><div class="k">总豆数</div><div class="v">${v.beads}</div></div>
+    <div class="m"><div class="k">克重</div><div class="v">${v.grams}<small>g</small></div></div>
+    <div class="m"><div class="k">成品尺寸</div>
+      <div class="v">${(mm/10).toFixed(1)}<small>cm</small></div></div>
+    <div class="m"><div class="k">拼板</div><div class="v">${bx*by}<small>块</small></div></div>
+    <div class="m"><div class="k">预计耗时</div><div class="v">${v.minutes}<small>分</small></div></div>
+    <div class="m"><div class="k">豆径</div><div class="v">${p.mm}<small>mm</small></div></div>`;
+}
+
+/* ---------------- BOM ---------------- */
+function renderBom(){
+  const v = variant(); if(!v){ $('bom').innerHTML=''; return; }
+  $('bomCount').textContent = `（${v.colors} 色 / ${v.beads} 颗）`;
+  $('bom').innerHTML = `<thead><tr><th></th><th>色号</th><th>名称</th><th class="num">数量</th></tr></thead>
+    <tbody>` + v.bom.map(r=>`
+      <tr class="row" data-ci="${r.ci!==undefined?r.ci:''}" data-code="${r.code}">
+        <td><span class="sw" style="background:${r.hex}"></span></td>
+        <td>${r.code}</td>
+        <td>${r.name}${r.finish && r.finish!=='matte' ? `<span class="fin"> · ${r.finish}</span>`:''}</td>
+        <td class="num">${r.count}</td>
+      </tr>`).join('') + `</tbody>`;
+  [...document.querySelectorAll('#bom tr.row')].forEach(tr=>{
+    tr.onclick = ()=>{
+      const code = tr.dataset.code;
+      const ci = S.data.palette.codes.indexOf(code);
+      S.highlight = (S.highlight===ci) ? null : ci;
+      draw();
+    };
+  });
+}
+
+/* ---------------- 曲线 ---------------- */
+function renderCurve(){
+  const v = variant(); if(!S.data) return;
+  const pts = S.data.curve.filter(p=>p[1]<40);
+  const W=300,H=88,pad=5;
+  const ks=pts.map(p=>p[0]), ds=pts.map(p=>p[1]);
+  const kmin=Math.min(...ks), kmax=Math.max(...ks);
+  const dmax=Math.max(...ds), dmin=Math.min(...ds);
+  const X=k=>pad+(k-kmin)/(kmax-kmin||1)*(W-2*pad);
+  const Y=d=>H-pad-(d-dmin)/(dmax-dmin||1)*(H-2*pad);
+  const path = pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+  let g=''; for(let i=0;i<=2;i++){const y=pad+i*(H-2*pad)/2;
+    g+=`<line class="gline" x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}"/>`;}
+  const cur = pts.reduce((a,b)=>Math.abs(b[0]-v.K)<Math.abs(a[0]-v.K)?b:a, pts[0]);
+  $('curve').innerHTML = g +
+    `<path class="cv" d="${path}"/>` +
+    `<circle class="cur" cx="${X(cur[0]).toFixed(1)}" cy="${Y(cur[1]).toFixed(1)}" r="3.5"/>`;
+}
+
+/* ---------------- 导出 ---------------- */
+function download(name, blob){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+$('btnPng').onclick = ()=>{
+  const v=variant(); if(!v) return toast('先生成图纸');
+  $('stage').toBlob(b=>download(`bead_${S.K}c_${S.data.grid}.png`, b));
+};
+$('btnCsv').onclick = ()=>{
+  const v=variant(); if(!v) return toast('先生成图纸');
+  const rows = [['色号','名称','HEX','数量']].concat(
+    v.bom.map(r=>[r.code,r.name,r.hex,r.count]));
+  rows.push(['合计','','',v.beads]);
+  download(`bom_${S.K}c.csv`, new Blob([rows.map(r=>r.join(',')).join('\n')],
+    {type:'text/csv;charset=utf-8'}));
+};
+$('btnSvg').onclick = ()=>{
+  const v=variant(); if(!v) return toast('先生成图纸');
+  const G=S.data.grid, rgb=S.data.palette.rgb, cell=10;
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${G*cell}" height="${G*cell}" shape-rendering="crispEdges">`;
+  for(let y=0;y<G;y++) for(let x=0;x<G;x++){
+    const ci=v.idx[y*G+x]; if(ci<0) continue;
+    const c=rgb[ci];
+    s+=`<rect x="${x*cell}" y="${y*cell}" width="${cell}" height="${cell}" fill="rgb(${c[0]},${c[1]},${c[2]})"/>`;
+  }
+  s+='</svg>';
+  download(`bead_${S.K}c.svg`, new Blob([s],{type:'image/svg+xml'}));
+};
+
+/* ---------------- 事件 ---------------- */
+$('drop').onclick = ()=>$('file').click();
+$('file').onchange = e=>{ if(e.target.files[0]) loadFile(e.target.files[0]); };
+['dragover','dragenter'].forEach(ev=>$('drop').addEventListener(ev,e=>{
+  e.preventDefault(); $('drop').classList.add('over');}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{
+  e.preventDefault(); $('drop').classList.remove('over');}));
+$('drop').addEventListener('drop', e=>{
+  const f = e.dataTransfer.files[0]; if(f) loadFile(f);
+});
+document.querySelectorAll('.samples .btn').forEach(b=>
+  b.onclick = ()=>useSample(b.dataset.s));
+
+$('kSlider').oninput = e=>{
+  S.K = S.kList[+e.target.value];
+  S.highlight = null;
+  renderAll();
+};
+document.querySelectorAll('.tgl').forEach(t=>{
+  t.onclick = ()=>{ const o=t.dataset.o; S.opt[o]=!S.opt[o]; t.classList.toggle('on', S.opt[o]); draw(); };
+});
+$('gridSeg').querySelectorAll('button').forEach(b=>{
+  b.onclick = ()=>{
+    $('gridSeg').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); S.grid = +b.dataset.g;
+    if(S.imgUrl) loadFileFromUrl(S.imgUrl);
+  };
+});
+async function loadFileFromUrl(u){ const b = await (await fetch(u)).blob(); loadFile(b); }
+
+$('zoom').oninput = e=>{
+  S.zoom = +e.target.value; $('zoomVal').textContent = S.zoom.toFixed(1)+'×';
+  const base = 640; $('stage').width = base*S.zoom; $('stage').height = base*S.zoom;
+  $('stage').style.width = Math.min(760, base*S.zoom)+'px';
+  $('stage').style.height = 'auto';
+  draw();
+};
+
+if(window.__PATTERN__){
+  // 快照模式：不发 status 请求，直接渲染（file:// 下也能正常显示）
+  S.data = window.__PATTERN__;
+  S.kList = S.data.ks;
+  // 默认取"不超过 24 的最大档"：24 色是实用甜点，超过后 ΔE 收益很小
+  const under = S.kList.filter(k => k <= 24);
+  S.K = under.length ? Math.max(...under) : S.kList[0];
+  S.grid = S.data.grid;
+  if(window.__INPUT__) showPreview('data:image/png;base64,'+window.__INPUT__);
+  $('badge').textContent = '快照模式 · 离线';
+  $('badge').className = 'badge';
+  $('engDesc').textContent = 'BeadFormer v3 · ' + S.data.grid + '×' + S.data.grid +
+    ' · ' + (S.data.meta.mode === 'strip' ? '去背景' : '满格');
+  renderAll();
+}
+// ?demo=1 时自动加载示例（需要服务在跑）
+else if(location.search.includes('demo=1')){
+  status();
+  setTimeout(()=>useSample('anime'), 300);
+} else {
+  status();
+}
+</script>
+</body>
+</html>
