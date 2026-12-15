@@ -12,6 +12,14 @@
 
 建议使用 Edge 或 Chrome 浏览器，以获得 WebGPU 加速；无 WebGPU 时自动回退 WASM 多线程。
 
+## 示例
+
+原图（奶龙）经 AI 权重模式生成的 52×52 图纸：2033 颗、52 色，眼睛绿虹膜与高光、腮红、小嘴均保留，附完整用豆清单。
+
+| 原图 | 生成图纸 |
+|---|---|
+| ![原图](docs/examples/nailong-original.jpg) | ![图纸](docs/examples/nailong-pattern.jpg) |
+
 ## 功能
 
 - **双模式**：传统管线与 AI 模型一键切换，同一张图两种结果对照
