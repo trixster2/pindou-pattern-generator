@@ -1,0 +1,37 @@
+{
+ "n": 1200,
+ "target": "1100+ new real-person photos (excl. real-data-v3 2000 ids)",
+ "images512": "center-crop square resize 512x512 JPEG q90 (Openverse thumbnail source)",
+ "licenses": {
+  "by": 998,
+  "by-sa": 195,
+  "cc0": 7
+ },
+ "license_versions": {
+  "by 2.0": 996,
+  "by-sa 2.0": 178,
+  "by-sa 4.0": 13,
+  "by-sa 3.0": 4,
+  "by 4.0": 2,
+  "cc0 1.0": 7
+ },
+ "sources": {
+  "flickr": 1176,
+  "wikimedia": 24
+ },
+ "queries_used": 49,
+ "face_detected": 1022,
+ "face_detection_rate": 0.8517,
+ "primary_method": {
+  "yunet": 250,
+  "frontal_alt2": 228,
+  "frontal_default": 492,
+  "profile": 29,
+  "profile_flip": 23
+ },
+ "multi_face": 253,
+ "primary_face_w_px_median": 140.0,
+ "primary_face_w_lt56": 59,
+ "q_images": 1022,
+ "undetected_kept_marked": 178
+}
