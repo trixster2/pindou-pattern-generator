@@ -1,0 +1,1302 @@
+{
+ "summary": {
+  "all": {
+   "old": {
+    "dE": [
+     4.992,
+     4.727
+    ],
+    "fgIoU_teacher": [
+     0.845,
+     0.929
+    ],
+    "beads": [
+     1425.3,
+     1552.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     22.383,
+     24.0
+    ]
+   },
+   "new": {
+    "dE": [
+     4.781,
+     4.589
+    ],
+    "fgIoU_teacher": [
+     0.868,
+     0.949
+    ],
+    "beads": [
+     1457.1,
+     1509.0
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     22.217,
+     24.0
+    ]
+   },
+   "n": 60,
+   "dE_wins_new": 52,
+   "dE_wins_old": 3,
+   "dE_tie": 5,
+   "iou_wins_new": 29,
+   "iou_wins_old": 10
+  },
+  "toonout": {
+   "old": {
+    "dE": [
+     6.247,
+     6.624
+    ],
+    "fgIoU_teacher": [
+     0.793,
+     0.91
+    ],
+    "beads": [
+     1040.318,
+     853.0
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     24,
+     24.0
+    ]
+   },
+   "new": {
+    "dE": [
+     5.99,
+     6.319
+    ],
+    "fgIoU_teacher": [
+     0.811,
+     0.921
+    ],
+    "beads": [
+     1090.273,
+     930.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     24,
+     24.0
+    ]
+   },
+   "n": 22,
+   "dE_wins_new": 21,
+   "dE_wins_old": 1,
+   "dE_tie": 0,
+   "iou_wins_new": 12,
+   "iou_wins_old": 4
+  },
+  "twemoji": {
+   "old": {
+    "dE": [
+     4.265,
+     4.326
+    ],
+    "fgIoU_teacher": [
+     0.875,
+     0.946
+    ],
+    "beads": [
+     1648.184,
+     1680.0
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     21.447,
+     24.0
+    ]
+   },
+   "new": {
+    "dE": [
+     4.081,
+     4.002
+    ],
+    "fgIoU_teacher": [
+     0.901,
+     0.97
+    ],
+    "beads": [
+     1669.474,
+     1697.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     21.184,
+     24.0
+    ]
+   },
+   "n": 38,
+   "dE_wins_new": 31,
+   "dE_wins_old": 2,
+   "dE_tie": 5,
+   "iou_wins_new": 17,
+   "iou_wins_old": 6
+  }
+ },
+ "rows": [
+  {
+   "source": "toonout_0035",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 5.201,
+    "beads": 1988,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9515
+   },
+   "new": {
+    "dE": 5.035,
+    "beads": 2269,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8813
+   }
+  },
+  {
+   "source": "toonout_0046",
+   "dataset": "toonout",
+   "teacher_grid": 58,
+   "old": {
+    "dE": 6.669,
+    "beads": 1102,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8212
+   },
+   "new": {
+    "dE": 6.289,
+    "beads": 1259,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9232
+   }
+  },
+  {
+   "source": "toonout_0055",
+   "dataset": "toonout",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 6.863,
+    "beads": 416,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8269
+   },
+   "new": {
+    "dE": 6.349,
+    "beads": 473,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9195
+   }
+  },
+  {
+   "source": "toonout_0089",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 7.034,
+    "beads": 321,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.7896
+   },
+   "new": {
+    "dE": 6.461,
+    "beads": 377,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8771
+   }
+  },
+  {
+   "source": "toonout_0095",
+   "dataset": "toonout",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 7.05,
+    "beads": 496,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.924
+   },
+   "new": {
+    "dE": 6.7,
+    "beads": 516,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9326
+   }
+  },
+  {
+   "source": "toonout_0102",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 5.846,
+    "beads": 679,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9466
+   },
+   "new": {
+    "dE": 5.429,
+    "beads": 698,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.954
+   }
+  },
+  {
+   "source": "toonout_0107",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 6.579,
+    "beads": 491,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.912
+   },
+   "new": {
+    "dE": 6.489,
+    "beads": 499,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9091
+   }
+  },
+  {
+   "source": "toonout_0111",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 6.706,
+    "beads": 558,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9204
+   },
+   "new": {
+    "dE": 6.494,
+    "beads": 584,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9252
+   }
+  },
+  {
+   "source": "toonout_0122",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 5.242,
+    "beads": 1875,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9764
+   },
+   "new": {
+    "dE": 5.064,
+    "beads": 1903,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9664
+   }
+  },
+  {
+   "source": "toonout_0125",
+   "dataset": "toonout",
+   "teacher_grid": 58,
+   "old": {
+    "dE": 4.531,
+    "beads": 1432,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9779
+   },
+   "new": {
+    "dE": 4.426,
+    "beads": 1441,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9759
+   }
+  },
+  {
+   "source": "toonout_0136",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 6.939,
+    "beads": 923,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.3413
+   },
+   "new": {
+    "dE": 6.543,
+    "beads": 999,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.3695
+   }
+  },
+  {
+   "source": "toonout_0137",
+   "dataset": "toonout",
+   "teacher_grid": 64,
+   "old": {
+    "dE": 6.69,
+    "beads": 1409,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9385
+   },
+   "new": {
+    "dE": 6.561,
+    "beads": 1413,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9426
+   }
+  },
+  {
+   "source": "toonout_0140",
+   "dataset": "toonout",
+   "teacher_grid": 64,
+   "old": {
+    "dE": 6.409,
+    "beads": 781,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8462
+   },
+   "new": {
+    "dE": 6.188,
+    "beads": 796,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8196
+   }
+  },
+  {
+   "source": "toonout_0143",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 7.028,
+    "beads": 1608,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.5947
+   },
+   "new": {
+    "dE": 6.806,
+    "beads": 1667,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.6165
+   }
+  },
+  {
+   "source": "toonout_0144",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 5.463,
+    "beads": 1668,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.6169
+   },
+   "new": {
+    "dE": 5.268,
+    "beads": 1634,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.6043
+   }
+  },
+  {
+   "source": "toonout_0145",
+   "dataset": "toonout",
+   "teacher_grid": 58,
+   "old": {
+    "dE": 6.574,
+    "beads": 743,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.2748
+   },
+   "new": {
+    "dE": 5.973,
+    "beads": 862,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.3188
+   }
+  },
+  {
+   "source": "toonout_0168",
+   "dataset": "toonout",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 4.623,
+    "beads": 1286,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9489
+   },
+   "new": {
+    "dE": 4.467,
+    "beads": 1347,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9551
+   }
+  },
+  {
+   "source": "toonout_0170",
+   "dataset": "toonout",
+   "teacher_grid": 58,
+   "old": {
+    "dE": 4.732,
+    "beads": 1705,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9499
+   },
+   "new": {
+    "dE": 4.609,
+    "beads": 1751,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9549
+   }
+  },
+  {
+   "source": "toonout_0171",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 5.673,
+    "beads": 1573,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9489
+   },
+   "new": {
+    "dE": 5.429,
+    "beads": 1539,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9697
+   }
+  },
+  {
+   "source": "toonout_0184",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 7.148,
+    "beads": 585,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8553
+   },
+   "new": {
+    "dE": 6.844,
+    "beads": 655,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9322
+   }
+  },
+  {
+   "source": "toonout_0188",
+   "dataset": "toonout",
+   "teacher_grid": 58,
+   "old": {
+    "dE": 7.42,
+    "beads": 465,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.172
+   },
+   "new": {
+    "dE": 7.526,
+    "beads": 534,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.1975
+   }
+  },
+  {
+   "source": "toonout_0222",
+   "dataset": "toonout",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 7.02,
+    "beads": 783,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9072
+   },
+   "new": {
+    "dE": 6.826,
+    "beads": 770,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9076
+   }
+  },
+  {
+   "source": "twemoji_1f1e6-1f1ff",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 6.05,
+    "beads": 1900,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9714
+   },
+   "new": {
+    "dE": 5.301,
+    "beads": 1945,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9944
+   }
+  },
+  {
+   "source": "twemoji_1f1f5-1f1eb",
+   "dataset": "twemoji",
+   "teacher_grid": 58,
+   "old": {
+    "dE": 1.766,
+    "beads": 1725,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8818
+   },
+   "new": {
+    "dE": 1.883,
+    "beads": 1952,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 1.0
+   }
+  },
+  {
+   "source": "twemoji_1f37d",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 2.696,
+    "beads": 2382,
+    "colors": 8,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8727
+   },
+   "new": {
+    "dE": 2.836,
+    "beads": 2408,
+    "colors": 9,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9815
+   }
+  },
+  {
+   "source": "twemoji_1f3ca-1f3fc-200d-2642-fe0f",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 2.565,
+    "beads": 1821,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9673
+   },
+   "new": {
+    "dE": 2.517,
+    "beads": 1759,
+    "colors": 21,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9777
+   }
+  },
+  {
+   "source": "twemoji_1f3f3-fe0f-200d-26a7-fe0f",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 2.654,
+    "beads": 1621,
+    "colors": 15,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8287
+   },
+   "new": {
+    "dE": 2.332,
+    "beads": 1947,
+    "colors": 11,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9954
+   }
+  },
+  {
+   "source": "twemoji_1f434",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 4.722,
+    "beads": 1953,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9627
+   },
+   "new": {
+    "dE": 4.693,
+    "beads": 1862,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.982
+   }
+  },
+  {
+   "source": "twemoji_1f450-1f3fd",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 1.775,
+    "beads": 1114,
+    "colors": 11,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9341
+   },
+   "new": {
+    "dE": 1.71,
+    "beads": 1098,
+    "colors": 11,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9437
+   }
+  },
+  {
+   "source": "twemoji_1f468-1f3fd-200d-1f527",
+   "dataset": "twemoji",
+   "teacher_grid": 64,
+   "old": {
+    "dE": 4.141,
+    "beads": 1489,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9571
+   },
+   "new": {
+    "dE": 4.066,
+    "beads": 1447,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9605
+   }
+  },
+  {
+   "source": "twemoji_1f468-1f3fe-200d-1f9af",
+   "dataset": "twemoji",
+   "teacher_grid": 58,
+   "old": {
+    "dE": 6.055,
+    "beads": 626,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9002
+   },
+   "new": {
+    "dE": 5.911,
+    "beads": 574,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8991
+   }
+  },
+  {
+   "source": "twemoji_1f468-1f3ff-200d-1f680",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 4.821,
+    "beads": 1500,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.5547
+   },
+   "new": {
+    "dE": 4.569,
+    "beads": 1541,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.5699
+   }
+  },
+  {
+   "source": "twemoji_1f469-1f3fb-200d-1f91d-200d-1f468-1f3fd",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 4.896,
+    "beads": 1703,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9091
+   },
+   "new": {
+    "dE": 4.79,
+    "beads": 1507,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9003
+   }
+  },
+  {
+   "source": "twemoji_1f469-1f3fd-200d-1f4bc",
+   "dataset": "twemoji",
+   "teacher_grid": 58,
+   "old": {
+    "dE": 3.848,
+    "beads": 2153,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.8729
+   },
+   "new": {
+    "dE": 3.595,
+    "beads": 2418,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.981
+   }
+  },
+  {
+   "source": "twemoji_1f469-1f3fe-200d-1f692",
+   "dataset": "twemoji",
+   "teacher_grid": 58,
+   "old": {
+    "dE": 4.548,
+    "beads": 1634,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.983
+   },
+   "new": {
+    "dE": 4.283,
+    "beads": 1615,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9775
+   }
+  },
+  {
+   "source": "twemoji_1f469-200d-1f469-200d-1f466-200d-1f466",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 3.569,
+    "beads": 2609,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9736
+   },
+   "new": {
+    "dE": 3.402,
+    "beads": 2493,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9807
+   }
+  },
+  {
+   "source": "twemoji_1f470-1f3ff",
+   "dataset": "twemoji",
+   "teacher_grid": 64,
+   "old": {
+    "dE": 3.353,
+    "beads": 1768,
+    "colors": 22,
+    "isolated": 0,
+    "fgIoU_teacher": 0.7422
+   },
+   "new": {
+    "dE": 2.611,
+    "beads": 2444,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9746
+   }
+  },
+  {
+   "source": "twemoji_1f478-1f3ff",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 4.709,
+    "beads": 1978,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9845
+   },
+   "new": {
+    "dE": 4.541,
+    "beads": 1987,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9831
+   }
+  },
+  {
+   "source": "twemoji_1f486-200d-2642-fe0f",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 3.777,
+    "beads": 1532,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9424
+   },
+   "new": {
+    "dE": 3.681,
+    "beads": 1511,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9463
+   }
+  },
+  {
+   "source": "twemoji_1f4f7",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 6.675,
+    "beads": 1860,
+    "colors": 18,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9548
+   },
+   "new": {
+    "dE": 6.534,
+    "beads": 1894,
+    "colors": 19,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9712
+   }
+  },
+  {
+   "source": "twemoji_1f574-1f3fc",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 6.643,
+    "beads": 630,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9211
+   },
+   "new": {
+    "dE": 6.495,
+    "beads": 611,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9244
+   }
+  },
+  {
+   "source": "twemoji_1f5de",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 3.811,
+    "beads": 1291,
+    "colors": 18,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9557
+   },
+   "new": {
+    "dE": 3.744,
+    "beads": 1254,
+    "colors": 15,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9514
+   }
+  },
+  {
+   "source": "twemoji_1f634",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 3.776,
+    "beads": 2217,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9866
+   },
+   "new": {
+    "dE": 3.646,
+    "beads": 2195,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9856
+   }
+  },
+  {
+   "source": "twemoji_1f64b-200d-2642-fe0f",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 4.602,
+    "beads": 1818,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9858
+   },
+   "new": {
+    "dE": 4.475,
+    "beads": 1787,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9829
+   }
+  },
+  {
+   "source": "twemoji_1f692",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 4.392,
+    "beads": 1695,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.6268
+   },
+   "new": {
+    "dE": 4.222,
+    "beads": 1735,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.6416
+   }
+  },
+  {
+   "source": "twemoji_1f6b5-1f3fd",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 7.351,
+    "beads": 2265,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9851
+   },
+   "new": {
+    "dE": 7.085,
+    "beads": 2251,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9877
+   }
+  },
+  {
+   "source": "twemoji_1f6f8",
+   "dataset": "twemoji",
+   "teacher_grid": 58,
+   "old": {
+    "dE": 3.222,
+    "beads": 1830,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9719
+   },
+   "new": {
+    "dE": 3.137,
+    "beads": 1773,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9709
+   }
+  },
+  {
+   "source": "twemoji_1f924",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 3.784,
+    "beads": 2165,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9768
+   },
+   "new": {
+    "dE": 3.738,
+    "beads": 2137,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9821
+   }
+  },
+  {
+   "source": "twemoji_1f936-1f3fc",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 3.408,
+    "beads": 1681,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.6217
+   },
+   "new": {
+    "dE": 3.364,
+    "beads": 1663,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.615
+   }
+  },
+  {
+   "source": "twemoji_1f969",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 4.307,
+    "beads": 1282,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9726
+   },
+   "new": {
+    "dE": 4.092,
+    "beads": 1257,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.958
+   }
+  },
+  {
+   "source": "twemoji_1f99e",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 4.364,
+    "beads": 1087,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.402
+   },
+   "new": {
+    "dE": 3.98,
+    "beads": 1075,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.3976
+   }
+  },
+  {
+   "source": "twemoji_1f9b9-1f3fd-200d-2642-fe0f",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 4.345,
+    "beads": 1457,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.5388
+   },
+   "new": {
+    "dE": 4.024,
+    "beads": 1406,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.52
+   }
+  },
+  {
+   "source": "twemoji_1f9d1-1f3fb-200d-1f91d-200d-1f9d1-1f3fd",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 5.085,
+    "beads": 1597,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9236
+   },
+   "new": {
+    "dE": 4.962,
+    "beads": 1455,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9364
+   }
+  },
+  {
+   "source": "twemoji_1f9d1-1f3fe-200d-1f373",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 3.146,
+    "beads": 1817,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9491
+   },
+   "new": {
+    "dE": 3.088,
+    "beads": 1732,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9658
+   }
+  },
+  {
+   "source": "twemoji_1f9d1-200d-1f9b0",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 4.553,
+    "beads": 1624,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.6006
+   },
+   "new": {
+    "dE": 4.38,
+    "beads": 1614,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.5969
+   }
+  },
+  {
+   "source": "twemoji_1f9d9-1f3fc-200d-2642-fe0f",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 5.174,
+    "beads": 1505,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9373
+   },
+   "new": {
+    "dE": 5.079,
+    "beads": 1445,
+    "colors": 24,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9373
+   }
+  },
+  {
+   "source": "twemoji_1f9f3",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 3.909,
+    "beads": 1295,
+    "colors": 16,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9817
+   },
+   "new": {
+    "dE": 3.875,
+    "beads": 1268,
+    "colors": 15,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9686
+   }
+  },
+  {
+   "source": "twemoji_1faf1-1f3fe",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 3.265,
+    "beads": 1398,
+    "colors": 13,
+    "isolated": 0,
+    "fgIoU_teacher": 0.983
+   },
+   "new": {
+    "dE": 3.062,
+    "beads": 1381,
+    "colors": 10,
+    "isolated": 0,
+    "fgIoU_teacher": 0.978
+   }
+  },
+  {
+   "source": "twemoji_261d-1f3ff",
+   "dataset": "twemoji",
+   "teacher_grid": 52,
+   "old": {
+    "dE": 5.779,
+    "beads": 930,
+    "colors": 7,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9778
+   },
+   "new": {
+    "dE": 5.472,
+    "beads": 926,
+    "colors": 6,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9735
+   }
+  },
+  {
+   "source": "twemoji_3297",
+   "dataset": "twemoji",
+   "teacher_grid": 50,
+   "old": {
+    "dE": 4.544,
+    "beads": 1679,
+    "colors": 15,
+    "isolated": 0,
+    "fgIoU_teacher": 0.7593
+   },
+   "new": {
+    "dE": 3.913,
+    "beads": 2073,
+    "colors": 16,
+    "isolated": 0,
+    "fgIoU_teacher": 0.9464
+   }
+  }
+ ]
+}

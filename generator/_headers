@@ -1,0 +1,17 @@
+# Cloudflare Pages 部署头（与 netlify.toml 同口径，发布根目录同放）
+# 多线程 WASM（SharedArrayBuffer）需要跨源隔离，且必须覆盖全部路径，
+# 尤其 /assets/* 下的 pthread worker 脚本，否则 AI 初始化卡死（v7 事故）。
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+
+# 静态资产带 ?v= 版本号 -> 一年不可变缓存；HTML 不缓存，新版本立刻生效
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/index.html
+  Cache-Control: no-cache
+
+/
+  Cache-Control: no-cache

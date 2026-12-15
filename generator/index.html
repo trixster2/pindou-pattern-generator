@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拼豆图纸生成器 · 传统算法 / AI权重 双模式</title>
+<style>
+:root {
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --line: #e3e6ea;
+  --line2: #d3d8de;
+  --ink: #1c2128;
+  --mut: #5b6673;
+  --dim: #8a94a0;
+  --accent: #2f6fed;
+  --accent-ink: #fff;
+  --warn: #e5484d;
+  --ok: #2f9e63;
+  --chip: #eef1f5;
+  --radius: 10px;
+  /* 深色主题会覆写的功能色 */
+  --field: #ffffff;
+  --hover: #f6f8fa;
+  --stage: #e9ebef;
+  --check1: #eeeeee;
+  --check2: #ffffff;
+  --accent-soft: #e7f0ff;
+  --accent-line: #b9d0ff;
+  --accent-strong: #1b4fbf;
+  --seg-on: #1f2937;
+  --seg-on-ink: #ffffff;
+  --paper-shadow: rgba(0, 0, 0, .14);
+}
+
+/* 深色主题：跟随系统，可手动切换并记忆（样式思路来自 ya-chang，MIT） */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111317;
+  --panel: #181b20;
+  --line: #262b33;
+  --line2: #363d48;
+  --ink: #e6e9ee;
+  --mut: #a7b0bc;
+  --dim: #7b8794;
+  --accent: #5b9cff;
+  --accent-ink: #ffffff;
+  --warn: #ff7a7a;
+  --ok: #57d68d;
+  --chip: #232830;
+  --field: #1f242b;
+  --hover: #252b33;
+  --stage: #0d0f12;
+  --check1: #2a2f36;
+  --check2: #323842;
+  --accent-soft: rgba(91, 156, 255, .16);
+  --accent-line: rgba(91, 156, 255, .5);
+  --accent-strong: #8dbcff;
+  --seg-on: #2f6fed;
+  --seg-on-ink: #ffffff;
+  --paper-shadow: rgba(0, 0, 0, .55);
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 13px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---------------- 顶栏 ---------------- */
+.top {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 9px 14px;
+  background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo {
+  width: 20px; height: 20px; border-radius: 5px; flex: 0 0 auto;
+  background:
+    radial-gradient(circle at 30% 30%, #ff6b6b 0 32%, transparent 33%),
+    radial-gradient(circle at 70% 30%, #ffd43b 0 32%, transparent 33%),
+    radial-gradient(circle at 30% 70%, #4dabf7 0 32%, transparent 33%),
+    radial-gradient(circle at 70% 70%, #51cf66 0 32%, transparent 33%),
+    #2a3038;
+}
+.top h1 { font-size: 15px; margin: 0; font-weight: 650; white-space: nowrap; }
+.sub { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub.ok { color: var(--ok); }
+.sub.bad { color: var(--warn); }
+
+.acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sep { width: 1px; height: 18px; background: var(--line2); margin: 0 4px; }
+
+/* ---------------- 按钮与表单 ---------------- */
+button, select, input[type=text], input[type=number] {
+  font: inherit; color: inherit;
+  border: 1px solid var(--line2); background: var(--field);
+  border-radius: 7px; padding: 5px 10px;
+}
+button { cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { background: var(--hover); border-color: var(--line2); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.icon { display: inline-flex; align-items: center; justify-content: center; padding: 6px 8px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.primary:hover:not(:disabled) { background: #2559c9; border-color: #2559c9; }
+button.accent { background: #1f2937; border-color: #1f2937; color: #fff; }
+button.accent:hover:not(:disabled) { background: #374151; border-color: #374151; }
+button.ghost { background: transparent; }
+select { padding-right: 4px; }
+input[type=text], input[type=number] { min-width: 0; }
+
+.row { display: flex; align-items: center; }
+.row.gap { gap: 8px; }
+.row.gap4 { gap: 4px; }
+.row.wrap { flex-wrap: wrap; }
+.row.end { justify-content: flex-end; }
+
+.fld { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--mut); flex: 1 1 0; min-width: 0; }
+.fld.full { width: 100%; }
+.fld input, .fld select { color: var(--ink); width: 100%; }
+.chk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--mut); cursor: pointer; }
+.hint { color: var(--dim); font-size: 11.5px; margin: 6px 0 0; line-height: 1.55; }
+
+.slider { display: grid; grid-template-columns: 72px 1fr 56px; align-items: center; gap: 8px; margin-top: 7px; font-size: 12px; color: var(--mut); }
+.slider input[type=range] { width: 100%; }
+.slider em { font-style: normal; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------------- 布局 ---------------- */
+.layout { flex: 1 1 auto; display: grid; grid-template-columns: 296px 1fr 306px; min-height: 0; }
+.side { overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
+.side.left { border-right: 1px solid var(--line); }
+.side.right { border-left: 1px solid var(--line); }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.card.grow { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 220px; }
+.card h2 { font-size: 13px; margin: 0 0 9px; font-weight: 650; display: flex; align-items: baseline; gap: 7px; }
+.card h2 small { font-weight: 400; color: var(--dim); font-size: 11.5px; }
+
+/* ---------------- 输入区 ---------------- */
+.drop {
+  border: 1.5px dashed var(--line2); border-radius: 9px; padding: 16px 10px;
+  text-align: center; cursor: pointer; color: var(--mut);
+  display: flex; flex-direction: column; gap: 3px; transition: .15s;
+}
+.drop b { color: var(--ink); font-size: 13px; }
+.drop span { font-size: 11.5px; color: var(--dim); }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+
+.srcwrap { margin-top: 9px; display: flex; flex-direction: column; gap: 5px; }
+#srcPreview {
+  width: 100%; aspect-ratio: 1; border-radius: 7px; border: 1px solid var(--line);
+  background:
+    conic-gradient(var(--check1) 25%, var(--check2) 0 50%, var(--check1) 0 75%, var(--check2) 0) 0 0/14px 14px;
+  image-rendering: pixelated;
+}
+.srcmeta { font-size: 11.5px; color: var(--dim); }
+
+/* ---------------- 色板 ---------------- */
+.swatches {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+  gap: 3px; margin: 8px 0; max-height: 190px; overflow-y: auto;
+  padding: 3px; border: 1px solid var(--line); border-radius: 7px;
+}
+.sw { aspect-ratio: 1; border-radius: 4px; border: 1px solid rgba(0,0,0,.18); cursor: pointer; position: relative; }
+.sw:hover { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
+.sw.off { opacity: .22; }
+.sw.off::after {
+  content: ''; position: absolute; inset: -1px;
+  background: linear-gradient(45deg, transparent 46%, var(--warn) 46% 54%, transparent 54%);
+}
+.sw.used { box-shadow: 0 0 0 2px var(--accent); }
+.chipbtn {
+  font-size: 11.5px; padding: 3px 8px; border-radius: 20px;
+  background: var(--chip); border: 1px solid transparent; color: var(--mut);
+}
+.chipbtn.on { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-strong); }
+
+/* ---------------- 画布区 ---------------- */
+.stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--stage); }
+.toolbar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 7px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 5px 11px; background: var(--field); }
+.seg button + button { border-left: 1px solid var(--line2); }
+.seg button.on { background: var(--seg-on); color: var(--seg-on-ink); }
+.zoom { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.zoom input[type=range] { width: 110px; }
+.zoom span { font-size: 12px; color: var(--mut); min-width: 40px; font-variant-numeric: tabular-nums; }
+
+.canvaswrap { flex: 1 1 auto; overflow: auto; display: grid; place-items: center; padding: 18px; min-height: 0; }
+#stageCanvas { background: #fff; box-shadow: 0 2px 14px var(--paper-shadow); border-radius: 3px; cursor: default; }
+#stageCanvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#stageCanvas.painting { cursor: crosshair; }
+.empty { position: absolute; text-align: center; color: var(--dim); display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.empty b { color: var(--mut); font-size: 15px; }
+.canvaswrap { position: relative; }
+
+.statusbar {
+  flex: 0 0 auto; display: flex; gap: 16px; padding: 6px 12px;
+  background: var(--panel); border-top: 1px solid var(--line);
+  font-size: 12px; color: var(--mut); font-variant-numeric: tabular-nums;
+}
+.statusbar span:last-child { margin-left: auto; color: var(--dim); }
+
+/* ---------------- 右栏 ---------------- */
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; font-size: 12.5px; }
+.kv dt { color: var(--mut); white-space: nowrap; }
+.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.kv dd b { font-weight: 650; }
+.kv dd .big { font-size: 15px; font-weight: 700; }
+.kv dd .warn { color: var(--warn); }
+
+.bomtools { display: flex; gap: 6px; margin-bottom: 7px; }
+.bom { flex: 1 1 auto; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; min-height: 80px; }
+.bomrow {
+  display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px;
+  padding: 4px 6px; border-radius: 6px; cursor: pointer; border: 1px solid transparent;
+}
+.bomrow:hover { background: var(--hover); }
+.bomrow.hi { background: var(--accent-soft); border-color: var(--accent-line); }
+.bomrow.done { opacity: .45; }
+.bomrow .sw2 { width: 20px; height: 20px; border-radius: 4px; border: 1px solid rgba(0,0,0,.2); }
+.bomrow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.bomrow .nm i { font-style: normal; color: var(--dim); margin-left: 5px; font-size: 11.5px; }
+.bomrow .ct { font-variant-numeric: tabular-nums; font-size: 12.5px; padding: 1px 7px; border-radius: 12px; background: var(--chip); }
+.bomrow .ct:hover { background: #dfe5ec; }
+
+/* ---------------- 弹窗与提示 ---------------- */
+.modal { position: fixed; inset: 0; background: rgba(15,20,28,.5); display: grid; place-items: center; z-index: 50; }
+.modal[hidden] { display: none; }
+.modalbox { background: var(--panel); border-radius: 12px; padding: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+.modalbox h3 { margin: 0 0 10px; font-size: 14px; }
+/* 裁剪：大触控手柄在 canvas 内绘制（命中半径 30px），此处只管布局 */
+.cropbox { width: min(1020px, 97vw); max-height: 96dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+.crophead { display: flex; align-items: baseline; gap: 10px; }
+.crophead h3 { margin: 0; font-size: 16px; white-space: nowrap; flex: 0 0 auto; }
+.crophead .cropmeta { color: var(--dim); font-size: 12px; flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crophead .icon { min-width: 40px; min-height: 40px; font-size: 18px; line-height: 1; }
+.crophint { color: var(--mut); font-size: 12.5px; margin: 4px 0 10px; }
+.croptoolbar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 10px; }
+.croptoolbar .lbl { font-size: 12px; color: var(--mut); white-space: nowrap; }
+.cropseg { display: inline-flex; border: 1.5px solid var(--line2); border-radius: 9px; overflow: hidden; }
+.cropseg button { border: 0; border-radius: 0; padding: 8px 14px; min-height: 42px; background: var(--field); font-weight: 600; }
+.cropseg button + button { border-left: 1.5px solid var(--line2); }
+.cropseg button.on { background: var(--accent); color: #fff; }
+.cropseg button small { display: block; font-size: 10.5px; font-weight: 400; color: var(--dim); }
+.cropseg button.on small { color: rgba(255,255,255,.85); }
+.cropzoom { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.cropzoom button { min-width: 42px; min-height: 42px; font-size: 16px; }
+.cropzoom input[type=range] { width: 130px; min-width: 0; height: 32px; }
+.cropzoom .zval { font-size: 12.5px; color: var(--mut); min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.cropmain { display: grid; grid-template-columns: minmax(0, 1fr) 248px; gap: 14px; align-items: start; }
+.cropstage { background: #111; border-radius: 10px; overflow: hidden; }
+#cropCanvas { display: block; width: 100%; height: clamp(340px, 58dvh, 580px);
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; outline: none; }
+#cropCanvas:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.croppreview { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cropprevtitle { font-size: 13px; font-weight: 650; display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.cropprevtitle span { font-weight: 400; color: var(--dim); font-size: 11.5px; }
+.cropprevwrap { border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: conic-gradient(var(--check1) 25%, var(--check2) 0 50%, var(--check1) 0 75%, var(--check2) 0) 0 0/14px 14px; }
+#cropPreview { display: block; width: 100%; aspect-ratio: 1; }
+.cropdims { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--mut); flex-wrap: wrap; }
+.cropdims input { width: 82px; min-height: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.cropinfo { font-size: 12.5px; color: var(--mut); line-height: 1.65; font-variant-numeric: tabular-nums; }
+.cropinfo b { color: var(--ink); }
+.cropfoot { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap;
+  position: sticky; bottom: 0; background: var(--panel); padding: 10px 0 2px; z-index: 2; }
+.cropfoot button { min-height: 46px; padding: 8px 20px; font-size: 14px; }
+.cropfoot .spacer { flex: 1 1 auto; }
+.cropfoot .primary { font-weight: 700; min-width: 132px; }
+/* AI 模型加载进度 */
+.loadbar { height: 6px; border-radius: 3px; background: var(--chip); overflow: hidden; margin-top: 8px; }
+.loadbar[hidden] { display: none; }
+.loadbar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .18s ease; }
+.loadbar.indet i { width: 38%; animation: loadslide 1.1s ease-in-out infinite alternate; }
+@keyframes loadslide { from { margin-left: 0; } to { margin-left: 62%; } }
+@media (prefers-reduced-motion: reduce) { .loadbar.indet i { animation: none; } .loadbar i { transition: none; } }
+#stBusy { color: var(--accent-strong); font-weight: 650; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+  background: #1f2937; color: #fff; padding: 9px 16px; border-radius: 8px;
+  font-size: 13px; z-index: 60; box-shadow: 0 6px 20px rgba(0,0,0,.28); max-width: 80vw;
+}
+.toast[hidden] { display: none; }
+.toast.err { background: #b42318; }
+
+/* ---------------- 打印 ---------------- */
+/* 打印页由 buildPrintSheet() 在打印前按当前模式图纸现生成，屏幕上不显示 */
+#printSheet { display: none; }
+@media print {
+  body { overflow: visible; background: #fff; }
+  .top, .modebar, .layout, .toast, .modal { display: none !important; }
+  #printSheet { display: block; }
+  #printSheet canvas {
+    display: block; margin: 0 auto; width: auto; height: auto;
+    max-width: 100%; max-height: calc(100vh - 17mm);
+  }
+  @page { margin: 8mm; }
+}
+
+/* ---------------- 窄屏 ---------------- */
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: 272px 1fr 280px; }
+}
+@media (max-width: 980px) {
+  body { overflow: auto; }
+  .layout { display: flex; flex-direction: column; }
+  .side { overflow: visible; border: 0; }
+  .side.left { order: 1; }
+  .stage { order: 2; min-height: 70vh; }
+  .side.right { order: 3; }
+  .canvaswrap { min-height: 52vh; }
+}
+
+/* ---------------- 双模式切换 ---------------- */
+.modebar {
+  flex: 0 0 auto; position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.modeseg { display: inline-flex; border: 1.5px solid var(--line2); border-radius: 10px; overflow: hidden; }
+.modeseg button {
+  border: 0; border-radius: 0; padding: 7px 16px; background: var(--field);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.25;
+}
+.modeseg button + button { border-left: 1.5px solid var(--line2); }
+.modeseg button b { font-size: 14px; font-weight: 700; }
+.modeseg button small { font-size: 11px; color: var(--dim); }
+.modeseg button.on { background: var(--accent); color: #fff; }
+.modeseg button.on small { color: rgba(255,255,255,.85); }
+body[data-mode="ai"] .modeseg button.on { background: #6d28d9; }
+body[data-mode="ai"] { --accent: #7c3aed; --accent-soft: #f0eaff; --accent-line: #c9b3f5; --accent-strong: #5b21b6; }
+html[data-theme="dark"] body[data-mode="ai"] { --accent: #a78bfa; --accent-soft: rgba(167,139,250,.16); --accent-line: rgba(167,139,250,.5); --accent-strong: #c4b5fd; }
+#modeDesc { color: var(--mut); font-size: 12.5px; flex: 1 1 220px; min-width: 0; }
+#btnCompare { font-weight: 650; }
+body[data-mode="trad"] [data-mode-panel="ai"] { display: none !important; }
+body[data-mode="ai"] [data-mode-panel="trad"] { display: none !important; }
+.card h2 .tag { white-space: nowrap; flex: 0 0 auto; font-size: 11px; font-weight: 650; padding: 1px 7px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-strong); border: 1px solid var(--accent-line); }
+.ai-big { width: 100%; padding: 9px 12px; font-size: 14px; font-weight: 700; }
+.gridseg { display: flex; gap: 4px; flex-wrap: wrap; }
+.gridseg button { flex: 1 1 0; padding: 6px 2px; font-variant-numeric: tabular-nums; }
+#boardSeg button { flex: 1 1 21%; padding: 8px 2px; font-weight: 650; }
+.gridseg button.on { background: var(--seg-on); color: var(--seg-on-ink); border-color: var(--seg-on); }
+body[data-mode="ai"] .gridseg button.on { background: #6d28d9; border-color: #6d28d9; }
+.stale { color: var(--warn); font-weight: 650; }
+.brushinfo { font-size: 12px; color: var(--mut); display: inline-flex; align-items: center; gap: 5px; }
+.brushinfo .dot { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.25); display: inline-block; }
+#brushColor { max-width: 150px; }
+.canvaswrap[data-bg="black"] { background: #151515; }
+.canvaswrap[data-bg="gray"] { background: #6b7280; }
+.canvaswrap[data-bg="white"] { background: #dfe3e8; }
+.canvaswrap[data-bg="checker"] { background: conic-gradient(#cfd4da 25%, #e6e9ed 0 50%, #cfd4da 0 75%, #e6e9ed 0) 0 0/22px 22px; }
+
+/* ---------------- 对比弹窗 ---------------- */
+.comparebox { width: min(1060px, 96vw); max-height: 92vh; overflow-y: auto; }
+.comparegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.comparecol { border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+.comparecol h4 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+.comparecol canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px;
+  background: conic-gradient(var(--check1) 25%, var(--check2) 0 50%, var(--check1) 0 75%, var(--check2) 0) 0 0/14px 14px; }
+.cmpmetrics { margin-top: 10px; }
+.cmpmetrics .win { color: var(--ok); font-weight: 700; }
+.comparecol .usebtn { width: 100%; margin-top: 10px; padding: 8px; font-weight: 650; }
+@media (max-width: 720px) {
+  .comparegrid { grid-template-columns: 1fr; }
+  .modeseg { flex: 1 1 100%; }
+  .modeseg button { flex: 1 1 0; align-items: center; padding: 7px 6px; }
+  #btnCompare { flex: 1 1 100%; padding: 9px; }
+  #modeDesc { flex-basis: 100%; }
+  .modebar { gap: 8px; padding: 8px 10px; }
+  .toolbar { gap: 6px; padding: 8px; }
+  .zoom input[type=range] { width: 76px; }
+  .statusbar { flex-wrap: wrap; gap: 4px 12px; }
+  .statusbar span:last-child { margin-left: 0; }
+  .cropbox { width: 100vw; max-height: 100dvh; border-radius: 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  .cropmain { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #cropCanvas { height: clamp(300px, 46dvh, 460px); }
+  .cropseg { flex: 1 1 100%; }
+  .cropseg button { flex: 1 1 0; padding: 8px 4px; }
+  .cropzoom { margin-left: 0; flex: 1 1 100%; }
+  .cropzoom input[type=range] { flex: 1 1 auto; width: auto; }
+  .croppreview { display: grid; grid-template-columns: 132px minmax(0, 1fr); column-gap: 12px; align-items: start; }
+  .cropprevtitle { grid-column: 1 / -1; }
+  .cropfoot button { flex: 1 1 0; padding: 8px 6px; }
+  .cropfoot .spacer { display: none; }
+  .cropfoot .primary { flex: 1.4 1 0; min-width: 0; }
+}
+
+/* 静态版移动端页眉：标题与导出按钮纵向排列，避免重叠截断 */
+@media (max-width: 980px) {
+  .top { flex-direction: column; align-items: stretch; }
+  .brand { flex-wrap: wrap; }
+  .sub { white-space: normal; }
+}
+
+</style>
+<script defer src="assets/palettes.js?v=20261215-3"></script>
+<script defer src="assets/pindou-core.js?v=20261215-3"></script>
+<script defer src="assets/pindou-render.js?v=20261215-3"></script>
+<script defer src="assets/app.js?v=20261215-3"></script>
+<script>document.documentElement.dataset.theme=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';</script>
+</head>
+<body data-mode="trad">
+
+<header class="top">
+  <div class="brand">
+    <span class="logo"></span>
+    <h1>拼豆图纸生成器</h1>
+    <span class="sub" id="aiBadge">传统算法模式 · 取色/抖动/限色</span>
+  </div>
+  <div class="acts">
+    <button id="btnTheme" class="ghost icon" title="深色模式 (T)" aria-label="切换深色模式"></button>
+    <button id="btnUndo" title="撤销 (Ctrl+Z)" disabled>撤销</button>
+    <button id="btnRedo" title="重做 (Ctrl+Y)" disabled>重做</button>
+    <span class="sep"></span>
+    <button id="btnExportPng">导出图纸 PNG</button>
+    <button id="btnExportSvg">导出 SVG</button>
+    <button id="btnExportPixel" title="1 格 = 1 像素，透明底，无网格/色号">导出像素图</button>
+    <button id="btnExportPrint">导出 1:1 打印图</button>
+    <button id="btnExportCsv">用豆清单 CSV</button>
+    <button id="btnSave">保存工程</button>
+    <button id="btnLoad">打开工程</button>
+    <button id="btnPrint" title="打印当前模式图纸 (Ctrl+P)">打印</button>
+    <input type="file" id="fileLoad" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<div class="modebar" role="tablist" aria-label="生成模式">
+  <div class="modeseg">
+    <button id="modeTrad" class="on" role="tab" aria-selected="true"><b>传统算法</b><small>取色 · 抖动 · 限色 · 去杂色</small></button>
+    <button id="modeAi" role="tab" aria-selected="false"><b>AI 权重</b><small>BeadFormer v3.3 · WebGPU/WASM 本地推理</small></button>
+  </div>
+  <button id="btnCompare" disabled>同图对比两模式</button>
+  <span id="modeDesc">当前：<b>传统算法模式</b>。上传图片即时生成；切到「AI 权重」用你的 v3.3 权重生成同一张图，两边图纸互不覆盖。</span>
+</div>
+
+<main class="layout">
+
+  <!-- ============ 左栏：参数 ============ -->
+  <aside class="side left" id="sideLeft">
+
+    <section class="card">
+      <h2>输入 <small>两模式共用同一张图</small></h2>
+      <div class="drop" id="drop">
+        <b>点击 / 拖拽 / 粘贴图片</b>
+        <span>支持 PNG · JPG · WebP · GIF，本地处理不上传</span>
+      </div>
+      <input type="file" id="fileImg" accept="image/*" hidden>
+      <div class="row gap">
+        <button id="btnSample" class="ghost">用示例图</button>
+        <button id="btnCrop" class="ghost" disabled>裁剪</button>
+        <button id="btnClear" class="ghost" disabled>清空</button>
+      </div>
+      <div class="srcwrap">
+        <canvas id="srcPreview" width="260" height="260"></canvas>
+        <div class="srcmeta" id="srcMeta">未载入图片</div>
+      </div>
+    </section>
+
+    <section class="card" id="boardCard">
+      <h2>豆板（拼板） <small>两模式共用</small></h2>
+      <div class="gridseg" id="boardSeg" role="group" aria-label="豆板格数">
+        <button type="button" data-g="25" title="25×25 小方板">25</button>
+        <button type="button" data-g="29" title="29×29 标准方板（5mm 单板）">29</button>
+        <button type="button" data-g="32" title="32×32">32</button>
+        <button type="button" data-g="50" title="50×50 大方板">50</button>
+        <button type="button" data-g="52" class="on" title="52×52 加宽板">52</button>
+        <button type="button" data-g="58" title="58×58 双板">58</button>
+        <button type="button" data-g="64" title="64×64">64</button>
+        <button type="button" data-g="78" title="78×78（AI 384 推理较慢）">78</button>
+      </div>
+      <input type="hidden" id="aiSize" value="52">
+      <p class="hint" id="boardMeta"></p>
+      <p class="hint">格数即图纸方格边长（AI 的 grid、传统的宽）；实体拼板规格与钉距按所选豆板+豆径自动推导，不再单独选。传统模式可在下方改宽/高做非方格或更大尺寸（如 104×104）。</p>
+    </section>
+
+    <section class="card" data-mode-panel="ai">
+      <h2><span class="tag">AI权重</span>生成参数 <small>BeadFormer v3.3.0-face · 384 输入 · 浏览器本地推理</small></h2>
+      <div class="slider"><span>限色 budget</span><input type="range" id="aiBudget" min="2" max="64" value="24"><em id="aiBudgetV">24 色</em></div>
+      <label class="chk" style="margin-top:4px"><input type="checkbox" id="aiBudgetOff">不限色（budget=0，cond 告诉模型不设上限）</label>
+      <label class="fld full">背景
+        <select id="aiBgMode">
+          <option value="strip" selected>去背景（只拼主体，空格留空）</option>
+          <option value="full">满格（整图都拼，cond 满格）</option>
+        </select>
+      </label>
+      <label class="fld full">前景 FG 来源
+        <select id="aiFgMode">
+          <option value="auto" selected>自动 FG（模型FG 与 分割FG 二选一）</option>
+          <option value="model">模型 FG（v3.3 前景头）</option>
+          <option value="seg">分割 FG（u2netp 分割）</option>
+        </select>
+      </label>
+      <div class="row wrap gap" style="margin:2px 0 6px">
+        <label class="chk"><input type="checkbox" id="aiFillHoles" checked>填内孔</label>
+        <label class="chk"><input type="checkbox" id="aiRemoveIso" checked>去孤立豆</label>
+      </div>
+      <label class="fld full">黑边框
+        <select id="borderMode">
+          <option value="auto" selected>自动路由（看主体边缘决定有/无边框）</option>
+          <option value="on">有边框（H7 黑膨胀 1 格）</option>
+          <option value="off">无边框</option>
+        </select>
+      </label>
+      <button id="btnAiArt" class="accent ai-big" disabled>用 AI 权重生成</button>
+      <div class="loadbar" id="aiLoadBar" hidden><i></i></div>
+      <p class="hint" id="aiHint">推理引擎与 v3.3.0-face 权重首次使用时下载（WebGPU 设备走 fp16 权重，压缩后约 13MB；无 WebGPU 走 WASM 多线程 + fp32，约 16MB），之后走本地缓存零下载；悬停 AI 按钮或上传图片后会自动预加载。分割模型 u2netp 只在用到分割 FG 时才下载。v3.3 为 384 输入；WASM 路径 78 格推理明显慢于 52 格，慢设备建议用 52 格或传统模式。改豆板格数/budget/档位/缺色会带新 cond、avail 重新推理；改 FG/边框/填内孔/去孤立只重选豆，不重复推理。budget 是色数上限：实际色数不会超过它；若实际已低于上限，说明原图自然色数就这么多，再调大上限不会增色，要更多细节请加大豆板格数。</p>
+      <p class="hint" id="aiMeta"></p>
+    </section>
+
+    <section class="card" data-mode-panel="ai">
+      <h2><span class="tag">AI权重</span>MARD 档位与缺色 <small>avail 掩码进模型</small></h2>
+      <label class="fld full">MARD 档位
+        <select id="aiSet"></select>
+      </label>
+      <div class="swatches" id="aiSwatches"></div>
+      <div class="row gap">
+        <button id="btnAiResetEx" class="ghost">恢复全部可用</button>
+        <span class="hint" id="aiPalMeta"></span>
+      </div>
+      <p class="hint">点色块 = 标记缺色/恢复。档位外的色和缺色会以 avail=0 传给模型，选豆时也不会选到；边框色 H7 缺色时自动用可用色里最深的一色代替。</p>
+    </section>
+
+    <section class="card" data-mode-panel="trad">
+      <h2><span class="tag">传统</span>图纸尺寸</h2>
+      <div class="row gap">
+        <label class="fld">宽<input type="number" id="cols" min="1" max="600" value="52"></label>
+        <label class="fld">高<input type="number" id="rows" min="1" max="600" value="52"></label>
+        <label class="chk"><input type="checkbox" id="lockRatio" checked>锁比例</label>
+      </div>
+      <p class="hint">方格尺寸在上方「豆板（拼板）」选；这里可改宽/高做非方格图纸。</p>
+      <label class="fld full">适应方式
+        <select id="fitMode">
+          <option value="contain">完整显示（留白）</option>
+          <option value="cover" selected>裁切填满</option>
+          <option value="stretch">拉伸变形</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="card" data-mode-panel="trad">
+      <h2><span class="tag">传统</span>图像处理</h2>
+      <label class="fld full">背景去除
+        <select id="bgMode">
+          <option value="auto" selected>自动（四角泛洪抠底）</option>
+          <option value="alpha">按透明度</option>
+          <option value="white">去掉近白底</option>
+          <option value="none">不去背景</option>
+        </select>
+      </label>
+      <div class="slider"><span>亮度</span><input type="range" id="adjB" min="-60" max="60" value="0"><em id="adjBv">0</em></div>
+      <div class="slider"><span>对比度</span><input type="range" id="adjC" min="-60" max="60" value="0"><em id="adjCv">0</em></div>
+      <div class="slider"><span>饱和度</span><input type="range" id="adjS" min="-100" max="100" value="0"><em id="adjSv">0</em></div>
+      <div class="slider"><span>抠底容差</span><input type="range" id="bgTol" min="0" max="120" value="36"><em id="bgTolv">36</em></div>
+    </section>
+
+    <section class="card" data-mode-panel="trad">
+      <h2><span class="tag">传统</span>色板</h2>
+      <label class="fld full">品牌
+        <select id="brand"></select>
+      </label>
+      <label class="fld full" id="setWrap">套装
+        <select id="set"></select>
+      </label>
+      <div class="row wrap gap4" id="specialFilters"></div>
+      <div class="row gap" style="margin-top:6px">
+        <input type="color" id="customColor" value="#ff6b6b" title="自定义颜色">
+        <button id="btnAddCustom" class="ghost">加入色板</button>
+        <span class="hint" id="customMeta"></span>
+      </div>
+      <div class="swatches" id="swatches"></div>
+      <div class="row gap">
+        <button id="btnResetEx" class="ghost">恢复全部色号</button>
+        <span class="hint" id="palMeta"></span>
+      </div>
+    </section>
+
+    <section class="card" data-mode-panel="trad">
+      <h2><span class="tag">传统</span>匹配与精简</h2>
+      <label class="fld full">色差算法
+        <select id="algo"></select>
+      </label>
+      <label class="fld full">取色方式
+        <select id="pickMode">
+          <option value="smart" selected>智能（边缘保主色，推荐）</option>
+          <option value="dominant">主导色（色块分明，适合卡通/Logo）</option>
+          <option value="mean">平均色（过渡柔和，适合照片）</option>
+          <option value="median">中位色（抗噪点）</option>
+        </select>
+      </label>
+      <label class="fld full">抖动
+        <select id="dither">
+          <option value="none" selected>不抖动（色块干净）</option>
+          <option value="floyd">Floyd–Steinberg（照片渐变）</option>
+          <option value="bayer">有序抖动（规则纹理）</option>
+        </select>
+      </label>
+      <div class="slider" id="ditherWrap"><span>抖动强度</span><input type="range" id="ditherS" min="0" max="100" value="60"><em id="ditherSv">60%</em></div>
+      <label class="fld full">限色方式
+        <select id="mergeMode">
+          <option value="kmeans" selected>K-Means 聚类（全局最优，推荐）</option>
+          <option value="greedy">贪心合并（先并用量最少的）</option>
+        </select>
+      </label>
+      <div class="slider"><span>颜色上限</span><input type="range" id="maxColors" min="2" max="64" value="24"><em id="maxColorsV">24 色</em></div>
+      <label class="chk" style="margin-top:4px"><input type="checkbox" id="maxColorsOff">不限色（不做限色合并）</label>
+      <p class="hint" id="tradColorMeta"></p>
+      <div class="slider"><span>去杂色</span><input type="range" id="despeckle" min="1" max="12" value="2"><em id="despeckleV">&lt;2 格</em></div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="stray" checked>去单像素杂点</label>
+    </section>
+
+    <section class="card">
+      <h2>成品参数 <small>两模式共用 · 拼板见上方豆板</small></h2>
+      <label class="fld full">豆径
+        <select id="beadKey"></select>
+      </label>
+      <label class="fld full">材质
+        <select id="materialKey"></select>
+      </label>
+      <div class="slider"><span>熨烫收缩</span><input type="range" id="shrink" min="0" max="10" value="0"><em id="shrinkV">0%</em></div>
+      <div class="slider"><span>摆放速度</span><input type="range" id="rate" min="5" max="200" value="25"><em id="rateV">25 颗/分</em></div>
+    </section>
+
+  </aside>
+
+  <!-- ============ 中间：画布 ============ -->
+  <section class="stage">
+    <div class="toolbar">
+      <div class="seg" id="viewSeg">
+        <button data-v="pattern" class="on">图纸</button>
+        <button data-v="bead">豆子</button>
+        <button data-v="ironed">熨烫后</button>
+        <button data-v="flat">色块</button>
+      </div>
+      <div class="seg" id="toolSeg">
+        <button data-t="none" class="on" title="只查看">查看</button>
+        <button data-t="brush" title="画笔 (B)">画笔</button>
+        <button data-t="eraser" title="橡皮 (E)">橡皮</button>
+        <button data-t="pick" title="吸管 (I)">吸管</button>
+        <button data-t="fill" title="填充 (G)">填充</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="mirrorH">左右镜像</label>
+      <label class="chk"><input type="checkbox" id="mirrorV">上下镜像</label>
+      <label class="chk"><input type="checkbox" id="showCodes" checked>色号</label>
+      <label class="chk"><input type="checkbox" id="showGrid" checked>网格</label>
+      <label class="chk"><input type="checkbox" id="showCoords" checked>坐标</label>
+      <label class="chk"><input type="checkbox" id="showBoards" checked>分板线</label>
+      <span class="brushinfo"><span class="dot" id="brushDot"></span><select id="brushColor" title="画笔颜色"></select></span>
+      <label class="chk">画布背景
+        <select id="canvasBg" title="画布背景（空格显示方式）">
+          <option value="checker" selected>棋盘格</option>
+          <option value="white">白</option>
+          <option value="black">黑</option>
+          <option value="gray">灰</option>
+        </select>
+      </label>
+      <div class="zoom">
+        <button id="btnZoomOut">−</button>
+        <input type="range" id="zoom" min="1" max="60" value="20">
+        <button id="btnZoomIn">＋</button>
+        <span id="zoomV">20px</span>
+        <button id="btnFit">适应</button>
+      </div>
+    </div>
+    <div class="canvaswrap" id="canvasWrap">
+      <canvas id="stageCanvas" tabindex="0" aria-label="拼豆图纸画布：方向键移动光标，空格落笔，Delete 擦除"></canvas>
+      <div class="empty" id="emptyHint">
+        <b>还没有图纸</b>
+        <span id="emptyHintSub">左侧上传图片，或点「用示例图」；顶部可切换传统 / AI 权重模式</span>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span id="stSize">—</span>
+      <span id="stBeads">—</span>
+      <span id="stColors">—</span>
+      <span id="stDelta">—</span>
+      <span id="stIso">—</span>
+      <span id="stBusy"></span>
+      <span id="stHover"></span>
+    </div>
+  </section>
+
+  <!-- ============ 右栏：结果 ============ -->
+  <aside class="side right" id="sideRight">
+    <section class="card">
+      <h2>成品参数</h2>
+      <div class="kv" id="physBox"></div>
+    </section>
+
+    <section class="card">
+      <h2>熨烫建议</h2>
+      <div class="kv" id="ironBox"></div>
+    </section>
+
+    <section class="card grow">
+      <h2>用豆清单 <small id="bomMode"></small> <small id="bomMeta"></small></h2>
+      <div class="bomtools">
+        <button id="btnMarkAll" class="ghost">全部标为已拼</button>
+        <button id="btnClearDone" class="ghost">清除标记</button>
+      </div>
+      <div class="bom" id="bom"></div>
+      <p class="hint">点色块 = 只看这一色；点数量 = 标记已拼完。</p>
+    </section>
+  </aside>
+</main>
+
+<!-- 裁剪弹窗：四角+四边手柄、框内移动、框外平移、双指/滚轮缩放、比例锁定、实时预览 -->
+<div class="modal" id="cropModal" hidden>
+  <div class="modalbox cropbox" role="dialog" aria-modal="true" aria-label="裁剪图片">
+    <div class="crophead">
+      <h3>裁剪图片</h3>
+      <span class="cropmeta" id="cropMeta"></span>
+      <button id="btnCropClose" class="ghost icon" aria-label="取消裁剪">×</button>
+    </div>
+    <p class="crophint">拖<b>四角 / 四边</b>调整大小 · <b>框内</b>拖动移动 · <b>框外</b>拖动平移图片 · 双指捏合或滚轮缩放。裁剪结果传统 / AI 两模式共用。</p>
+    <div class="croptoolbar">
+      <span class="lbl">比例</span>
+      <div class="cropseg" id="cropRatioSeg" role="group" aria-label="裁剪比例">
+        <button type="button" data-ratio="free" class="on" aria-pressed="true">自由</button>
+        <button type="button" data-ratio="square" aria-pressed="false">1:1</button>
+        <button type="button" data-ratio="board" aria-pressed="false">跟豆板<small id="cropBoardRatio"></small></button>
+      </div>
+      <div class="cropzoom">
+        <span class="lbl">缩放图片</span>
+        <button type="button" id="btnCropZoomOut" aria-label="缩小图片">−</button>
+        <input type="range" id="cropZoom" min="100" max="500" step="5" value="100" aria-label="图片缩放">
+        <button type="button" id="btnCropZoomIn" aria-label="放大图片">＋</button>
+        <span class="zval" id="cropZoomV">100%</span>
+        <button type="button" id="btnCropFit">适应</button>
+      </div>
+    </div>
+    <div class="cropmain">
+      <div class="cropstage">
+        <canvas id="cropCanvas" tabindex="0" aria-label="裁剪画布：拖四角四边调整，框内拖动移动，方向键微调位置，Shift 加方向键调整大小"></canvas>
+      </div>
+      <aside class="croppreview">
+        <div class="cropprevtitle">裁剪后预览 <span id="cropPrevMeta"></span></div>
+        <div class="cropprevwrap"><canvas id="cropPreview" width="496" height="496"></canvas></div>
+        <div>
+          <div class="cropdims">
+            <label>宽 <input type="number" id="cropW" min="1" step="1" inputmode="numeric"></label>
+            <span>×</span>
+            <label>高 <input type="number" id="cropH" min="1" step="1" inputmode="numeric"></label>
+            <span>px</span>
+          </div>
+          <div class="cropinfo" id="cropInfo"></div>
+        </div>
+      </aside>
+    </div>
+    <div class="cropfoot">
+      <button id="btnCropReset" class="ghost">重置全图</button>
+      <span class="spacer"></span>
+      <button id="btnCropCancel" class="ghost">取消</button>
+      <button id="btnCropApply" class="primary">确认裁剪</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="compareModal" hidden>
+  <div class="modalbox comparebox">
+    <h3>同图对比：传统算法 vs AI 权重</h3>
+    <p class="hint" id="compareNote" style="margin:0 0 12px"></p>
+    <div class="comparegrid">
+      <div class="comparecol">
+        <h4><span class="tag" style="font-size:11px;padding:1px 7px;border-radius:9px;background:var(--chip)">传统算法</span><span id="cmpTradTitle"></span></h4>
+        <canvas id="cmpTradCanvas" width="520" height="520"></canvas>
+        <div class="kv cmpmetrics" id="cmpTradMetrics"></div>
+        <button class="usebtn" id="cmpUseTrad">用传统算法这张</button>
+      </div>
+      <div class="comparecol">
+        <h4><span class="tag" style="font-size:11px;padding:1px 7px;border-radius:9px;background:#f0eaff;color:#5b21b6">AI 权重</span><span id="cmpAiTitle"></span></h4>
+        <canvas id="cmpAiCanvas" width="520" height="520"></canvas>
+        <div class="kv cmpmetrics" id="cmpAiMetrics"></div>
+        <button class="usebtn" id="cmpUseAi">用 AI 权重这张</button>
+      </div>
+    </div>
+    <div class="row gap end" style="margin-top:14px">
+      <button id="btnCompareClose" class="primary">关闭对比</button>
+    </div>
+  </div>
+</div>
+
+<!-- 打印专用页：打印前按当前模式图纸填充，见 buildPrintSheet -->
+<div id="printSheet" aria-hidden="true"></div>
+
+<div class="toast" id="toast" hidden></div>
+
+
+</body>
+</html>

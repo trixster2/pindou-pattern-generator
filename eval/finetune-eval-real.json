@@ -1,0 +1,980 @@
+{
+ "method": "Openverse CC0/CC-BY/CC-BY-SA, center-crop square, 52x52 budget24 mode0(remove bg), model cond budget=24, LabelGenV2 budget24, dE bead vs cell-mean CIEDE2000 over predicted fg",
+ "summary": {
+  "all": {
+   "n": 40,
+   "old": {
+    "dE": [
+     6.454,
+     6.395
+    ],
+    "beads": [
+     1915,
+     2078.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     22.975,
+     24.0
+    ]
+   },
+   "new": {
+    "dE": [
+     6.442,
+     6.534
+    ],
+    "beads": [
+     2119.2,
+     2194.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     22.75,
+     24.0
+    ]
+   },
+   "dE_wins_new": 20,
+   "dE_wins_old": 17,
+   "dE_tie": 3
+  },
+  "food": {
+   "n": 8,
+   "old": {
+    "dE": [
+     6.664,
+     6.623
+    ],
+    "beads": [
+     2058.125,
+     2155.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     24,
+     24.0
+    ]
+   },
+   "new": {
+    "dE": [
+     6.516,
+     6.658
+    ],
+    "beads": [
+     2203.75,
+     2401.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     24,
+     24.0
+    ]
+   },
+   "dE_wins_new": 6,
+   "dE_wins_old": 2,
+   "dE_tie": 0
+  },
+  "landscape": {
+   "n": 8,
+   "old": {
+    "dE": [
+     6.651,
+     6.399
+    ],
+    "beads": [
+     1952,
+     2078.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     23.25,
+     24.0
+    ]
+   },
+   "new": {
+    "dE": [
+     6.749,
+     6.466
+    ],
+    "beads": [
+     1957.625,
+     2118.0
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     23.125,
+     24.0
+    ]
+   },
+   "dE_wins_new": 3,
+   "dE_wins_old": 4,
+   "dE_tie": 1
+  },
+  "pet": {
+   "n": 8,
+   "old": {
+    "dE": [
+     6.482,
+     6.335
+    ],
+    "beads": [
+     1575,
+     1460.0
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     24,
+     24.0
+    ]
+   },
+   "new": {
+    "dE": [
+     6.638,
+     6.633
+    ],
+    "beads": [
+     1830.625,
+     1883.0
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     23.875,
+     24.0
+    ]
+   },
+   "dE_wins_new": 3,
+   "dE_wins_old": 5,
+   "dE_tie": 0
+  },
+  "portrait": {
+   "n": 8,
+   "old": {
+    "dE": [
+     6.227,
+     6.257
+    ],
+    "beads": [
+     1787.25,
+     1965.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     19.625,
+     21.5
+    ]
+   },
+   "new": {
+    "dE": [
+     6.01,
+     6.037
+    ],
+    "beads": [
+     2270.625,
+     2388.0
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     18.75,
+     19.5
+    ]
+   },
+   "dE_wins_new": 6,
+   "dE_wins_old": 2,
+   "dE_tie": 0
+  },
+  "real_photo": {
+   "n": 8,
+   "old": {
+    "dE": [
+     6.245,
+     6.191
+    ],
+    "beads": [
+     2202.625,
+     2226.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     24,
+     24.0
+    ]
+   },
+   "new": {
+    "dE": [
+     6.296,
+     6.234
+    ],
+    "beads": [
+     2333.375,
+     2349.5
+    ],
+    "isolated": [
+     0,
+     0.0
+    ],
+    "colors": [
+     24,
+     24.0
+    ]
+   },
+   "dE_wins_new": 2,
+   "dE_wins_old": 4,
+   "dE_tie": 2
+  }
+ },
+ "rows": [
+  {
+   "file": "food_00.jpg",
+   "category": "food",
+   "title": "portobello mushroom burger",
+   "license": "by",
+   "old": {
+    "dE": 6.316,
+    "beads": 1491,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.621,
+    "beads": 1636,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "food_01.jpg",
+   "category": "food",
+   "title": "funnel cake",
+   "license": "by",
+   "old": {
+    "dE": 6.934,
+    "beads": 2144,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.782,
+    "beads": 2434,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "food_02.jpg",
+   "category": "food",
+   "title": "Beans and Bacon",
+   "license": "by",
+   "old": {
+    "dE": 7.415,
+    "beads": 2550,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 7.282,
+    "beads": 2483,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "food_03.jpg",
+   "category": "food",
+   "title": "Food glorious food",
+   "license": "by",
+   "old": {
+    "dE": 7.08,
+    "beads": 2522,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 7.01,
+    "beads": 2533,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "food_04.jpg",
+   "category": "food",
+   "title": "Delicious food - hot chicken with rice",
+   "license": "by",
+   "old": {
+    "dE": 6.448,
+    "beads": 1345,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 5.492,
+    "beads": 1782,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "food_05.jpg",
+   "category": "food",
+   "title": "Full English Breakfast - Breakfast Of Champions",
+   "license": "by",
+   "old": {
+    "dE": 6.579,
+    "beads": 2428,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.694,
+    "beads": 2369,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "food_06.jpg",
+   "category": "food",
+   "title": "Party Of Six",
+   "license": "by",
+   "old": {
+    "dE": 5.875,
+    "beads": 1818,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 5.669,
+    "beads": 1838,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "food_07.jpg",
+   "category": "food",
+   "title": "Spaghetti Ice Cream",
+   "license": "by",
+   "old": {
+    "dE": 6.668,
+    "beads": 2167,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.582,
+    "beads": 2555,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "landscape_00.jpg",
+   "category": "landscape",
+   "title": "Waterfall",
+   "license": "by",
+   "old": {
+    "dE": 6.324,
+    "beads": 2614,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.238,
+    "beads": 2680,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "landscape_01.jpg",
+   "category": "landscape",
+   "title": "20110417 mountain lakes nature preserve - bridges",
+   "license": "by",
+   "old": {
+    "dE": 7.174,
+    "beads": 2055,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 7.077,
+    "beads": 2267,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "landscape_02.jpg",
+   "category": "landscape",
+   "title": "Glacier Peak behind Alpine Lakes mountains",
+   "license": "by-sa",
+   "old": {
+    "dE": 8.169,
+    "beads": 2102,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 8.304,
+    "beads": 1969,
+    "colors": 23,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "landscape_03.jpg",
+   "category": "landscape",
+   "title": "Hidden Lake",
+   "license": "cc0",
+   "old": {
+    "dE": 6.192,
+    "beads": 1924,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.575,
+    "beads": 1549,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "landscape_04.jpg",
+   "category": "landscape",
+   "title": "sunset over ocean, sonoma coast",
+   "license": "by",
+   "old": {
+    "dE": 5.921,
+    "beads": 793,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.357,
+    "beads": 1017,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "landscape_05.jpg",
+   "category": "landscape",
+   "title": "Sunset on the dunes of the Great Indian Thar Desert",
+   "license": "by",
+   "old": {
+    "dE": 6.315,
+    "beads": 1277,
+    "colors": 18,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.298,
+    "beads": 1228,
+    "colors": 18,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "landscape_06.jpg",
+   "category": "landscape",
+   "title": "#bamboo #forest #tree #nature #japan #nofilter",
+   "license": "by-sa",
+   "old": {
+    "dE": 6.473,
+    "beads": 2184,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.35,
+    "beads": 2484,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "landscape_07.jpg",
+   "category": "landscape",
+   "title": "Had to walk a new #beautiful #route to work this #morning #pond #forest #trees #nature #summer #sun #outdoors",
+   "license": "by",
+   "old": {
+    "dE": 6.638,
+    "beads": 2667,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.793,
+    "beads": 2467,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "pet_00.jpg",
+   "category": "pet",
+   "title": "Sheltie, dog, pet",
+   "license": "by-sa",
+   "old": {
+    "dE": 6.949,
+    "beads": 1021,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 7.08,
+    "beads": 1792,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "pet_01.jpg",
+   "category": "pet",
+   "title": "Dog Pet",
+   "license": "cc0",
+   "old": {
+    "dE": 4.448,
+    "beads": 955,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 4.318,
+    "beads": 937,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "pet_02.jpg",
+   "category": "pet",
+   "title": "Dog Pet",
+   "license": "cc0",
+   "old": {
+    "dE": 8.776,
+    "beads": 1403,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 9.335,
+    "beads": 1975,
+    "colors": 23,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "pet_03.jpg",
+   "category": "pet",
+   "title": "the tribal dog - Pet Fashion Week, New York City, 2007",
+   "license": "by",
+   "old": {
+    "dE": 7.285,
+    "beads": 1484,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 7.021,
+    "beads": 1686,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "pet_04.jpg",
+   "category": "pet",
+   "title": "Augie, Sheltie, dog, pet",
+   "license": "by-sa",
+   "old": {
+    "dE": 6.2,
+    "beads": 2046,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.311,
+    "beads": 2182,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "pet_05.jpg",
+   "category": "pet",
+   "title": "Dog Pet",
+   "license": "cc0",
+   "old": {
+    "dE": 5.757,
+    "beads": 1684,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.173,
+    "beads": 1520,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "pet_06.jpg",
+   "category": "pet",
+   "title": "dog, pets",
+   "license": "by",
+   "old": {
+    "dE": 6.469,
+    "beads": 1436,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.954,
+    "beads": 1974,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "pet_07.jpg",
+   "category": "pet",
+   "title": "Dog Pet",
+   "license": "cc0",
+   "old": {
+    "dE": 5.972,
+    "beads": 2571,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 5.909,
+    "beads": 2579,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "portrait_00.jpg",
+   "category": "portrait",
+   "title": "Smiling portrait",
+   "license": "by",
+   "old": {
+    "dE": 5.331,
+    "beads": 1644,
+    "colors": 15,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 5.465,
+    "beads": 1706,
+    "colors": 14,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "portrait_01.jpg",
+   "category": "portrait",
+   "title": "Ochre Face, Madagascar",
+   "license": "by-sa",
+   "old": {
+    "dE": 6.855,
+    "beads": 1790,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.63,
+    "beads": 2396,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "portrait_02.jpg",
+   "category": "portrait",
+   "title": "Happy Planet 2",
+   "license": "by",
+   "old": {
+    "dE": 7.791,
+    "beads": 2141,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 7.703,
+    "beads": 2673,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "portrait_03.jpg",
+   "category": "portrait",
+   "title": "Portrait",
+   "license": "by",
+   "old": {
+    "dE": 7.706,
+    "beads": 976,
+    "colors": 11,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.492,
+    "beads": 2146,
+    "colors": 11,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "portrait_04.jpg",
+   "category": "portrait",
+   "title": "Face",
+   "license": "by",
+   "old": {
+    "dE": 4.753,
+    "beads": 2274,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 4.83,
+    "beads": 2380,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "portrait_05.jpg",
+   "category": "portrait",
+   "title": "Ear",
+   "license": "by",
+   "old": {
+    "dE": 4.155,
+    "beads": 2467,
+    "colors": 16,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 4.036,
+    "beads": 2702,
+    "colors": 15,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "portrait_06.jpg",
+   "category": "portrait",
+   "title": "Portrait",
+   "license": "by",
+   "old": {
+    "dE": 5.658,
+    "beads": 2146,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 5.583,
+    "beads": 2578,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "portrait_07.jpg",
+   "category": "portrait",
+   "title": "Portrait",
+   "license": "by",
+   "old": {
+    "dE": 7.568,
+    "beads": 860,
+    "colors": 19,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 7.337,
+    "beads": 1584,
+    "colors": 14,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "real_photo_00.jpg",
+   "category": "real_photo",
+   "title": "KFC City Architecture Building Exterior Built Structure Street Travel Destinations City Street Outdoors KFC Day Street Photography City Life Spb",
+   "license": "by-sa",
+   "old": {
+    "dE": 5.804,
+    "beads": 2385,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.115,
+    "beads": 2174,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "real_photo_01.jpg",
+   "category": "real_photo",
+   "title": "Coming home. #street #photography #city #india #vscocam",
+   "license": "by",
+   "old": {
+    "dE": 7.043,
+    "beads": 2588,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 7.137,
+    "beads": 2561,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "real_photo_02.jpg",
+   "category": "real_photo",
+   "title": "Streets of Prague Prague Street Photography City Architecture EyeEm Best Shots EyeEmbestshots Streetphotography Urban Europe Beautiful",
+   "license": "by-sa",
+   "old": {
+    "dE": 6.032,
+    "beads": 2114,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.067,
+    "beads": 2492,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "real_photo_03.jpg",
+   "category": "real_photo",
+   "title": "Невский.. Начало.. Street Photography City Landscape EyeEm Best Shots - Architecture at Невский проспект / Nevsky Prospect",
+   "license": "by-sa",
+   "old": {
+    "dE": 5.035,
+    "beads": 2506,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 4.945,
+    "beads": 2560,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "real_photo_04.jpg",
+   "category": "real_photo",
+   "title": "Art exhibition Street Photo Mobile Photography Street Photography City Photo People Photo Saint Petersburg Life First Eyeem Photo Urban Story Street Story People Mobile Photo Art Street Exhibition No Edit No Filter",
+   "license": "by-sa",
+   "old": {
+    "dE": 6.341,
+    "beads": 1766,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.604,
+    "beads": 1929,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "real_photo_05.jpg",
+   "category": "real_photo",
+   "title": "Doves Colors Street Photography City Birds",
+   "license": "by-sa",
+   "old": {
+    "dE": 7.327,
+    "beads": 2214,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 7.35,
+    "beads": 2207,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "real_photo_06.jpg",
+   "category": "real_photo",
+   "title": "Городские зарисовки Streetphoto_color People Watching Street Photography City Life",
+   "license": "by-sa",
+   "old": {
+    "dE": 6.157,
+    "beads": 1809,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 5.801,
+    "beads": 2655,
+    "colors": 24,
+    "isolated": 0
+   }
+  },
+  {
+   "file": "real_photo_07.jpg",
+   "category": "real_photo",
+   "title": "EyeEm Best Shots Streetphoto_color City EyeEm Week Morning Walk Street Photography City Life Old Building",
+   "license": "by-sa",
+   "old": {
+    "dE": 6.225,
+    "beads": 2239,
+    "colors": 24,
+    "isolated": 0
+   },
+   "new": {
+    "dE": 6.352,
+    "beads": 2089,
+    "colors": 24,
+    "isolated": 0
+   }
+  }
+ ],
+ "manifest": "real-eval-images/manifest.json"
+}

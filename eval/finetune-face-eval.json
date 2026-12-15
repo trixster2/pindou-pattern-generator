@@ -1,0 +1,376 @@
+{
+ "method": "52grid budget48 mode0 old192 vs 384 vs face384, dE bead vs cell-mean CIEDE2000 over predicted fg",
+ "summary": {
+  "portrait8": {
+   "n": 8,
+   "old192": {
+    "dE": 5.964,
+    "dE_lab": 1.208,
+    "beads": 2268.5,
+    "colors": 28.375,
+    "isolated": 0
+   },
+   "384": {
+    "dE": 5.793,
+    "dE_lab": 0.602,
+    "beads": 1283,
+    "colors": 24.75,
+    "isolated": 0
+   },
+   "face": {
+    "dE": 5.657,
+    "dE_lab": 0.526,
+    "beads": 2486.625,
+    "colors": 30.625,
+    "isolated": 0
+   }
+  },
+  "nailong3": {
+   "n": 3,
+   "old192": {
+    "dE": 3.831,
+    "dE_lab": 0.923,
+    "beads": 2314,
+    "colors": 42.333,
+    "isolated": 0
+   },
+   "384": {
+    "dE": 4.187,
+    "dE_lab": 0.556,
+    "beads": 888,
+    "colors": 35.333,
+    "isolated": 0
+   },
+   "face": {
+    "dE": 3.77,
+    "dE_lab": 0.432,
+    "beads": 2357,
+    "colors": 43.333,
+    "isolated": 0
+   }
+  },
+  "all11": {
+   "n": 11,
+   "old192": {
+    "dE": 5.382,
+    "dE_lab": 1.13,
+    "beads": 2280.909,
+    "colors": 32.182,
+    "isolated": 0
+   },
+   "384": {
+    "dE": 5.355,
+    "dE_lab": 0.589,
+    "beads": 1175.273,
+    "colors": 27.636,
+    "isolated": 0
+   },
+   "face": {
+    "dE": 5.142,
+    "dE_lab": 0.5,
+    "beads": 2451.273,
+    "colors": 34.091,
+    "isolated": 0
+   }
+  }
+ },
+ "rows": [
+  {
+   "image": "portrait_00",
+   "old192": {
+    "dE": 5.461,
+    "dE_lab": 0.723,
+    "beads": 1706,
+    "colors": 14,
+    "isolated": 0,
+    "fg_frac": 0.63
+   },
+   "384": {
+    "dE": 5.403,
+    "dE_lab": 0.293,
+    "beads": 1295,
+    "colors": 11,
+    "isolated": 0,
+    "fg_frac": 0.477
+   },
+   "face": {
+    "dE": 5.37,
+    "dE_lab": 0.303,
+    "beads": 1792,
+    "colors": 13,
+    "isolated": 0,
+    "fg_frac": 0.661
+   }
+  },
+  {
+   "image": "portrait_01",
+   "old192": {
+    "dE": 6.534,
+    "dE_lab": 1.746,
+    "beads": 2387,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.882
+   },
+   "384": {
+    "dE": 5.237,
+    "dE_lab": 0.921,
+    "beads": 677,
+    "colors": 37,
+    "isolated": 0,
+    "fg_frac": 0.247
+   },
+   "face": {
+    "dE": 6.157,
+    "dE_lab": 0.787,
+    "beads": 2686,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.993
+   }
+  },
+  {
+   "image": "portrait_02",
+   "old192": {
+    "dE": 7.52,
+    "dE_lab": 1.292,
+    "beads": 2673,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.989
+   },
+   "384": {
+    "dE": 6.551,
+    "dE_lab": 0.635,
+    "beads": 1460,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.534
+   },
+   "face": {
+    "dE": 7.37,
+    "dE_lab": 0.616,
+    "beads": 2685,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.993
+   }
+  },
+  {
+   "image": "portrait_03",
+   "old192": {
+    "dE": 6.511,
+    "dE_lab": 1.211,
+    "beads": 2137,
+    "colors": 11,
+    "isolated": 0,
+    "fg_frac": 0.786
+   },
+   "384": {
+    "dE": 7.795,
+    "dE_lab": 0.513,
+    "beads": 879,
+    "colors": 9,
+    "isolated": 0,
+    "fg_frac": 0.324
+   },
+   "face": {
+    "dE": 5.883,
+    "dE_lab": 0.445,
+    "beads": 2658,
+    "colors": 10,
+    "isolated": 0,
+    "fg_frac": 0.983
+   }
+  },
+  {
+   "image": "portrait_04",
+   "old192": {
+    "dE": 4.844,
+    "dE_lab": 1.01,
+    "beads": 2380,
+    "colors": 29,
+    "isolated": 0,
+    "fg_frac": 0.88
+   },
+   "384": {
+    "dE": 5.163,
+    "dE_lab": 0.46,
+    "beads": 1869,
+    "colors": 20,
+    "isolated": 0,
+    "fg_frac": 0.69
+   },
+   "face": {
+    "dE": 4.736,
+    "dE_lab": 0.44,
+    "beads": 2400,
+    "colors": 37,
+    "isolated": 0,
+    "fg_frac": 0.888
+   }
+  },
+  {
+   "image": "portrait_05",
+   "old192": {
+    "dE": 4.093,
+    "dE_lab": 1.374,
+    "beads": 2702,
+    "colors": 15,
+    "isolated": 0,
+    "fg_frac": 0.999
+   },
+   "384": {
+    "dE": 4.578,
+    "dE_lab": 0.909,
+    "beads": 1410,
+    "colors": 15,
+    "isolated": 0,
+    "fg_frac": 0.517
+   },
+   "face": {
+    "dE": 3.868,
+    "dE_lab": 0.717,
+    "beads": 2676,
+    "colors": 15,
+    "isolated": 0,
+    "fg_frac": 0.989
+   }
+  },
+  {
+   "image": "portrait_06",
+   "old192": {
+    "dE": 5.428,
+    "dE_lab": 0.991,
+    "beads": 2578,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.953
+   },
+   "384": {
+    "dE": 4.608,
+    "dE_lab": 0.429,
+    "beads": 1779,
+    "colors": 45,
+    "isolated": 0,
+    "fg_frac": 0.654
+   },
+   "face": {
+    "dE": 5.313,
+    "dE_lab": 0.402,
+    "beads": 2562,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.947
+   }
+  },
+  {
+   "image": "portrait_07",
+   "old192": {
+    "dE": 7.321,
+    "dE_lab": 1.32,
+    "beads": 1585,
+    "colors": 14,
+    "isolated": 0,
+    "fg_frac": 0.582
+   },
+   "384": {
+    "dE": 7.013,
+    "dE_lab": 0.652,
+    "beads": 895,
+    "colors": 13,
+    "isolated": 0,
+    "fg_frac": 0.327
+   },
+   "face": {
+    "dE": 6.557,
+    "dE_lab": 0.495,
+    "beads": 2434,
+    "colors": 26,
+    "isolated": 0,
+    "fg_frac": 0.898
+   }
+  },
+  {
+   "image": "nailong-taishan",
+   "old192": {
+    "dE": 4.903,
+    "dE_lab": 1.138,
+    "beads": 2582,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.954
+   },
+   "384": {
+    "dE": 5.304,
+    "dE_lab": 0.38,
+    "beads": 1456,
+    "colors": 34,
+    "isolated": 0,
+    "fg_frac": 0.536
+   },
+   "face": {
+    "dE": 4.799,
+    "dE_lab": 0.365,
+    "beads": 2524,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.933
+   }
+  },
+  {
+   "image": "nailong-double",
+   "old192": {
+    "dE": 3.347,
+    "dE_lab": 0.786,
+    "beads": 1826,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.675
+   },
+   "384": {
+    "dE": 3.649,
+    "dE_lab": 0.503,
+    "beads": 801,
+    "colors": 46,
+    "isolated": 0,
+    "fg_frac": 0.295
+   },
+   "face": {
+    "dE": 3.309,
+    "dE_lab": 0.443,
+    "beads": 1959,
+    "colors": 48,
+    "isolated": 0,
+    "fg_frac": 0.724
+   }
+  },
+  {
+   "image": "nailong-face",
+   "old192": {
+    "dE": 3.244,
+    "dE_lab": 0.844,
+    "beads": 2534,
+    "colors": 31,
+    "isolated": 0,
+    "fg_frac": 0.937
+   },
+   "384": {
+    "dE": 3.609,
+    "dE_lab": 0.785,
+    "beads": 407,
+    "colors": 26,
+    "isolated": 0,
+    "fg_frac": 0.148
+   },
+   "face": {
+    "dE": 3.202,
+    "dE_lab": 0.487,
+    "beads": 2588,
+    "colors": 34,
+    "isolated": 0,
+    "fg_frac": 0.955
+   }
+  }
+ ]
+}

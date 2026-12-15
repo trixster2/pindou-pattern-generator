@@ -1,0 +1,25 @@
+类别,来源,链接,内容,原图配对,色号体系,授权提示,训练适用性
+国内图纸广场,拼豆咔图纸广场,https://pindouka.cn/,用户/AI设计图纸广场可下载施工图,部分有,MARD 221,用户上传逐个确认作者授权,中
+国内图库,mypindou图纸大全,https://mypindou.com/zh-tw/gallery/,8个IP主题15份素材含透明底原图+图纸,有,MARD 291,仅限个人学习手作IP勿商用,中
+国内图库,MotifSmith精选图库,https://motifsmith.com/zh,24款起步图纸免费PDF,无,MARD等多品牌,训练用途需问站方,中
+生成器,mypindou生成器,https://mypindou.com/,图片转MARD图纸本地处理,-,MARD 291,用自有图片生成最干净,高
+生成器,MakeBead,https://makebead.com/zh-Hans/mard-bead-pattern-maker,MARD185/221导出PDF/PNG,-,MARD,用自有图片生成,高
+生成器,Image2Layer,https://image2layer.com/zh/perler-bead-pattern-maker,多品牌免费无水印,-,MARD/Perler/Hama/Artkal,用自有图片生成,高
+国外图纸库,meltybit,https://meltybit.com/patterns,126张原创29x29以内,无,Perler,免费个人使用训练需确认,中
+国外图纸库,Bead Patterns,https://beadpatterns.org/,38张原创5mm,无,Perler/Hama/Artkal,免费个人使用训练需确认,中
+国外图纸库,Stitch Zoo,https://www.stitchzoo.com/perler-bead-patterns,30张+钥匙扣36张原创,无,5mm通用,站方说明可售卖成品训练需确认,中
+国外图纸库,Something About Beads,https://somethingaboutbeads.com/perler-bead-patterns/,60张原创5mm,无,5mm通用,免费个人使用训练需确认,中
+国外图纸库,Image Pixel,https://image-pixel.com/perler-bead-patterns,141张16x16小图,无,5mm通用,免费个人使用训练需确认,中
+国外图纸库,Perler Bead Maker,https://perlerbeadmaker.com/perler-bead-patterns-pdf,原创免费PDF带用量,无,Perler,免费下载训练需确认,中
+国外图纸库,Beadify,https://beadify.app/perler-bead-patterns-for-beginners,41张新手图,无,Perler,免费个人使用训练需确认,中
+官方,Hama灵感页,https://hama.dk/en/pages/inspiration,Hama官方图案灵感,无,Hama,官方内容训练需授权,低
+官方,Perler项目页,https://perler.com/blogs/projects/cookie-cutter-bead-ornaments,Perler官方手工项目示例,无,Perler,官方内容训练需授权,低
+社交平台,小红书,App内搜拼豆图纸/Mard221图纸,国内图纸主源头,部分有,MARD为主,多带禁转载水印找原作者谈授权,低
+社交平台,抖音,App内搜拼豆图纸,手作博主出图,部分有,MARD为主,带水印找原作者谈授权,低
+社交平台,微博超话,搜拼豆图纸超话,求图换图,部分有,混合,注意出处和授权,低
+社交平台,Instagram @pindou.art,https://www.instagram.com/p/DfNbzTFE8AK/,搬运整理示例帖,无,MARD,带禁转载水印溯源原作者,低
+电商,淘宝原创图纸店,淘宝App搜MARD拼豆/黄豆豆拼豆/coco手工店/漫漫拼豆/小舞拼豆/度瓣旗舰店,原创图纸售卖,购买后有,MARD为主,谈批量授权或买断图包,中
+电商,Etsy,Etsy搜perler bead pattern PDF,电子图纸包售卖,购买后有,Perler/Hama,购买前问清AI训练授权,中
+开源数据,bitbead色号数据集,https://github.com/pomodiary/bitbead.app,5品牌1406色号+跨品牌对照,-,多品牌,CC BY 4.0,高
+开源数据,beadcolors色表,https://github.com/maxcleme/beadcolors,各品牌色号CSV含MARD291,-,多品牌,MIT,高
+生成器,trixster2拼豆图纸生成器,https://trixster2.github.io/pindou-pattern-generator/,上传图片生成图纸带色号网格坐标分板线可镜像,-,待确认,GitHub Pages开源项目许可证待确认,中

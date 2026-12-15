@@ -1,0 +1,8 @@
+{
+  "description": "An illustrated explainer page showing how the BeadFormer V3 fuse-bead pattern neural network works layer by layer, its inputs and outputs, and background modes.",
+  "entry": "index.html",
+  "name": "BeadFormer V3 逐层图解",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "beadformer-v3-zhu-ceng-tu-jie"
+}

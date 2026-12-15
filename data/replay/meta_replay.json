@@ -1,0 +1,21 @@
+{
+ "source": "beadnet-v2 S0 dataset (samples.jsonl+images)",
+ "n": 8496,
+ "input": 192,
+ "fg_grid": 32,
+ "split": {
+  "train": 7652,
+  "val": 844
+ },
+ "dom": {
+  "toonout(1)": 996,
+  "emoji/twemoji(2)": 7500
+ },
+ "mode": {
+  "strip(0)": 6324,
+  "full(1)": 2172
+ },
+ "fg": "target_codes>=0 BOX->32 >0.5; mode1 all-ones",
+ "lab": "BOX32 mean color -> Lab float32 (ReplayData unused)",
+ "note": "sample order = samples.jsonl, no dedup; no test split"
+}

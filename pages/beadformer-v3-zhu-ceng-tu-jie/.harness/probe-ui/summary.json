@@ -1,0 +1,13 @@
+{
+  "schema_version": "hatch.probe_ui_summary.v1",
+  "slug": "beadformer-v3-zhu-ceng-tu-jie",
+  "session_id": "205ff325-4c72-4367-b4fa-69ab66f8a276",
+  "observes": 2,
+  "acts": 2,
+  "acts_ok": 2,
+  "interactive_nodes": 11,
+  "viewports_seen": [
+    "mobile"
+  ],
+  "findings": []
+}

@@ -1,0 +1,58 @@
+{
+ "n": 2000,
+ "train": 1800,
+ "val": 200,
+ "mode0_subject": 1310,
+ "mode1_full": 690,
+ "by_cat": {
+  "portrait": {
+   "n": 400,
+   "val": 40,
+   "mode0": 383,
+   "seg_frac_mean": 0.432
+  },
+  "pet": {
+   "n": 400,
+   "val": 40,
+   "mode0": 385,
+   "seg_frac_mean": 0.371
+  },
+  "food": {
+   "n": 300,
+   "val": 30,
+   "mode0": 270,
+   "seg_frac_mean": 0.345
+  },
+  "landscape": {
+   "n": 300,
+   "val": 30,
+   "mode0": 0,
+   "seg_frac_mean": 0.0
+  },
+  "street": {
+   "n": 300,
+   "val": 30,
+   "mode0": 0,
+   "seg_frac_mean": 0.0
+  },
+  "anime_goods": {
+   "n": 300,
+   "val": 30,
+   "mode0": 272,
+   "seg_frac_mean": 0.286
+  }
+ },
+ "licenses": {
+  "by-sa": 527,
+  "by": 1200,
+  "cc0": 273
+ },
+ "sources": {
+  "flickr": 1829,
+  "stocksnap": 78,
+  "rawpixel": 83,
+  "wikimedia": 1,
+  "wordpress": 3,
+  "nasa": 6
+ }
+}

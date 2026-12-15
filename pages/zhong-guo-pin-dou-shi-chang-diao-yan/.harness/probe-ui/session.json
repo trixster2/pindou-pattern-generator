@@ -1,0 +1,8 @@
+{
+  "schema_version": "hatch.probe_ui_session.v1",
+  "socket": "/home/hatch/workspace/ts-spaces/zhong-guo-pin-dou-shi-chang-diao-yan/.harness/probe-ui/sock",
+  "slug": "zhong-guo-pin-dou-shi-chang-diao-yan",
+  "url": "https://artifact-capture.invalid/spaces/v2/hatch-audit-db82d8b2-8bce-4ff4-bcb9-8d2639b5ee71/",
+  "audit_session_id": "1ae668a6-524d-4870-9646-d261d03e4459",
+  "pid": 3336
+}

@@ -1,0 +1,80 @@
+{
+ "grid52_in192": {
+  "dE": 2.001,
+  "fgIoU": 0.626,
+  "sec_per_img_cpu": 1.32,
+  "per_cat_dE": {
+   "portrait": 1.48,
+   "pet": 1.84,
+   "food": 2.05,
+   "landscape": 2.02,
+   "street": 2.14,
+   "anime_goods": 2.48
+  }
+ },
+ "grid52_in384": {
+  "dE": 1.804,
+  "fgIoU": 0.617,
+  "sec_per_img_cpu": 1.57,
+  "per_cat_dE": {
+   "portrait": 1.42,
+   "pet": 1.58,
+   "food": 1.8,
+   "landscape": 1.74,
+   "street": 2.01,
+   "anime_goods": 2.27
+  }
+ },
+ "grid52_in512": {
+  "dE": 2.377,
+  "fgIoU": 0.612,
+  "sec_per_img_cpu": 1.68,
+  "per_cat_dE": {
+   "portrait": 1.82,
+   "pet": 2.06,
+   "food": 2.31,
+   "landscape": 2.39,
+   "street": 2.75,
+   "anime_goods": 2.93
+  }
+ },
+ "grid78_in192": {
+  "dE": 2.882,
+  "fgIoU": 0.624,
+  "sec_per_img_cpu": 5.89,
+  "per_cat_dE": {
+   "portrait": 2.12,
+   "pet": 2.62,
+   "food": 2.96,
+   "landscape": 2.84,
+   "street": 3.2,
+   "anime_goods": 3.56
+  }
+ },
+ "grid78_in384": {
+  "dE": 1.532,
+  "fgIoU": 0.618,
+  "sec_per_img_cpu": 6.09,
+  "per_cat_dE": {
+   "portrait": 1.16,
+   "pet": 1.37,
+   "food": 1.51,
+   "landscape": 1.61,
+   "street": 1.72,
+   "anime_goods": 1.82
+  }
+ },
+ "grid78_in512": {
+  "dE": 1.69,
+  "fgIoU": 0.615,
+  "sec_per_img_cpu": 6.71,
+  "per_cat_dE": {
+   "portrait": 1.27,
+   "pet": 1.52,
+   "food": 1.61,
+   "landscape": 1.77,
+   "street": 1.91,
+   "anime_goods": 2.05
+  }
+ }
+}
