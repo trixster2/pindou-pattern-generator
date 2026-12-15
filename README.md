@@ -1,151 +1,49 @@
-# 拼豆图纸生成器（Pindou Pattern Generator）
+# 拼豆图纸生成器 · BeadFormer
 
-<p align="center">
-  <b>图片 → 拼豆图纸</b> · 纯本地处理 · 多品牌色卡 · 像素级编辑 · 打印/导出全套<br>
-  零前端依赖，一个 <code>python server.py</code> 就能跑；AI 像素化是可选增强。
-</p>
+把任意图片变成可实际拼制的拼豆图纸。两种模式整页切换：**传统算法**（抠底、下采样、CIEDE2000 配色、限色）与 **AI 权重**（自研 BeadFormer 模型，浏览器本地推理，不上传图片）。
 
-![界面截图](docs/screenshot.png)
-![深色模式](docs/screenshot-dark.png)
+## 线上站点
 
-**在线试用（静态版，AI 功能需本地服务）：<https://trixster2.github.io/pindou-pattern-generator/>**
+| 站点 | 地址 | 说明 |
+|---|---|---|
+| 专业站 | https://pindou-generator-amb.pages.dev | 双模式整页切换，限色/裁剪/导出打印，豆板 16–104 格 |
+| 一键模式（抽奖版） | https://pindou-yijian.pages.dev/ | 32 条传统管线 + AI 权重一起按细节打分，随机抽组合重抽，每轮 12–36 张 |
+| 专业站（Netlify 镜像） | https://grand-wisp-dbba21.netlify.app | 与专业站同版本 |
 
-## 是什么
-
-把任意图片转成**可以照着摆豆子的拼豆图纸**：自动抠背景、按真实品牌色号取色、限色去杂点、
-标色号/坐标/拼板分界线，再导出图纸 PNG、1:1 打印图、SVG、像素图和用豆清单 CSV。
-
-内置 18 个品牌/套装色板（MARD 291、Perler、Hama、Artkal、Yant 等），按真实豆径与钉距
-计算成品尺寸、颗数、重量、拼板数和预计耗时。
-
-所有图像处理都在浏览器本地完成，图片不会上传；AI 像素化走本机权重，也不联网。
-
-## 快速开始
-
-```bash
-# 1. 纯前端（手动模式，无需任何依赖）
-#    直接用浏览器打开 web/index.html 即可
-
-# 2. 本地服务（推荐，AI 功能可用时自动启用）
-python server.py
-# 打开 http://127.0.0.1:8770/
-```
-
-AI 像素化需要本机的 `pixelrow` 权重与 `torch` / `onnxruntime`，默认目录 `D:\Atry\pixelrow`，
-可用环境变量覆盖：
-
-```bash
-set PINDOU_PIXELROW=E:\path\to\pixelrow
-set PINDOU_PORT=8770
-python server.py
-```
-
-权重不可用时界面会明确提示「AI 不可用（手动模式可用）」，其余功能不受影响。
+建议使用 Edge 或 Chrome 浏览器，以获得 WebGPU 加速；无 WebGPU 时自动回退 WASM 多线程。
 
 ## 功能
 
-**输入与配色**
+- **双模式**：传统管线与 AI 模型一键切换，同一张图两种结果对照
+- **AI 推理**：BeadFormer v3.3.0-face（384 输入），WebGPU fp16 优先、WASM 多线程回退，全部在浏览器本地运行
+- **自动抠图**：u2netp 分割 + 填内孔，主体外背景自动去除
+- **色号匹配**：MARD 等 18 个品牌色卡，CIEDE2000 感知色差配色，可选套装与排除色
+- **限色与编辑**：颜色数上限、键盘编辑、撤销、深色模式
+- **导出**：像素图、打印图、SVG、CSV，附豆子用量统计
+- **一键打分**：细节加权 ΔE + 边缘/背景/孤立豆等分项打分，置顶展示每张卡的分项
 
-- 点击 / 拖拽 / 粘贴图片；内置示例图
-- 裁剪、亮度/对比度/饱和度、四种背景处理（自动泛洪 / 透明度 / 近白 / 不处理）
-- 四种取色：智能（边缘保主色）、主导色、平均色、中位色
-- 三种色差算法：CIEDE2000、CIE76、加权 RGB
-- 抖动：Floyd–Steinberg / 4×4 有序抖动
-- 限色：K-Means 聚类 / 贪心合并；按连通面积去杂色 + 去单像素杂点
-- 18 个品牌/套装色板，可逐色排除；支持自定义颜色（仅设计稿）
+## 模型
 
-**编辑**
+生产权重为 **BeadFormer v3.3.0-face**：连续 Lab 回归 + 确定性选豆，384 输入，真人数据微调。自动抠图 43 张评估集平均 ΔE 5.69（历来最低），真人子集 5.34。v3.1 保留作回滚版本。
 
-- 画笔 / 橡皮 / 吸管 / 填充，拖动画线自动补齐断点
-- 左右 / 上下镜像落笔
-- 撤销 / 重做（200 步）
-- **键盘光标**：方向键移动、Home/End、PageUp/PageDown 十格跳，空格/回车落笔，Delete 擦除
-- 色号高亮、已拼标记、实时颗数/色数/平均色差
+路线演进：传统管线定标杆（满格平均 ΔE 6.03）→ outline_net_all 轮廓小网络 → 合成数据失败、真实数据救回 → 色号分类撞一致率天花板（55%）转连续 Lab 回归 → 真实数据 + 384 输入 + 自动抠图上线。权重版本登记见 `weights/VERSIONS.md`（在 pindou-project-20261215 分支）。
 
-**输出**
+## 仓库结构
 
-- 图纸 PNG（含色号、坐标、网格、分板线、用豆清单）
-- 1:1 打印图（按钉距与 DPI 计算，可打印后直接垫在拼板上）
-- SVG 矢量图（同色合并 path，可无限放大）
-- **纯像素图 PNG**（1 格 = 1 像素，透明底，最近邻放大）
-- 用豆清单 CSV（色号/HEX/颗数/占比/重量/需购袋数）
-- 工程 JSON 保存/打开，本地自动保存草稿（刷新不丢）
+| 分支 | 内容 |
+|---|---|
+| `main` | 经典版生成器源码（传统管线） |
+| `beadnet-v1` | BeadNet/BeadFormer 训练框架、约束检查与标签生成、方案与审计文档 |
+| `pindou-project-20261215` | 完整项目包（2026-12-15 同步）：生成器、训练脚本、评估、数据构建、文档、权重登记 |
 
-**其它**
+`pindou-project-20261215` 分支目录：`generator/` 生成器静态站，`training/` 全部训练脚本，`eval/` 评估脚本与结果，`data/` 数据构建脚本与清单，`docs/` 方案与调研，`weights/` 权重登记表，`pages/` 展示网页，`skills/` 复用 skill。索引见该分支 `INDEX.md`，工作日志见 `WORKLOG.md`。
 
-- 明暗双主题：首次跟随系统，手动切换后记忆
-- 成品物理参数：尺寸、总重、拼板数、预计耗时、熨烫建议
-- 最高 600×600 格；超大图纸自动降采样 + 导出尺寸护栏，不会导出空白图
-- 支持导入 [Bead Grid Studio](https://github.com/yanying0551/beadgridstudio) 工程 JSON（`version: 1` 的 16/24/32 板）
-- 视图：图纸 / 豆子 / 熨烫后 / 色块
+> 注：二进制权重（.pt/.onnx）走 Git LFS，`.gitattributes` 已配置；克隆后先 `git lfs install`。
 
-## 与 ya-chang、BeadGridStudio 的关系
+## 本地运行
 
-本项目在实现中**复用了两个开源方案的思路和公开数据契约**，并按 MIT 要求保留署名：
+经典版为纯静态页面，直接打开 `web/` 下页面或用任意静态服务器托管即可。AI 模式的静态站源码在 `pindou-project-20261215` 分支的 `generator/` 目录，部署到 Cloudflare Pages / Netlify 时注意跨源隔离头文件（`_headers` 与 `netlify.toml` 按平台二选一）。
 
-| 来源 | 复用的内容 | 说明 |
-| --- | --- | --- |
-| [ya-chang/bead-pattern-generator](https://github.com/ya-chang/bead-pattern-generator)（MIT） | CIEDE2000 色差、Sobel 边缘保护抠底、智能降采样、K-Means 限色、去单像素杂点、明暗主题、纯像素图导出、导出尺寸护栏、采样像素上限 | 算法与交互思路；代码按本项目结构重写 |
-| [BeadGridStudio](https://github.com/yanying0551/beadgridstudio) | 工程 JSON 数据契约（`version/name/size/cells/updatedAt`）、键盘光标导航、自动保存 flush 与恢复校验思路 | 仅复用公开格式与交互模式，未复制代码（该仓库无开源许可证） |
-| [maxcleme/beadcolors](https://github.com/maxcleme/beadcolors)（MIT） | `data/beadcolors/*.csv` 色卡格式与 Perler/Hama/Artkal/Nabbi/Yant 色值 | 数据文件 |
+## 数据与授权
 
-完整许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
-## 快捷键
-
-| 按键 | 作用 |
-| --- | --- |
-| `B` / `E` / `I` / `G` | 画笔 / 橡皮 / 吸管 / 填充 |
-| `T` | 切换深色模式 |
-| 方向键、`Home` / `End`、`PageUp` / `PageDown` | 移动键盘光标 |
-| `空格` / `Enter` | 在光标格落笔 |
-| `Delete` / `Backspace` | 擦除光标格 |
-| `Ctrl+Z` / `Ctrl+Shift+Z` / `Ctrl+Y` | 撤销 / 重做 |
-| `Esc` | 退出工具与光标 |
-
-## 目录结构
-
-```text
-pindou/
-├── server.py                 # 标准库 HTTP 服务 + AI 推理接口（可选权重）
-├── build_palettes.py         # 由 data/beadcolors/*.csv 生成 web/js/palettes.js
-├── data/
-│   ├── beadcolors/           # 各品牌色卡 CSV
-│   └── pdp_palettes.json     # 色板中间数据
-├── web/
-│   ├── index.html
-│   ├── css/style.css
-│   └── js/
-│       ├── palettes.js       # 生成物：18 个品牌/套装
-│       ├── core.js           # 纯函数：色彩、量化、匹配、限色、物理、BGS 导入
-│       ├── render.js         # 画布渲染与 PNG/SVG/CSV/JSON 导出
-│       └── app.js            # 界面与交互
-├── tests/
-│   ├── core.test.js          # Node 单元测试（73 项）
-│   └── e2e.py                # Playwright 端到端冒烟测试
-└── .github/workflows/pages.yml
-```
-
-## 测试
-
-```bash
-node tests/core.test.js          # 纯函数单测，无需浏览器
-python tests/e2e.py              # 需要先启动 server.py，并安装 playwright 与 pillow
-```
-
-端到端测试覆盖：首屏、明暗主题、示例图生成、换品牌/套装、豆径与拼板、四种视图、
-画笔/撤销/重做、色号高亮、键盘光标编辑、AI 文生像素画与图片像素化、限色/去杂点/镜像、
-自定义色、自动保存恢复、四种导出、工程重载、Bead Grid Studio 导入、600×600 上限、控制台无报错。
-
-## 技术要点
-
-- **色彩**：sRGB → Lab，CIEDE2000（Sharma 2005 标准实现，单测覆盖 26 组标准色对）
-- **抠底**：边框 8 点采样背景色 + RGB 欧氏距离 + Sobel 强边缘停止扩散
-- **降采样**：均值/主导色/中位色/智能四模式；每格最多 8×8 采样，整图超过 8M 像素自动降级
-- **限色**：Lab 空间按用量加权的 K-Means，簇心吸附回真实色号
-- **导出**：canvas 边长/面积双重护栏；1:1 打印按 `钉距 / 25.4 × DPI` 计算
-- **物理**：圆柱环体积 × 密度估算单颗重量（2.6mm ≈ 0.0101g，5mm ≈ 0.0685g）
-
-## 许可证
-
-[MIT](LICENSE)。第三方许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+训练数据来源与授权见项目包 `data/` 下清单；含 CC BY / BY-SA 数据，商用须保留署名。
