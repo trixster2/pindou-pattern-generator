@@ -1,0 +1,8 @@
+name: cloud_gpu_training_preflight
+title: Cloud GPU Training Runs
+description: Use this to prepare, audit, launch, monitor and evaluate a machine learning training run on a cloud GPU notebook without wasting quota whenever training data, scripts, a free GPU platform, a run status check or a weight comparison are involved.
+category: Work and knowledge
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active

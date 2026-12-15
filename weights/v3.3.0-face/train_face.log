@@ -1,0 +1,138 @@
+device cuda Tesla T4
+SDPA flash=False mem_efficient=True math=True
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+/kaggle/working/v3-face-finetune/train_v3_face.py:155: FutureWarning: torch.cuda._set_allocator_settings is deprecated. Use torch._C._accelerator_setAllocatorSettings instead.
+  torch.cuda.memory._set_allocator_settings('expandable_segments:True')
+config batch=2 accum=1 lr=5e-05 epochs=12 input=384 fp16=True face_weight=3.0 feat_weight=6.0 q_label=False replay_ratio=0.35
+face npz /kaggle/working/face.npz keys=['cat', 'face_box', 'face_method', 'files', 'has_face', 'landmark_method', 'landmark_valid', 'landmarks', 'mode', 'q_valid', 'q_x', 'split']
+  face images 500/3154 4s
+  face images 1000/3154 9s
+  face images 1500/3154 13s
+  face images 2000/3154 17s
+  face images 2500/3154 21s
+  face images 3000/3154 26s
+face region src=box:face_box(canvas=512) has_face 93.7% cover 38.1% of frame
+q_valid 2877/3154 (91.2%)
+landmarks valid 2955/3154 (93.7%) 五官加权开启
+face data 3154 imgs @384 loaded 27.5s train 2838 val 316 fg=full q_label=False
+replay data x=(8496, 192, 192, 3) train 7652 val 844
+face train 2838 val 316 | replay/epoch 1528 (pool 7652)
+grad checkpoint: model.tr 4 layers (use_reentrant=False)
+init weights /kaggle/working/beadformer_v3_384_best.pt missing=[] unexpected=[]
+params 3.72 M
+ep0 faceVAL52 ΔE=0.79 faceΔE=0.91(n=296) eyeΔE=1.30 eyeContrast=1.06 eyeDark=0.9(n=264) fgIoU=1.000 | VAL78 ΔE=0.77 faceΔE=0.86 eyeΔE=1.25 eyeContrast=1.14 fgIoU=1.000 | replayVAL32 ΔE=1.33 fgIoU=0.822
+    moran_cartoon dE=  0.91 iou=1.000 n=78
+    moran_photo  dE=  0.58 iou=1.000 n=78
+    new          dE=  0.89 iou=1.000 n=120
+    old_portrait dE=  0.72 iou=1.000 n=40
+  first micro ok grid=29 loss=3.554 ΔE=1.29 faceΔE=1.10 fg=0.368 face_frac=0.013
+  first step ok scaler=512
+ep1 t344s steps2172 micro2183 skips11 loss1.589 ΔE1.19 faceΔE1.00 fg0.042 ce0.636
+  cuda mem alloc 0.11GiB peak 0.69GiB
+  VAL ep1 faceVAL52 ΔE=1.27 faceΔE=1.31(n=296) eyeΔE=1.68 eyeContrast=1.06 eyeDark=1.3(n=264) fgIoU=1.000 | VAL78 ΔE=1.21 faceΔE=1.21 eyeΔE=1.51 eyeContrast=1.12 fgIoU=1.000 | replayVAL32 ΔE=1.63 fgIoU=0.973
+    moran_cartoon dE=  1.22 iou=1.000 n=78
+    moran_photo  dE=  1.05 iou=1.000 n=78
+    new          dE=  1.42 iou=1.000 n=120
+    old_portrait dE=  1.32 iou=1.000 n=40
+  first micro ok grid=52 loss=1.708 ΔE=0.99 faceΔE=nan fg=0.092 face_frac=0.000
+  first step ok scaler=32
+ep2 t708s steps2182 micro2183 skips12 loss1.479 ΔE1.12 faceΔE0.97 fg0.035 ce0.608
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep2 faceVAL52 ΔE=1.09 faceΔE=1.12(n=296) eyeΔE=1.46 eyeContrast=1.04 eyeDark=0.8(n=264) fgIoU=1.000 | VAL78 ΔE=1.07 faceΔE=1.06 eyeΔE=1.36 eyeContrast=1.10 fgIoU=1.000 | replayVAL32 ΔE=1.67 fgIoU=0.974
+    moran_cartoon dE=  1.15 iou=1.000 n=78
+    moran_photo  dE=  0.79 iou=1.000 n=78
+    new          dE=  1.25 iou=1.000 n=120
+    old_portrait dE=  1.09 iou=1.000 n=40
+  first micro ok grid=78 loss=1.370 ΔE=0.94 faceΔE=0.90 fg=0.037 face_frac=0.268
+  first step ok scaler=32
+ep3 t1052s steps2183 micro2183 skips12 loss1.430 ΔE1.10 faceΔE0.93 fg0.031 ce0.590
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep3 faceVAL52 ΔE=0.97 faceΔE=1.05(n=296) eyeΔE=1.40 eyeContrast=1.05 eyeDark=0.7(n=264) fgIoU=1.000 | VAL78 ΔE=0.92 faceΔE=0.96 eyeΔE=1.30 eyeContrast=1.10 fgIoU=1.000 | replayVAL32 ΔE=1.38 fgIoU=0.975
+    moran_cartoon dE=  1.01 iou=1.000 n=78
+    moran_photo  dE=  0.69 iou=1.000 n=78
+    new          dE=  1.12 iou=1.000 n=120
+    old_portrait dE=  0.96 iou=1.000 n=40
+  first micro ok grid=(32, 52) loss=1.472 ΔE=1.17 faceΔE=1.25 fg=0.001 face_frac=0.183
+  first step ok scaler=64
+ep4 t1409s steps2181 micro2183 skips14 loss1.345 ΔE1.01 faceΔE0.86 fg0.032 ce0.582
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep4 faceVAL52 ΔE=1.27 faceΔE=1.35(n=296) eyeΔE=1.67 eyeContrast=1.05 eyeDark=1.1(n=264) fgIoU=1.000 | VAL78 ΔE=1.23 faceΔE=1.27 eyeΔE=1.49 eyeContrast=1.08 fgIoU=1.000 | replayVAL32 ΔE=1.51 fgIoU=0.978
+    moran_cartoon dE=  1.41 iou=1.000 n=78
+    moran_photo  dE=  1.03 iou=1.000 n=78
+    new          dE=  1.35 iou=1.000 n=120
+    old_portrait dE=  1.21 iou=1.000 n=40
+  first micro ok grid=52 loss=1.377 ΔE=1.07 faceΔE=1.21 fg=0.009 face_frac=0.031
+  first step ok scaler=32
+ep5 t1756s steps2182 micro2183 skips15 loss1.284 ΔE0.97 faceΔE0.83 fg0.030 ce0.564
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep5 faceVAL52 ΔE=0.91 faceΔE=0.98(n=296) eyeΔE=1.34 eyeContrast=1.05 eyeDark=1.0(n=264) fgIoU=1.000 | VAL78 ΔE=0.84 faceΔE=0.87 eyeΔE=1.20 eyeContrast=1.08 fgIoU=1.000 | replayVAL32 ΔE=1.21 fgIoU=0.976
+    moran_cartoon dE=  1.03 iou=1.000 n=78
+    moran_photo  dE=  0.61 iou=1.000 n=78
+    new          dE=  1.04 iou=1.000 n=120
+    old_portrait dE=  0.88 iou=1.000 n=40
+  first micro ok grid=29 loss=1.426 ΔE=1.32 faceΔE=1.37 fg=0.001 face_frac=0.225
+  first step ok scaler=32
+ep6 t2114s steps2183 micro2183 skips15 loss1.192 ΔE0.88 faceΔE0.76 fg0.029 ce0.549
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep6 faceVAL52 ΔE=0.93 faceΔE=1.03(n=296) eyeΔE=1.34 eyeContrast=1.04 eyeDark=0.8(n=264) fgIoU=1.000 | VAL78 ΔE=0.89 faceΔE=0.94 eyeΔE=1.25 eyeContrast=1.08 fgIoU=1.000 | replayVAL32 ΔE=1.46 fgIoU=0.977
+    moran_cartoon dE=  1.01 iou=1.000 n=78
+    moran_photo  dE=  0.73 iou=1.000 n=78
+    new          dE=  1.04 iou=1.000 n=120
+    old_portrait dE=  0.88 iou=1.000 n=40
+  first micro ok grid=52 loss=0.790 ΔE=0.56 faceΔE=nan fg=0.027 face_frac=0.000
+  first step ok scaler=64
+ep7 t2473s steps2182 micro2183 skips16 loss1.151 ΔE0.84 faceΔE0.73 fg0.029 ce0.539
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep7 faceVAL52 ΔE=0.98 faceΔE=1.05(n=296) eyeΔE=1.41 eyeContrast=1.06 eyeDark=1.1(n=264) fgIoU=1.000 | VAL78 ΔE=0.91 faceΔE=0.93 eyeΔE=1.27 eyeContrast=1.09 fgIoU=1.000 | replayVAL32 ΔE=1.23 fgIoU=0.977
+    moran_cartoon dE=  1.02 iou=1.000 n=78
+    moran_photo  dE=  0.69 iou=1.000 n=78
+    new          dE=  1.14 iou=1.000 n=120
+    old_portrait dE=  1.00 iou=1.000 n=40
+  first micro ok grid=64 loss=0.526 ΔE=0.39 faceΔE=0.36 fg=0.000 face_frac=0.771
+  first step ok scaler=32
+ep8 t2829s steps2183 micro2183 skips16 loss1.092 ΔE0.79 faceΔE0.69 fg0.030 ce0.517
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep8 faceVAL52 ΔE=0.81 faceΔE=0.89(n=296) eyeΔE=1.28 eyeContrast=1.05 eyeDark=1.2(n=264) fgIoU=1.000 | VAL78 ΔE=0.77 faceΔE=0.82 eyeΔE=1.17 eyeContrast=1.08 fgIoU=1.000 | replayVAL32 ΔE=1.12 fgIoU=0.976
+    moran_cartoon dE=  0.88 iou=1.000 n=78
+    moran_photo  dE=  0.53 iou=1.000 n=78
+    new          dE=  0.94 iou=1.000 n=120
+    old_portrait dE=  0.80 iou=1.000 n=40
+  new best score=1.891 (dE52=0.81 face_dE52=0.89 iou=1.000) -> /kaggle/working/v3-face-finetune/beadformer_v3_face_best.pt
+  first micro ok grid=48 loss=0.895 ΔE=0.50 faceΔE=nan fg=0.076 face_frac=0.000
+  first step ok scaler=64
+ep9 t3176s steps2182 micro2183 skips17 loss1.044 ΔE0.75 faceΔE0.67 fg0.029 ce0.515
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep9 faceVAL52 ΔE=0.86 faceΔE=0.94(n=296) eyeΔE=1.30 eyeContrast=1.06 eyeDark=1.2(n=264) fgIoU=1.000 | VAL78 ΔE=0.83 faceΔE=0.88 eyeΔE=1.20 eyeContrast=1.08 fgIoU=1.000 | replayVAL32 ΔE=1.16 fgIoU=0.979
+    moran_cartoon dE=  0.92 iou=1.000 n=78
+    moran_photo  dE=  0.61 iou=1.000 n=78
+    new          dE=  0.99 iou=1.000 n=120
+    old_portrait dE=  0.84 iou=1.000 n=40
+  first micro ok grid=48 loss=1.428 ΔE=0.47 faceΔE=0.46 fg=0.125 face_frac=0.221
+  first step ok scaler=64
+ep10 t3536s steps2182 micro2183 skips18 loss0.997 ΔE0.70 faceΔE0.62 fg0.029 ce0.510
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep10 faceVAL52 ΔE=0.87 faceΔE=0.97(n=296) eyeΔE=1.37 eyeContrast=1.06 eyeDark=1.3(n=264) fgIoU=1.000 | VAL78 ΔE=0.79 faceΔE=0.84 eyeΔE=1.20 eyeContrast=1.08 fgIoU=1.000 | replayVAL32 ΔE=1.09 fgIoU=0.978
+    moran_cartoon dE=  0.93 iou=1.000 n=78
+    moran_photo  dE=  0.61 iou=1.000 n=78
+    new          dE=  1.02 iou=1.000 n=120
+    old_portrait dE=  0.86 iou=1.000 n=40
+  first micro ok grid=40 loss=0.760 ΔE=0.70 faceΔE=0.69 fg=0.000 face_frac=0.733
+  first step ok scaler=64
+ep11 t3897s steps2182 micro2183 skips19 loss0.997 ΔE0.70 faceΔE0.63 fg0.029 ce0.509
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep11 faceVAL52 ΔE=0.74 faceΔE=0.84(n=296) eyeΔE=1.23 eyeContrast=1.05 eyeDark=1.1(n=264) fgIoU=1.000 | VAL78 ΔE=0.71 faceΔE=0.77 eyeΔE=1.13 eyeContrast=1.07 fgIoU=1.000 | replayVAL32 ΔE=1.00 fgIoU=0.978
+    moran_cartoon dE=  0.82 iou=1.000 n=78
+    moran_photo  dE=  0.49 iou=1.000 n=78
+    new          dE=  0.87 iou=1.000 n=120
+    old_portrait dE=  0.70 iou=1.000 n=40
+  new best score=1.772 (dE52=0.74 face_dE52=0.84 iou=1.000) -> /kaggle/working/v3-face-finetune/beadformer_v3_face_best.pt
+  first micro ok grid=(32, 78) loss=1.059 ΔE=0.96 faceΔE=0.89 fg=0.000 face_frac=0.705
+  first step ok scaler=64
+ep12 t4256s steps2183 micro2183 skips19 loss0.978 ΔE0.69 faceΔE0.63 fg0.027 ce0.508
+  cuda mem alloc 0.08GiB peak 0.69GiB
+  VAL ep12 faceVAL52 ΔE=0.82 faceΔE=0.92(n=296) eyeΔE=1.31 eyeContrast=1.06 eyeDark=1.3(n=264) fgIoU=1.000 | VAL78 ΔE=0.76 faceΔE=0.82 eyeΔE=1.18 eyeContrast=1.08 fgIoU=1.000 | replayVAL32 ΔE=1.03 fgIoU=0.979
+    moran_cartoon dE=  0.89 iou=1.000 n=78
+    moran_photo  dE=  0.56 iou=1.000 n=78
+    new          dE=  0.94 iou=1.000 n=120
+    old_portrait dE=  0.78 iou=1.000 n=40
+done best score=1.772 skips=19 best_file=saved /kaggle/working/v3-face-finetune/beadformer_v3_face_best.pt last=/kaggle/working/v3-face-finetune/beadformer_v3_face_last.pt

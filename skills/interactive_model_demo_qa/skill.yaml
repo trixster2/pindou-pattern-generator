@@ -1,0 +1,8 @@
+name: interactive_model_demo_qa
+title: Interactive Model Demo QA
+description: Use this to build or fix an interactive web page that runs, compares or explains model weights or generator modes so every mode and control works on a phone before it is shown.
+category: Work and knowledge
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
