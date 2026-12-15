@@ -1,0 +1,56 @@
+[
+ {
+  "image": "nailong-taishan",
+  "traditional": {
+   "dE": 4.709,
+   "beads": 1704,
+   "colors": 24,
+   "beads_blackborder": 2113
+  },
+  "old": {
+   "dE": 4.945,
+   "beads": 2449,
+   "colors": 24,
+   "beads_blackborder": 2692
+  },
+  "new": {
+   "dE": 4.961,
+   "beads": 2581,
+   "colors": 24,
+   "beads_blackborder": 2689
+  },
+  "new+ISNet": {
+   "dE": 5.621,
+   "beads": 1701,
+   "colors": 24,
+   "beads_blackborder": 1865
+  }
+ },
+ {
+  "image": "nailong-double-crop",
+  "traditional": {
+   "dE": 3.868,
+   "beads": 1780,
+   "colors": 24,
+   "beads_blackborder": 2062
+  },
+  "old": {
+   "dE": 3.256,
+   "beads": 1696,
+   "colors": 24,
+   "beads_blackborder": 2357
+  },
+  "new": {
+   "dE": 3.401,
+   "beads": 1827,
+   "colors": 24,
+   "beads_blackborder": 2273
+  },
+  "new+ISNet": {
+   "dE": 3.794,
+   "beads": 1766,
+   "colors": 24,
+   "beads_blackborder": 2015
+  }
+ }
+]

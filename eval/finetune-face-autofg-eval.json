@@ -1,0 +1,1718 @@
+{
+ "method": "52grid budget48 mode0, autoFG=choose_fg(modelFG,ISNet)+fill_holes, dE bead vs cell-mean CIEDE2000 over final fg (mask越紧dE越占便宜)",
+ "summary": {
+  "portrait": {
+   "n": 20,
+   "old192": {
+    "dE": 5.592,
+    "beads": 1782,
+    "colors": 35.3,
+    "isolated": 0,
+    "filled": 14.5,
+    "raw_fg_beads": 2175.05,
+    "seg_chosen": 12
+   },
+   "384": {
+    "dE": 5.509,
+    "beads": 1365.35,
+    "colors": 32.55,
+    "isolated": 0,
+    "filled": 10.55,
+    "raw_fg_beads": 1020.95,
+    "seg_chosen": 12
+   },
+   "face": {
+    "dE": 5.337,
+    "beads": 1730.95,
+    "colors": 36.05,
+    "isolated": 0,
+    "filled": 17,
+    "raw_fg_beads": 2326.95,
+    "seg_chosen": 14
+   }
+  },
+  "nailong": {
+   "n": 3,
+   "old192": {
+    "dE": 4.221,
+    "beads": 2000,
+    "colors": 35,
+    "isolated": 0,
+    "filled": 0,
+    "raw_fg_beads": 2312.667,
+    "seg_chosen": 2
+   },
+   "384": {
+    "dE": 4.213,
+    "beads": 1216.333,
+    "colors": 33.333,
+    "isolated": 0,
+    "filled": 5,
+    "raw_fg_beads": 882,
+    "seg_chosen": 1
+   },
+   "face": {
+    "dE": 4.142,
+    "beads": 2018,
+    "colors": 34.333,
+    "isolated": 0,
+    "filled": 0,
+    "raw_fg_beads": 2354.333,
+    "seg_chosen": 2
+   }
+  },
+  "real": {
+   "n": 20,
+   "old192": {
+    "dE": 6.579,
+    "beads": 1648.15,
+    "colors": 35.15,
+    "isolated": 0,
+    "filled": 32.7,
+    "raw_fg_beads": 2025.9,
+    "seg_chosen": 7
+   },
+   "384": {
+    "dE": 6.368,
+    "beads": 1026,
+    "colors": 35.15,
+    "isolated": 0,
+    "filled": 21.15,
+    "raw_fg_beads": 937,
+    "seg_chosen": 3
+   },
+   "face": {
+    "dE": 6.283,
+    "beads": 1774.2,
+    "colors": 37.3,
+    "isolated": 0,
+    "filled": 34.2,
+    "raw_fg_beads": 2216.4,
+    "seg_chosen": 7
+   }
+  },
+  "all": {
+   "n": 43,
+   "old192": {
+    "dE": 5.956,
+    "beads": 1734.953,
+    "colors": 35.209,
+    "isolated": 0,
+    "filled": 21.953,
+    "raw_fg_beads": 2115.279,
+    "seg_chosen": 21
+   },
+   "384": {
+    "dE": 5.818,
+    "beads": 1197.116,
+    "colors": 33.814,
+    "isolated": 0,
+    "filled": 15.093,
+    "raw_fg_beads": 972.209,
+    "seg_chosen": 16
+   },
+   "face": {
+    "dE": 5.694,
+    "beads": 1771.093,
+    "colors": 36.512,
+    "isolated": 0,
+    "filled": 23.814,
+    "raw_fg_beads": 2277.442,
+    "seg_chosen": 23
+   }
+  }
+ },
+ "rows": [
+  {
+   "group": "portrait",
+   "image": "portrait_00",
+   "old192": {
+    "dE": 5.377,
+    "beads": 1441,
+    "colors": 13,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.6302,
+    "cov_seg": 0.5329,
+    "raw_fg_beads": 1704
+   },
+   "384": {
+    "dE": 5.325,
+    "beads": 1441,
+    "colors": 13,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.4771,
+    "cov_seg": 0.5329,
+    "raw_fg_beads": 1290
+   },
+   "face": {
+    "dE": 5.324,
+    "beads": 1441,
+    "colors": 13,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.6605,
+    "cov_seg": 0.5329,
+    "raw_fg_beads": 1786
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "portrait_01",
+   "old192": {
+    "dE": 6.171,
+    "beads": 1377,
+    "colors": 42,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 2,
+    "cov_model": 0.882,
+    "cov_seg": 0.5085,
+    "raw_fg_beads": 2385
+   },
+   "384": {
+    "dE": 6.019,
+    "beads": 1377,
+    "colors": 46,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 2,
+    "cov_model": 0.2474,
+    "cov_seg": 0.5085,
+    "raw_fg_beads": 669
+   },
+   "face": {
+    "dE": 5.997,
+    "beads": 1377,
+    "colors": 45,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 2,
+    "cov_model": 0.9933,
+    "cov_seg": 0.5085,
+    "raw_fg_beads": 2686
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "portrait_02",
+   "old192": {
+    "dE": 6.966,
+    "beads": 1813,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 3,
+    "cov_model": 0.9885,
+    "cov_seg": 0.6694,
+    "raw_fg_beads": 2673
+   },
+   "384": {
+    "dE": 6.643,
+    "beads": 1494,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 39,
+    "cov_model": 0.5344,
+    "cov_seg": 0.6694,
+    "raw_fg_beads": 1445
+   },
+   "face": {
+    "dE": 6.805,
+    "beads": 1813,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 3,
+    "cov_model": 0.993,
+    "cov_seg": 0.6694,
+    "raw_fg_beads": 2685
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "portrait_03",
+   "old192": {
+    "dE": 5.128,
+    "beads": 813,
+    "colors": 9,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.7862,
+    "cov_seg": 0.3007,
+    "raw_fg_beads": 2126
+   },
+   "384": {
+    "dE": 5.033,
+    "beads": 813,
+    "colors": 9,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.3236,
+    "cov_seg": 0.3007,
+    "raw_fg_beads": 875
+   },
+   "face": {
+    "dE": 5.024,
+    "beads": 813,
+    "colors": 9,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9826,
+    "cov_seg": 0.3007,
+    "raw_fg_beads": 2657
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "portrait_04",
+   "old192": {
+    "dE": 4.844,
+    "beads": 2380,
+    "colors": 29,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 0,
+    "cov_model": 0.8798,
+    "cov_seg": 0.7751,
+    "raw_fg_beads": 2379
+   },
+   "384": {
+    "dE": 5.157,
+    "beads": 1877,
+    "colors": 21,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 9,
+    "cov_model": 0.6905,
+    "cov_seg": 0.7751,
+    "raw_fg_beads": 1867
+   },
+   "face": {
+    "dE": 4.736,
+    "beads": 2400,
+    "colors": 37,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 0,
+    "cov_model": 0.8876,
+    "cov_seg": 0.7751,
+    "raw_fg_beads": 2400
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "portrait_05",
+   "old192": {
+    "dE": 4.093,
+    "beads": 2702,
+    "colors": 15,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 0,
+    "cov_model": 0.9993,
+    "cov_seg": 0.8983,
+    "raw_fg_beads": 2702
+   },
+   "384": {
+    "dE": 4.157,
+    "beads": 2455,
+    "colors": 16,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 25,
+    "cov_model": 0.5174,
+    "cov_seg": 0.8983,
+    "raw_fg_beads": 1399
+   },
+   "face": {
+    "dE": 3.871,
+    "beads": 2687,
+    "colors": 15,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 12,
+    "cov_model": 0.9893,
+    "cov_seg": 0.8983,
+    "raw_fg_beads": 2675
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "portrait_06",
+   "old192": {
+    "dE": 4.79,
+    "beads": 1926,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9534,
+    "cov_seg": 0.7119,
+    "raw_fg_beads": 2578
+   },
+   "384": {
+    "dE": 4.605,
+    "beads": 1783,
+    "colors": 45,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 5,
+    "cov_model": 0.6542,
+    "cov_seg": 0.7119,
+    "raw_fg_beads": 1769
+   },
+   "face": {
+    "dE": 4.684,
+    "beads": 1926,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9471,
+    "cov_seg": 0.7119,
+    "raw_fg_beads": 2561
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "portrait_07",
+   "old192": {
+    "dE": 6.76,
+    "beads": 1773,
+    "colors": 22,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 22,
+    "cov_model": 0.5817,
+    "cov_seg": 0.6476,
+    "raw_fg_beads": 1573
+   },
+   "384": {
+    "dE": 6.669,
+    "beads": 1773,
+    "colors": 22,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 22,
+    "cov_model": 0.3269,
+    "cov_seg": 0.6476,
+    "raw_fg_beads": 884
+   },
+   "face": {
+    "dE": 6.664,
+    "beads": 1773,
+    "colors": 23,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 22,
+    "cov_model": 0.8976,
+    "cov_seg": 0.6476,
+    "raw_fg_beads": 2427
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face00",
+   "old192": {
+    "dE": 5.99,
+    "beads": 1003,
+    "colors": 17,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.1505,
+    "cov_seg": 0.3706,
+    "raw_fg_beads": 407
+   },
+   "384": {
+    "dE": 5.91,
+    "beads": 1003,
+    "colors": 16,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.2907,
+    "cov_seg": 0.3706,
+    "raw_fg_beads": 786
+   },
+   "face": {
+    "dE": 5.896,
+    "beads": 1003,
+    "colors": 16,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.6827,
+    "cov_seg": 0.3706,
+    "raw_fg_beads": 1846
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face01",
+   "old192": {
+    "dE": 5.447,
+    "beads": 1514,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9734,
+    "cov_seg": 0.5599,
+    "raw_fg_beads": 2632
+   },
+   "384": {
+    "dE": 5.127,
+    "beads": 1514,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.3118,
+    "cov_seg": 0.5599,
+    "raw_fg_beads": 843
+   },
+   "face": {
+    "dE": 5.109,
+    "beads": 1514,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9985,
+    "cov_seg": 0.5599,
+    "raw_fg_beads": 2700
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face02",
+   "old192": {
+    "dE": 4.848,
+    "beads": 2125,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 44,
+    "cov_model": 0.9985,
+    "cov_seg": 0.7689,
+    "raw_fg_beads": 2700
+   },
+   "384": {
+    "dE": 4.48,
+    "beads": 2125,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 44,
+    "cov_model": 0.4001,
+    "cov_seg": 0.7689,
+    "raw_fg_beads": 1082
+   },
+   "face": {
+    "dE": 4.459,
+    "beads": 2125,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 44,
+    "cov_model": 0.9819,
+    "cov_seg": 0.7689,
+    "raw_fg_beads": 2655
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face03",
+   "old192": {
+    "dE": 5.44,
+    "beads": 1493,
+    "colors": 40,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 6,
+    "cov_model": 0.922,
+    "cov_seg": 0.5499,
+    "raw_fg_beads": 2493
+   },
+   "384": {
+    "dE": 5.026,
+    "beads": 1311,
+    "colors": 45,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 24,
+    "cov_model": 0.4749,
+    "cov_seg": 0.5499,
+    "raw_fg_beads": 1284
+   },
+   "face": {
+    "dE": 5.225,
+    "beads": 1493,
+    "colors": 40,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 6,
+    "cov_model": 0.9005,
+    "cov_seg": 0.5499,
+    "raw_fg_beads": 2435
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face04",
+   "old192": {
+    "dE": 3.794,
+    "beads": 2284,
+    "colors": 37,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 22,
+    "cov_model": 0.8358,
+    "cov_seg": 0.1331,
+    "raw_fg_beads": 2260
+   },
+   "384": {
+    "dE": 4.866,
+    "beads": 360,
+    "colors": 14,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.443,
+    "cov_seg": 0.1331,
+    "raw_fg_beads": 1198
+   },
+   "face": {
+    "dE": 3.636,
+    "beads": 2296,
+    "colors": 40,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 47,
+    "cov_model": 0.8295,
+    "cov_seg": 0.1331,
+    "raw_fg_beads": 2243
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face05",
+   "old192": {
+    "dE": 6.095,
+    "beads": 2701,
+    "colors": 39,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 34,
+    "cov_model": 0.9863,
+    "cov_seg": 0.01,
+    "raw_fg_beads": 2667
+   },
+   "384": {
+    "dE": 5.66,
+    "beads": 653,
+    "colors": 39,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 18,
+    "cov_model": 0.2311,
+    "cov_seg": 0.01,
+    "raw_fg_beads": 625
+   },
+   "face": {
+    "dE": 5.677,
+    "beads": 2704,
+    "colors": 42,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 0,
+    "cov_model": 1.0,
+    "cov_seg": 0.01,
+    "raw_fg_beads": 2704
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face06",
+   "old192": {
+    "dE": 6.077,
+    "beads": 238,
+    "colors": 27,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 17,
+    "cov_model": 0.0806,
+    "cov_seg": 0.0825,
+    "raw_fg_beads": 218
+   },
+   "384": {
+    "dE": 6.044,
+    "beads": 232,
+    "colors": 25,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 0,
+    "cov_model": 0.0858,
+    "cov_seg": 0.0825,
+    "raw_fg_beads": 232
+   },
+   "face": {
+    "dE": 4.882,
+    "beads": 325,
+    "colors": 28,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 17,
+    "cov_model": 0.1058,
+    "cov_seg": 0.0825,
+    "raw_fg_beads": 286
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face07",
+   "old192": {
+    "dE": 6.072,
+    "beads": 2472,
+    "colors": 40,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 12,
+    "cov_model": 0.9094,
+    "cov_seg": 0.7885,
+    "raw_fg_beads": 2459
+   },
+   "384": {
+    "dE": 6.045,
+    "beads": 2132,
+    "colors": 36,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.4249,
+    "cov_seg": 0.7885,
+    "raw_fg_beads": 1149
+   },
+   "face": {
+    "dE": 6.054,
+    "beads": 2132,
+    "colors": 35,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9848,
+    "cov_seg": 0.7885,
+    "raw_fg_beads": 2663
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face08",
+   "old192": {
+    "dE": 6.603,
+    "beads": 2142,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9893,
+    "cov_seg": 0.7918,
+    "raw_fg_beads": 2675
+   },
+   "384": {
+    "dE": 6.269,
+    "beads": 2142,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.3854,
+    "cov_seg": 0.7918,
+    "raw_fg_beads": 1042
+   },
+   "face": {
+    "dE": 6.26,
+    "beads": 2142,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9615,
+    "cov_seg": 0.7918,
+    "raw_fg_beads": 2600
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face09",
+   "old192": {
+    "dE": 5.523,
+    "beads": 2271,
+    "colors": 40,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 98,
+    "cov_model": 0.8014,
+    "cov_seg": 0.0,
+    "raw_fg_beads": 2167
+   },
+   "384": {
+    "dE": 6.134,
+    "beads": 108,
+    "colors": 18,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 2,
+    "cov_model": 0.0359,
+    "cov_seg": 0.0,
+    "raw_fg_beads": 97
+   },
+   "face": {
+    "dE": 5.485,
+    "beads": 1890,
+    "colors": 44,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 186,
+    "cov_model": 0.6243,
+    "cov_seg": 0.0,
+    "raw_fg_beads": 1688
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face10",
+   "old192": {
+    "dE": 5.716,
+    "beads": 2438,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 30,
+    "cov_model": 0.8905,
+    "cov_seg": 0.7507,
+    "raw_fg_beads": 2408
+   },
+   "384": {
+    "dE": 5.573,
+    "beads": 2031,
+    "colors": 46,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 1,
+    "cov_model": 0.4519,
+    "cov_seg": 0.7507,
+    "raw_fg_beads": 1222
+   },
+   "face": {
+    "dE": 5.571,
+    "beads": 2031,
+    "colors": 46,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 1,
+    "cov_model": 0.9338,
+    "cov_seg": 0.7507,
+    "raw_fg_beads": 2525
+   }
+  },
+  {
+   "group": "portrait",
+   "image": "face11",
+   "old192": {
+    "dE": 6.114,
+    "beads": 734,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.8487,
+    "cov_seg": 0.2714,
+    "raw_fg_beads": 2295
+   },
+   "384": {
+    "dE": 5.435,
+    "beads": 683,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 20,
+    "cov_model": 0.2445,
+    "cov_seg": 0.2714,
+    "raw_fg_beads": 661
+   },
+   "face": {
+    "dE": 5.389,
+    "beads": 734,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.8569,
+    "cov_seg": 0.2714,
+    "raw_fg_beads": 2317
+   }
+  },
+  {
+   "group": "nailong",
+   "image": "nailong-taishan",
+   "old192": {
+    "dE": 5.629,
+    "beads": 1695,
+    "colors": 33,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9541,
+    "cov_seg": 0.6268,
+    "raw_fg_beads": 2580
+   },
+   "384": {
+    "dE": 5.302,
+    "beads": 1462,
+    "colors": 34,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 6,
+    "cov_model": 0.5355,
+    "cov_seg": 0.6268,
+    "raw_fg_beads": 1448
+   },
+   "face": {
+    "dE": 5.484,
+    "beads": 1695,
+    "colors": 31,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9327,
+    "cov_seg": 0.6268,
+    "raw_fg_beads": 2522
+   }
+  },
+  {
+   "group": "nailong",
+   "image": "nailong-double",
+   "old192": {
+    "dE": 3.789,
+    "beads": 1771,
+    "colors": 41,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.6746,
+    "cov_seg": 0.655,
+    "raw_fg_beads": 1824
+   },
+   "384": {
+    "dE": 3.731,
+    "beads": 1771,
+    "colors": 40,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.2951,
+    "cov_seg": 0.655,
+    "raw_fg_beads": 798
+   },
+   "face": {
+    "dE": 3.739,
+    "beads": 1771,
+    "colors": 38,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.7241,
+    "cov_seg": 0.655,
+    "raw_fg_beads": 1958
+   }
+  },
+  {
+   "group": "nailong",
+   "image": "nailong-face",
+   "old192": {
+    "dE": 3.244,
+    "beads": 2534,
+    "colors": 31,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 0,
+    "cov_model": 0.9371,
+    "cov_seg": 0.0459,
+    "raw_fg_beads": 2534
+   },
+   "384": {
+    "dE": 3.606,
+    "beads": 416,
+    "colors": 26,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 9,
+    "cov_model": 0.1479,
+    "cov_seg": 0.0459,
+    "raw_fg_beads": 400
+   },
+   "face": {
+    "dE": 3.202,
+    "beads": 2588,
+    "colors": 34,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 0,
+    "cov_model": 0.9553,
+    "cov_seg": 0.0459,
+    "raw_fg_beads": 2583
+   }
+  },
+  {
+   "group": "real",
+   "image": "food_00",
+   "old192": {
+    "dE": 6.267,
+    "beads": 1673,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 41,
+    "cov_model": 0.5999,
+    "cov_seg": 0.0233,
+    "raw_fg_beads": 1622
+   },
+   "384": {
+    "dE": 6.745,
+    "beads": 865,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 9,
+    "cov_model": 0.3143,
+    "cov_seg": 0.0233,
+    "raw_fg_beads": 850
+   },
+   "face": {
+    "dE": 5.21,
+    "beads": 2589,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 72,
+    "cov_model": 0.9308,
+    "cov_seg": 0.0233,
+    "raw_fg_beads": 2517
+   }
+  },
+  {
+   "group": "real",
+   "image": "food_01",
+   "old192": {
+    "dE": 6.193,
+    "beads": 562,
+    "colors": 27,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 7,
+    "cov_model": 0.9001,
+    "cov_seg": 0.2049,
+    "raw_fg_beads": 2434
+   },
+   "384": {
+    "dE": 5.997,
+    "beads": 562,
+    "colors": 29,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 7,
+    "cov_model": 0.2574,
+    "cov_seg": 0.2049,
+    "raw_fg_beads": 696
+   },
+   "face": {
+    "dE": 5.984,
+    "beads": 562,
+    "colors": 29,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 7,
+    "cov_model": 0.8776,
+    "cov_seg": 0.2049,
+    "raw_fg_beads": 2373
+   }
+  },
+  {
+   "group": "real",
+   "image": "food_02",
+   "old192": {
+    "dE": 8.303,
+    "beads": 1346,
+    "colors": 20,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 35,
+    "cov_model": 0.9183,
+    "cov_seg": 0.4826,
+    "raw_fg_beads": 2483
+   },
+   "384": {
+    "dE": 7.514,
+    "beads": 1176,
+    "colors": 31,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 35,
+    "cov_model": 0.4172,
+    "cov_seg": 0.4826,
+    "raw_fg_beads": 1128
+   },
+   "face": {
+    "dE": 7.807,
+    "beads": 1346,
+    "colors": 21,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 35,
+    "cov_model": 0.9412,
+    "cov_seg": 0.4826,
+    "raw_fg_beads": 2545
+   }
+  },
+  {
+   "group": "real",
+   "image": "food_03",
+   "old192": {
+    "dE": 5.483,
+    "beads": 552,
+    "colors": 9,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9357,
+    "cov_seg": 0.2034,
+    "raw_fg_beads": 2530
+   },
+   "384": {
+    "dE": 6.979,
+    "beads": 1618,
+    "colors": 18,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 12,
+    "cov_model": 0.5884,
+    "cov_seg": 0.2034,
+    "raw_fg_beads": 1591
+   },
+   "face": {
+    "dE": 5.382,
+    "beads": 552,
+    "colors": 11,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.9704,
+    "cov_seg": 0.2034,
+    "raw_fg_beads": 2624
+   }
+  },
+  {
+   "group": "real",
+   "image": "food_04",
+   "old192": {
+    "dE": 7.037,
+    "beads": 589,
+    "colors": 29,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.6575,
+    "cov_seg": 0.2178,
+    "raw_fg_beads": 1778
+   },
+   "384": {
+    "dE": 6.498,
+    "beads": 647,
+    "colors": 31,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 1,
+    "cov_model": 0.2345,
+    "cov_seg": 0.2178,
+    "raw_fg_beads": 634
+   },
+   "face": {
+    "dE": 6.75,
+    "beads": 589,
+    "colors": 31,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.7053,
+    "cov_seg": 0.2178,
+    "raw_fg_beads": 1907
+   }
+  },
+  {
+   "group": "real",
+   "image": "landscape_00",
+   "old192": {
+    "dE": 6.24,
+    "beads": 2703,
+    "colors": 32,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 24,
+    "cov_model": 0.9908,
+    "cov_seg": 0.0954,
+    "raw_fg_beads": 2679
+   },
+   "384": {
+    "dE": 4.958,
+    "beads": 1261,
+    "colors": 21,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 25,
+    "cov_model": 0.4534,
+    "cov_seg": 0.0954,
+    "raw_fg_beads": 1226
+   },
+   "face": {
+    "dE": 6.08,
+    "beads": 2704,
+    "colors": 33,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 62,
+    "cov_model": 0.9771,
+    "cov_seg": 0.0954,
+    "raw_fg_beads": 2642
+   }
+  },
+  {
+   "group": "real",
+   "image": "landscape_01",
+   "old192": {
+    "dE": 7.04,
+    "beads": 2319,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 54,
+    "cov_model": 0.8347,
+    "cov_seg": 0.0015,
+    "raw_fg_beads": 2257
+   },
+   "384": {
+    "dE": 6.398,
+    "beads": 1214,
+    "colors": 47,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 74,
+    "cov_model": 0.4175,
+    "cov_seg": 0.0015,
+    "raw_fg_beads": 1129
+   },
+   "face": {
+    "dE": 6.594,
+    "beads": 2475,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 61,
+    "cov_model": 0.8916,
+    "cov_seg": 0.0015,
+    "raw_fg_beads": 2411
+   }
+  },
+  {
+   "group": "real",
+   "image": "landscape_02",
+   "old192": {
+    "dE": 8.3,
+    "beads": 1971,
+    "colors": 23,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 4,
+    "cov_model": 0.7274,
+    "cov_seg": 0.0004,
+    "raw_fg_beads": 1967
+   },
+   "384": {
+    "dE": 8.498,
+    "beads": 903,
+    "colors": 23,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 17,
+    "cov_model": 0.3251,
+    "cov_seg": 0.0004,
+    "raw_fg_beads": 879
+   },
+   "face": {
+    "dE": 8.338,
+    "beads": 1942,
+    "colors": 27,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 0,
+    "cov_model": 0.7163,
+    "cov_seg": 0.0004,
+    "raw_fg_beads": 1937
+   }
+  },
+  {
+   "group": "real",
+   "image": "landscape_03",
+   "old192": {
+    "dE": 6.642,
+    "beads": 1575,
+    "colors": 30,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 30,
+    "cov_model": 0.5655,
+    "cov_seg": 0.0,
+    "raw_fg_beads": 1529
+   },
+   "384": {
+    "dE": 6.047,
+    "beads": 533,
+    "colors": 23,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 31,
+    "cov_model": 0.1801,
+    "cov_seg": 0.0,
+    "raw_fg_beads": 487
+   },
+   "face": {
+    "dE": 6.038,
+    "beads": 1632,
+    "colors": 36,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 30,
+    "cov_model": 0.5858,
+    "cov_seg": 0.0,
+    "raw_fg_beads": 1584
+   }
+  },
+  {
+   "group": "real",
+   "image": "landscape_04",
+   "old192": {
+    "dE": 6.296,
+    "beads": 1050,
+    "colors": 42,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 37,
+    "cov_model": 0.3646,
+    "cov_seg": 0.0033,
+    "raw_fg_beads": 986
+   },
+   "384": {
+    "dE": 5.266,
+    "beads": 563,
+    "colors": 40,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 7,
+    "cov_model": 0.2027,
+    "cov_seg": 0.0033,
+    "raw_fg_beads": 548
+   },
+   "face": {
+    "dE": 6.391,
+    "beads": 2384,
+    "colors": 47,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 39,
+    "cov_model": 0.8643,
+    "cov_seg": 0.0033,
+    "raw_fg_beads": 2337
+   }
+  },
+  {
+   "group": "real",
+   "image": "pet_00",
+   "old192": {
+    "dE": 6.929,
+    "beads": 1153,
+    "colors": 40,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.6616,
+    "cov_seg": 0.4264,
+    "raw_fg_beads": 1789
+   },
+   "384": {
+    "dE": 7.017,
+    "beads": 1081,
+    "colors": 40,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 24,
+    "cov_model": 0.3868,
+    "cov_seg": 0.4264,
+    "raw_fg_beads": 1046
+   },
+   "face": {
+    "dE": 6.837,
+    "beads": 1153,
+    "colors": 42,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.8243,
+    "cov_seg": 0.4264,
+    "raw_fg_beads": 2229
+   }
+  },
+  {
+   "group": "real",
+   "image": "pet_01",
+   "old192": {
+    "dE": 4.223,
+    "beads": 961,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 24,
+    "cov_model": 0.3465,
+    "cov_seg": 0.3798,
+    "raw_fg_beads": 937
+   },
+   "384": {
+    "dE": 4.165,
+    "beads": 797,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 5,
+    "cov_model": 0.2911,
+    "cov_seg": 0.3798,
+    "raw_fg_beads": 787
+   },
+   "face": {
+    "dE": 4.031,
+    "beads": 949,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 40,
+    "cov_model": 0.3362,
+    "cov_seg": 0.3798,
+    "raw_fg_beads": 909
+   }
+  },
+  {
+   "group": "real",
+   "image": "pet_02",
+   "old192": {
+    "dE": 9.345,
+    "beads": 1977,
+    "colors": 23,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 2,
+    "cov_model": 0.73,
+    "cov_seg": 0.0706,
+    "raw_fg_beads": 1974
+   },
+   "384": {
+    "dE": 8.375,
+    "beads": 1112,
+    "colors": 23,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 3,
+    "cov_model": 0.4101,
+    "cov_seg": 0.0706,
+    "raw_fg_beads": 1109
+   },
+   "face": {
+    "dE": 8.883,
+    "beads": 2285,
+    "colors": 29,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 6,
+    "cov_model": 0.8425,
+    "cov_seg": 0.0706,
+    "raw_fg_beads": 2278
+   }
+  },
+  {
+   "group": "real",
+   "image": "pet_03",
+   "old192": {
+    "dE": 6.47,
+    "beads": 1730,
+    "colors": 35,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 30,
+    "cov_model": 0.6158,
+    "cov_seg": 0.6283,
+    "raw_fg_beads": 1665
+   },
+   "384": {
+    "dE": 6.168,
+    "beads": 1730,
+    "colors": 36,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 30,
+    "cov_model": 0.4172,
+    "cov_seg": 0.6283,
+    "raw_fg_beads": 1128
+   },
+   "face": {
+    "dE": 6.162,
+    "beads": 1730,
+    "colors": 36,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 30,
+    "cov_model": 0.9238,
+    "cov_seg": 0.6283,
+    "raw_fg_beads": 2498
+   }
+  },
+  {
+   "group": "real",
+   "image": "pet_04",
+   "old192": {
+    "dE": 6.302,
+    "beads": 2209,
+    "colors": 41,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 28,
+    "cov_model": 0.8066,
+    "cov_seg": 0.8961,
+    "raw_fg_beads": 2181
+   },
+   "384": {
+    "dE": 6.213,
+    "beads": 2424,
+    "colors": 46,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 0,
+    "cov_model": 0.6176,
+    "cov_seg": 0.8961,
+    "raw_fg_beads": 1670
+   },
+   "face": {
+    "dE": 6.256,
+    "beads": 2323,
+    "colors": 45,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 1,
+    "cov_model": 0.8576,
+    "cov_seg": 0.8961,
+    "raw_fg_beads": 2319
+   }
+  },
+  {
+   "group": "real",
+   "image": "real_photo_00",
+   "old192": {
+    "dE": 6.208,
+    "beads": 2174,
+    "colors": 33,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 0,
+    "cov_model": 0.804,
+    "cov_seg": 0.0011,
+    "raw_fg_beads": 2174
+   },
+   "384": {
+    "dE": 5.865,
+    "beads": 1029,
+    "colors": 36,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 16,
+    "cov_model": 0.3713,
+    "cov_seg": 0.0011,
+    "raw_fg_beads": 1004
+   },
+   "face": {
+    "dE": 5.861,
+    "beads": 2182,
+    "colors": 39,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 1,
+    "cov_model": 0.8066,
+    "cov_seg": 0.0011,
+    "raw_fg_beads": 2181
+   }
+  },
+  {
+   "group": "real",
+   "image": "real_photo_01",
+   "old192": {
+    "dE": 6.812,
+    "beads": 2656,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 98,
+    "cov_model": 0.946,
+    "cov_seg": 0.0048,
+    "raw_fg_beads": 2558
+   },
+   "384": {
+    "dE": 6.561,
+    "beads": 537,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 13,
+    "cov_model": 0.1897,
+    "cov_seg": 0.0048,
+    "raw_fg_beads": 513
+   },
+   "face": {
+    "dE": 6.631,
+    "beads": 2555,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 26,
+    "cov_model": 0.9345,
+    "cov_seg": 0.0048,
+    "raw_fg_beads": 2527
+   }
+  },
+  {
+   "group": "real",
+   "image": "real_photo_02",
+   "old192": {
+    "dE": 6.021,
+    "beads": 2637,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 145,
+    "cov_model": 0.9216,
+    "cov_seg": 0.0037,
+    "raw_fg_beads": 2492
+   },
+   "384": {
+    "dE": 5.89,
+    "beads": 1118,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 77,
+    "cov_model": 0.3798,
+    "cov_seg": 0.0037,
+    "raw_fg_beads": 1027
+   },
+   "face": {
+    "dE": 5.554,
+    "beads": 2635,
+    "colors": 48,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 144,
+    "cov_model": 0.9212,
+    "cov_seg": 0.0037,
+    "raw_fg_beads": 2491
+   }
+  },
+  {
+   "group": "real",
+   "image": "real_photo_03",
+   "old192": {
+    "dE": 4.978,
+    "beads": 2650,
+    "colors": 36,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 90,
+    "cov_model": 0.9467,
+    "cov_seg": 0.0,
+    "raw_fg_beads": 2560
+   },
+   "384": {
+    "dE": 5.759,
+    "beads": 569,
+    "colors": 26,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 16,
+    "cov_model": 0.1993,
+    "cov_seg": 0.0,
+    "raw_fg_beads": 539
+   },
+   "face": {
+    "dE": 4.742,
+    "beads": 2421,
+    "colors": 37,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 125,
+    "cov_model": 0.8447,
+    "cov_seg": 0.0,
+    "raw_fg_beads": 2284
+   }
+  },
+  {
+   "group": "real",
+   "image": "real_photo_04",
+   "old192": {
+    "dE": 6.496,
+    "beads": 476,
+    "colors": 43,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 5,
+    "cov_model": 0.7112,
+    "cov_seg": 0.1742,
+    "raw_fg_beads": 1923
+   },
+   "384": {
+    "dE": 6.447,
+    "beads": 781,
+    "colors": 41,
+    "isolated": 0,
+    "choice": "model",
+    "filled": 21,
+    "cov_model": 0.277,
+    "cov_seg": 0.1742,
+    "raw_fg_beads": 749
+   },
+   "face": {
+    "dE": 6.127,
+    "beads": 476,
+    "colors": 43,
+    "isolated": 0,
+    "choice": "seg",
+    "filled": 5,
+    "cov_model": 0.6416,
+    "cov_seg": 0.1742,
+    "raw_fg_beads": 1735
+   }
+  }
+ ]
+}

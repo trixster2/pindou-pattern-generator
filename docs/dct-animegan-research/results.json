@@ -1,0 +1,26 @@
+{
+ "animegan_io": {
+  "in": "('AnimeGANv3_input:0', [1, 'unk__1822', 'unk__1823', 3], 'tensor(float)')",
+  "out": "('generator_1/main/out_layer:0', ['unk__1824', 'unk__1825', 'unk__1826', 3])"
+ },
+ "portrait": {
+  "animegan_s": 1.49,
+  "dct_s": 2.17,
+  "v3_s": 1.19,
+  "colors52": {
+   "animegan": 16,
+   "dct": 34,
+   "v3": 18
+  }
+ },
+ "nailong": {
+  "animegan_s": 1.58,
+  "dct_s": 0.73,
+  "v3_s": 1.18,
+  "colors52": {
+   "animegan": 41,
+   "dct": 33,
+   "v3": 61
+  }
+ }
+}

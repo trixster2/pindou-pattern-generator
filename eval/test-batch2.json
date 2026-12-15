@@ -1,0 +1,110 @@
+[
+ {
+  "image": "nailong-face-left",
+  "traditional": {
+   "dE": 3.803,
+   "beads": 514,
+   "colors": 29,
+   "beads_blackborder": 847
+  },
+  "old": {
+   "dE": 3.356,
+   "beads": 2540,
+   "colors": 31,
+   "beads_blackborder": 2590
+  },
+  "new": {
+   "dE": 3.01,
+   "beads": 2534,
+   "colors": 33,
+   "beads_blackborder": 2586
+  },
+  "new+ISNet": {
+   "dE": 5.376,
+   "beads": 233,
+   "colors": 21,
+   "beads_blackborder": 305
+  }
+ },
+ {
+  "image": "nailong-face-screenshot-crop",
+  "traditional": {
+   "dE": 3.048,
+   "beads": 2266,
+   "colors": 39,
+   "beads_blackborder": 2456
+  },
+  "old": {
+   "dE": 3.404,
+   "beads": 2125,
+   "colors": 33,
+   "beads_blackborder": 2325
+  },
+  "new": {
+   "dE": 3.097,
+   "beads": 2126,
+   "colors": 34,
+   "beads_blackborder": 2326
+  },
+  "new+ISNet": {
+   "dE": 3.056,
+   "beads": 2079,
+   "colors": 32,
+   "beads_blackborder": 2225
+  }
+ },
+ {
+  "image": "person-top",
+  "traditional": {
+   "dE": 5.254,
+   "beads": 1786,
+   "colors": 48,
+   "beads_blackborder": 2252
+  },
+  "old": {
+   "dE": 6.258,
+   "beads": 2485,
+   "colors": 48,
+   "beads_blackborder": 2696
+  },
+  "new": {
+   "dE": 6.308,
+   "beads": 2644,
+   "colors": 48,
+   "beads_blackborder": 2696
+  },
+  "new+ISNet": {
+   "dE": 5.079,
+   "beads": 1085,
+   "colors": 48,
+   "beads_blackborder": 1235
+  }
+ },
+ {
+  "image": "person-bottom",
+  "traditional": {
+   "dE": 5.421,
+   "beads": 1882,
+   "colors": 48,
+   "beads_blackborder": 2245
+  },
+  "old": {
+   "dE": 6.103,
+   "beads": 2689,
+   "colors": 48,
+   "beads_blackborder": 2704
+  },
+  "new": {
+   "dE": 6.196,
+   "beads": 2516,
+   "colors": 48,
+   "beads_blackborder": 2638
+  },
+  "new+ISNet": {
+   "dE": 5.272,
+   "beads": 1054,
+   "colors": 48,
+   "beads_blackborder": 1190
+  }
+ }
+]

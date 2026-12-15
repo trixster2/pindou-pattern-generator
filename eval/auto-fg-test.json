@@ -1,0 +1,257 @@
+{
+ "settings": "v3-arbitrary新权重, 52格, 限色48, 黑边; auto=choose_fg+fill_holes",
+ "rows": [
+  {
+   "image": "taishan-nailong",
+   "file": "1000061770_0_fh1g.png",
+   "crop": "中心裁方",
+   "cov_model": 0.9541,
+   "cov_seg": 0.6291,
+   "iou": 0.6523,
+   "seg_in_model": 0.9935,
+   "seg_components": 1,
+   "seg_largest_frac": 1.0,
+   "seg_top2_frac": 1.0,
+   "choice": "seg",
+   "reason": "seg: 模型FG几乎满格（覆盖率0.954）没去背景，ISNet主体合理（覆盖率0.629，IoU=0.652），用ISNet",
+   "filled_holes": 0,
+   "filled_if_model": 11,
+   "filled_if_seg": 0,
+   "model_plus_fill": {
+    "filled": 11,
+    "dE": 4.882,
+    "beads": 2592,
+    "beads_blackborder": 2689,
+    "colors": 48
+   },
+   "model": {
+    "dE": 4.886,
+    "beads": 2582,
+    "beads_blackborder": 2689,
+    "colors": 48
+   },
+   "seg": {
+    "dE": 5.619,
+    "beads": 1701,
+    "beads_blackborder": 1865,
+    "colors": 34
+   },
+   "auto": {
+    "dE": 5.619,
+    "beads": 1701,
+    "beads_blackborder": 1865,
+    "colors": 34
+   }
+  },
+  {
+   "image": "double-nailong",
+   "file": "1000061533_1_v7wy.jpg",
+   "crop": "裁(75,475,795,1125)再中心裁方",
+   "cov_model": 0.6746,
+   "cov_seg": 0.6531,
+   "iou": 0.3893,
+   "seg_in_model": 0.5696,
+   "seg_components": 1,
+   "seg_largest_frac": 1.0,
+   "seg_top2_frac": 1.0,
+   "choice": "seg",
+   "reason": "seg: ISNet给出清晰主体（覆盖率0.653，IoU=0.389，模型覆盖率0.675），用ISNet",
+   "filled_holes": 0,
+   "filled_if_model": 629,
+   "filled_if_seg": 0,
+   "model_plus_fill": {
+    "filled": 629,
+    "dE": 3.45,
+    "beads": 2455,
+    "beads_blackborder": 2677,
+    "colors": 48
+   },
+   "model": {
+    "dE": 3.367,
+    "beads": 1826,
+    "beads_blackborder": 2273,
+    "colors": 48
+   },
+   "seg": {
+    "dE": 3.772,
+    "beads": 1766,
+    "beads_blackborder": 2015,
+    "colors": 42
+   },
+   "auto": {
+    "dE": 3.772,
+    "beads": 1766,
+    "beads_blackborder": 2015,
+    "colors": 42
+   }
+  },
+  {
+   "image": "nailong-face-closeup",
+   "file": "1000061534_2_nb9j.png",
+   "crop": "左半图(0,0,384,384)（右半为像素版）",
+   "cov_model": 0.9371,
+   "cov_seg": 0.0862,
+   "iou": 0.0919,
+   "seg_in_model": 1.0,
+   "seg_components": 1,
+   "seg_largest_frac": 1.0,
+   "seg_top2_frac": 1.0,
+   "choice": "model",
+   "reason": "model: ISNet覆盖率0.086<0.1，只抠到一小块，回退模型FG",
+   "filled_holes": 0,
+   "filled_if_model": 0,
+   "filled_if_seg": 0,
+   "model_plus_fill": {
+    "filled": 0,
+    "dE": 3.01,
+    "beads": 2534,
+    "beads_blackborder": 2586,
+    "colors": 33
+   },
+   "model": {
+    "dE": 3.01,
+    "beads": 2534,
+    "beads_blackborder": 2586,
+    "colors": 33
+   },
+   "seg": {
+    "dE": 5.376,
+    "beads": 233,
+    "beads_blackborder": 305,
+    "colors": 21
+   },
+   "auto": {
+    "dE": 3.01,
+    "beads": 2534,
+    "beads_blackborder": 2586,
+    "colors": 33
+   }
+  },
+  {
+   "image": "nailong-face-screenshot",
+   "file": "1000061530_3_vuki.png",
+   "crop": "昨晚裁法无记录，按黄色缩略图位置裁(860,240,1120,500)",
+   "cov_model": 0.804,
+   "cov_seg": 0.7478,
+   "iou": 0.8969,
+   "seg_in_model": 0.9812,
+   "seg_components": 1,
+   "seg_largest_frac": 1.0,
+   "seg_top2_frac": 1.0,
+   "choice": "model",
+   "reason": "model: 两掩码接近（IoU=0.897>=0.65，覆盖率差0.056<=0.15），优先模型FG保主体完整",
+   "filled_holes": 0,
+   "filled_if_model": 0,
+   "filled_if_seg": 7,
+   "model_plus_fill": {
+    "filled": 0,
+    "dE": 3.104,
+    "beads": 2175,
+    "beads_blackborder": 2438,
+    "colors": 38
+   },
+   "model": {
+    "dE": 3.104,
+    "beads": 2175,
+    "beads_blackborder": 2438,
+    "colors": 38
+   },
+   "seg": {
+    "dE": 2.97,
+    "beads": 2022,
+    "beads_blackborder": 2188,
+    "colors": 35
+   },
+   "auto": {
+    "dE": 3.104,
+    "beads": 2175,
+    "beads_blackborder": 2438,
+    "colors": 38
+   }
+  },
+  {
+   "image": "person-top",
+   "file": "1000059189_4_9yag.jpg",
+   "crop": "上下拆分上半(0,0,921,1024)再中心裁方",
+   "cov_model": 0.993,
+   "cov_seg": 0.2955,
+   "iou": 0.2976,
+   "seg_in_model": 1.0,
+   "seg_components": 1,
+   "seg_largest_frac": 1.0,
+   "seg_top2_frac": 1.0,
+   "choice": "seg",
+   "reason": "seg: 模型FG几乎满格（覆盖率0.993）没去背景，ISNet主体合理（覆盖率0.295，IoU=0.298），用ISNet",
+   "filled_holes": 0,
+   "filled_if_model": 14,
+   "filled_if_seg": 0,
+   "model_plus_fill": {
+    "filled": 14,
+    "dE": 6.435,
+    "beads": 2700,
+    "beads_blackborder": 2704,
+    "colors": 48
+   },
+   "model": {
+    "dE": 6.442,
+    "beads": 2686,
+    "beads_blackborder": 2704,
+    "colors": 48
+   },
+   "seg": {
+    "dE": 5.152,
+    "beads": 799,
+    "beads_blackborder": 928,
+    "colors": 46
+   },
+   "auto": {
+    "dE": 5.152,
+    "beads": 799,
+    "beads_blackborder": 928,
+    "colors": 46
+   }
+  },
+  {
+   "image": "person-bottom",
+   "file": "1000059189_4_9yag.jpg",
+   "crop": "上下拆分下半(0,1024,921,2048)再中心裁方",
+   "cov_model": 0.9797,
+   "cov_seg": 0.2396,
+   "iou": 0.2432,
+   "seg_in_model": 0.9954,
+   "seg_components": 1,
+   "seg_largest_frac": 1.0,
+   "seg_top2_frac": 1.0,
+   "choice": "seg",
+   "reason": "seg: 模型FG几乎满格（覆盖率0.980）没去背景，ISNet主体合理（覆盖率0.240，IoU=0.243），用ISNet",
+   "filled_holes": 0,
+   "filled_if_model": 38,
+   "filled_if_seg": 0,
+   "model_plus_fill": {
+    "filled": 38,
+    "dE": 5.29,
+    "beads": 2687,
+    "beads_blackborder": 2699,
+    "colors": 48
+   },
+   "model": {
+    "dE": 5.342,
+    "beads": 2650,
+    "beads_blackborder": 2697,
+    "colors": 48
+   },
+   "seg": {
+    "dE": 5.916,
+    "beads": 648,
+    "beads_blackborder": 776,
+    "colors": 48
+   },
+   "auto": {
+    "dE": 5.916,
+    "beads": 648,
+    "beads_blackborder": 776,
+    "colors": 48
+   }
+  }
+ ]
+}
