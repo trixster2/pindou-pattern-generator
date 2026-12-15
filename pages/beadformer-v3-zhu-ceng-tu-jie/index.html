@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>BeadFormer V3 逐层图解</title>
+<style>
+  :root{
+    --bg:#edf1f6; --panel:#ffffff; --panel2:#f5f8fc; --ink:#152238; --muted:#5b6b82;
+    --line:#d7e0ec; --coral:#f45d3a; --coral-soft:#ffe7df; --teal:#078a7d; --teal-soft:#dcf3ef;
+    --amber:#d98a08; --amber-soft:#fff0d2; --blue:#2563eb; --blue-soft:#e1ebff;
+    --shadow:0 18px 45px rgba(21,34,56,.10); --radius:20px;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0c1320; --panel:#141f31; --panel2:#101a2a; --ink:#edf3fb; --muted:#a7b6ca;
+      --line:#2a3a52; --coral:#ff7a59; --coral-soft:#3a241f; --teal:#35c9b8; --teal-soft:#12332f;
+      --amber:#f2b04a; --amber-soft:#382b14; --blue:#7aa7ff; --blue-soft:#1c2c4d;
+      --shadow:0 18px 45px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,select,summary,input{font:inherit}
+  button{min-height:40px;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 72px}
+  .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:28px;align-items:end;padding:26px 0 30px}
+  .eyebrow{font-family:var(--mono);font-size:13px;color:var(--coral);font-weight:700;letter-spacing:.04em}
+  h1{font-size:clamp(34px,6vw,64px);line-height:1.12;margin:10px 0 16px;letter-spacing:-.02em}
+  h1 .hl{color:var(--coral)}
+  .lead{font-size:clamp(17px,2.4vw,21px);color:var(--muted);margin:0;max-width:720px}
+  .lead strong{color:var(--ink)}
+  .hero-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .hero-card h2{font-size:16px;margin:0 0 12px}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .stat b{display:block;font-family:var(--mono);font-size:22px;line-height:1.2}
+  .stat span{font-size:13px;color:var(--muted)}
+  .note{font-size:13px;color:var(--muted);margin:12px 0 0}
+  section{margin-top:34px}
+  .sec-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:16px}
+  .sec-head h2{font-size:clamp(25px,4vw,38px);line-height:1.2;margin:0}
+  .sec-head p{margin:0;color:var(--muted);max-width:560px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  /* flow */
+  .flow{padding:18px;display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+  .flow-step{flex:1 1 100px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px;min-width:100px}
+  .flow-step b{display:block;font-size:15px;line-height:1.35}
+  .flow-step span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .flow-step.hot{border-color:var(--coral);background:var(--coral-soft)}
+  .flow-step.cool{border-color:var(--teal);background:var(--teal-soft)}
+  .arrow{align-self:center;color:var(--muted);font-weight:700}
+  /* lab */
+  .lab{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);overflow:hidden}
+  .stage-side{padding:20px;background:var(--panel2);border-right:1px solid var(--line)}
+  .stage-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .stage-badge{font-family:var(--mono);font-weight:700;background:var(--ink);color:var(--bg);border-radius:999px;padding:5px 12px;font-size:13px}
+  .stage-size{font-family:var(--mono);color:var(--muted);font-size:14px}
+  canvas.stage{width:100%;aspect-ratio:1;display:block;background:#fff;border:1px solid var(--line);border-radius:16px}
+  @media (prefers-color-scheme:dark){canvas.stage{background:#e9eef5}}
+  .stage-nav{display:flex;gap:10px;margin-top:14px}
+  .btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:9px 16px;font-weight:650}
+  .btn:hover{border-color:var(--coral)}
+  .btn.primary{background:var(--coral);border-color:var(--coral);color:#fff;flex:1}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .info-side{padding:22px;display:flex;flex-direction:column}
+  .info-side h3{font-size:27px;line-height:1.25;margin:2px 0 8px}
+  .info-side .role{font-size:17px;margin:0 0 14px}
+  .analogy{background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);border-radius:14px;padding:13px 15px;margin-bottom:14px}
+  .analogy b{color:var(--amber)}
+  .change{background:var(--blue-soft);border-radius:14px;padding:13px 15px;margin-bottom:14px}
+  .change b{color:var(--blue)}
+  .io{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:auto}
+  .io-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px}
+  .io-box span{display:block;color:var(--muted);font-size:12px}
+  .io-box code{font-family:var(--mono);font-size:13px;word-break:break-word}
+  .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 20px;border-top:1px solid var(--line)}
+  .control label{display:block;font-weight:700;font-size:14px;margin-bottom:8px}
+  .control .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:7px 13px;font-family:var(--mono);font-size:13.5px}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+  input[type="range"]{width:100%;accent-color:var(--coral);min-height:40px}
+  .budget-val{font-family:var(--mono);font-weight:700;color:var(--coral)}
+  .layer-chips{display:flex;gap:7px;flex-wrap:wrap;padding:16px 20px 4px}
+  .layer-chips button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:13.5px}
+  .layer-chips button[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700}
+  .sim-note{padding:8px 20px 18px;color:var(--muted);font-size:13px}
+  /* layer cards */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:grid;grid-template-columns:168px 1fr;gap:16px;text-align:left;color:var(--ink);width:100%}
+  .card:hover{border-color:var(--coral)}
+  .card.active{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral-soft)}
+  .card canvas{width:168px;height:168px;border-radius:12px;border:1px solid var(--line);background:#fff}
+  .card .num{font-family:var(--mono);color:var(--coral);font-weight:800;font-size:13px}
+  .card h3{margin:3px 0 6px;font-size:19px;line-height:1.3}
+  .card p{margin:0 0 8px;color:var(--muted);font-size:14.5px}
+  .card .size{font-family:var(--mono);font-size:13px;background:var(--panel2);border:1px solid var(--line);display:inline-block;border-radius:999px;padding:2px 10px}
+  .card .like{color:var(--ink);font-size:14px}
+  /* animation */
+  .anim-chips{display:flex;gap:6px;flex-wrap:wrap;padding:16px 20px 4px;align-items:center}
+  .anim-chips button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:13.5px}
+  .anim-chips button[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700}
+  .anim-chips .arrow{font-size:12px}
+  .anim{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);overflow:hidden}
+  .anim-stage{padding:20px;background:var(--panel2);border-right:1px solid var(--line)}
+  .anim-stage canvas{width:100%;aspect-ratio:1;display:block;background:#fff;border:1px solid var(--line);border-radius:16px}
+  .anim-controls{display:flex;gap:10px;align-items:center;margin-top:14px}
+  .anim-controls .btn.primary{flex:0 0 auto;min-width:128px}
+  .anim-controls input[type="range"]{flex:1;min-width:0}
+  .anim-info{padding:22px;display:flex;flex-direction:column}
+  .anim-info h3{font-size:27px;line-height:1.25;margin:2px 0 8px}
+  .anim-info .role{font-size:16.5px;margin:0 0 14px}
+  .anim-progress{font-family:var(--mono);color:var(--muted);font-size:13.5px;margin-top:auto}
+  @media (max-width:900px){
+    .anim{grid-template-columns:1fr}
+    .anim-stage{border-right:0;border-bottom:1px solid var(--line)}
+  }
+  /* depth compare */
+  .depth-warn{padding:16px 20px;margin-bottom:16px;background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 40%,transparent);border-radius:var(--radius);font-size:15px}
+  .depth-warn b{color:var(--amber)}
+  .depth-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .depth-thumb{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left;color:var(--ink);width:100%}
+  .depth-thumb:hover{border-color:var(--coral)}
+  .depth-thumb[aria-pressed="true"]{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral-soft)}
+  .depth-thumb canvas{width:100%;aspect-ratio:1;display:block;border-radius:10px;border:1px solid var(--line);background:#fff}
+  .depth-thumb .d-num{font-family:var(--mono);font-weight:800;color:var(--coral);font-size:15px;margin-top:8px}
+  .depth-thumb .d-short{display:block;font-size:13.5px;color:var(--muted);line-height:1.45}
+  .depth-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);gap:0;margin-top:16px;overflow:hidden}
+  .depth-stage{padding:20px;background:var(--panel2);border-right:1px solid var(--line)}
+  .depth-stage canvas{width:100%;aspect-ratio:1;display:block;background:#fff;border:1px solid var(--line);border-radius:16px}
+  .depth-info{padding:22px}
+  .depth-info h3{font-size:26px;line-height:1.25;margin:2px 0 8px}
+  .depth-info p{color:var(--muted);margin:0 0 14px;font-size:15.5px}
+  .depth-info p strong{color:var(--ink)}
+  .depth-bars{margin:0 0 16px}
+  .depth-bar{display:grid;grid-template-columns:86px 1fr 74px;gap:10px;align-items:center;margin-bottom:8px;font-size:13.5px}
+  .depth-bar .track{height:9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .depth-bar .fill{height:100%;background:var(--teal);border-radius:99px}
+  .depth-bar .lvl{color:var(--muted);font-size:12.5px}
+  .depth-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .depth-metric{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .depth-metric span{display:block;font-size:12.5px;color:var(--muted)}
+  .depth-metric b{font-family:var(--mono);font-size:17px}
+  .depth-metric .pending{color:var(--amber)}
+  @media (max-width:900px){
+    .depth-thumbs{grid-template-columns:repeat(3,1fr)}
+    .depth-detail{grid-template-columns:1fr}
+    .depth-stage{border-right:0;border-bottom:1px solid var(--line)}
+  }
+  @media (max-width:480px){
+    .depth-thumbs{grid-template-columns:repeat(2,1fr)}
+    .depth-bar{grid-template-columns:72px 1fr 62px}
+  }
+  /* weights gallery */
+  .w-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .w-filter button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:13.5px}
+  .w-filter button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+  .weights-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .w-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column}
+  .w-card .w-head{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:10px}
+  .w-card h3{margin:0;font-family:var(--mono);font-size:16.5px;line-height:1.35;word-break:break-all}
+  .w-fam{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--blue-soft);color:var(--blue)}
+  .w-card canvas{width:100%;aspect-ratio:1;display:block;border-radius:12px;border:1px solid var(--line);background:#fff;margin-bottom:12px}
+  .w-arch{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:12px}
+  .w-arch span{font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 8px;line-height:1.4}
+  .w-arch span.hot{border-color:var(--coral);background:var(--coral-soft)}
+  .w-arch i{font-style:normal;color:var(--muted);font-size:11px}
+  .w-rows{font-size:13.5px;color:var(--muted);display:grid;gap:5px;margin-bottom:12px}
+  .w-rows b{color:var(--ink);font-weight:650}
+  .w-metric{margin-top:auto;border-radius:12px;padding:10px 12px;font-size:13.5px}
+  .w-metric.real{background:var(--teal-soft)}
+  .w-metric.none{background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+  .w-metric b{font-family:var(--mono)}
+  .w-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+  @media (max-width:1000px){.weights-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:620px){.weights-grid{grid-template-columns:1fr}}
+  /* background */
+  .answer{padding:22px;border-left:6px solid var(--coral)}
+  .answer h3{margin:0 0 8px;font-size:23px}
+  .answer p{margin:0;color:var(--muted);font-size:16.5px}
+  .answer strong{color:var(--ink)}
+  .bg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+  .bg-card{padding:18px}
+  .bg-card h3{margin:0 0 4px;font-size:20px}
+  .bg-card p{color:var(--muted);margin:0 0 14px;font-size:14.5px}
+  .bg-card canvas{width:100%;aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:#fff}
+  .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;margin-bottom:8px}
+  .tag.cut{background:var(--coral-soft);color:var(--coral)}
+  .tag.full{background:var(--teal-soft);color:var(--teal)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .step{padding:18px}
+  .step b.num{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font-family:var(--mono);margin-bottom:9px}
+  .step h3{margin:0 0 6px;font-size:17px}
+  .step p{margin:0;color:var(--muted);font-size:14.5px}
+  /* io table */
+  .io-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:16px;align-items:start}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px}
+  th{font-size:13px;color:var(--muted);background:var(--panel2)}
+  tr:last-child td{border-bottom:0}
+  td code,th code{font-family:var(--mono);font-size:13px}
+  .weight-card{padding:20px}
+  .weight-card h3{margin:0 0 8px;font-size:20px}
+  .weight-card p{color:var(--muted);margin:0 0 12px;font-size:14.5px}
+  .matrix{display:grid;grid-template-columns:repeat(18,1fr);gap:3px;margin:14px 0}
+  .matrix i{aspect-ratio:1;border-radius:2px;background:var(--blue);display:block}
+  .avail{padding:20px;margin-top:16px}
+  .avail h3{margin:0 0 6px;font-size:19px}
+  .avail p{color:var(--muted);margin:0 0 14px;font-size:14.5px}
+  .dots{display:flex;flex-wrap:wrap;gap:3px;margin:14px 0}
+  .dots i{width:11px;height:11px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.12)}
+  .dots i.off{opacity:.16;filter:grayscale(1)}
+  .cond{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;word-break:break-word}
+  /* compare */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .compare .bg-card canvas{aspect-ratio:1}
+  .vs-table{margin-top:16px;overflow:hidden}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-bottom:10px}
+  summary{font-weight:700;padding:13px 0;cursor:pointer;min-height:40px}
+  details p{color:var(--muted);margin:0 0 16px}
+  footer{margin-top:42px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);padding-top:18px}
+  @media (max-width:900px){
+    .hero,.lab,.io-layout{grid-template-columns:1fr}
+    .stage-side{border-right:0;border-bottom:1px solid var(--line)}
+    .controls{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
+  }
+  @media (max-width:620px){
+    .wrap{padding:18px 14px 56px}
+    .bg-grid,.compare{grid-template-columns:1fr}
+    .card{grid-template-columns:118px 1fr;padding:14px;gap:12px}
+    .card canvas{width:118px;height:118px}
+    .sec-head{display:block}
+    .sec-head p{margin-top:6px}
+    .io{grid-template-columns:1fr}
+    .io .arrow{transform:rotate(90deg);justify-self:center}
+    table,thead,tbody,tr,th,td{display:block}
+    thead{display:none}
+    tr{border-bottom:1px solid var(--line);padding:8px 0}
+    td{border-bottom:0;padding:5px 16px}
+    td::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted);font-weight:700}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">BeadFormer V3 · 逐层图解</div>
+      <h1>V3 不是先抠图，<br>而是<span class="hl">每一格同时答两道题</span></h1>
+      <p class="lead">一张图片进 V3 后，网络对每个格子同时回答：<strong>“这里应该是什么颜色？”</strong>和<strong>“这里是主体还是背景？”</strong>最后再由一层不学习的确定性规则，把颜色翻译成你手里真有的豆子色号。</p>
+    </div>
+    <aside class="hero-card" aria-label="V3 实测数据">
+      <h2>先记住这几个数</h2>
+      <div class="stat-grid">
+        <div class="stat"><b>3.72M</b><span>参数（学到的数字）</span></div>
+        <div class="stat"><b>14.9 MB</b><span>权重文件大小</span></div>
+        <div class="stat"><b>ΔE ≈ 5.3</b><span>32 格实测色差</span></div>
+        <div class="stat"><b>0</b><span>实测孤立豆</span></div>
+        <div class="stat"><b>0.4–1 秒</b><span>CPU 推理约耗时</span></div>
+        <div class="stat"><b>291 色</b><span>MARD 色卡掩码</span></div>
+      </div>
+      <p class="note">ΔE 越小，成品颜色离原图越近。页面里的猫图是教学模拟，用来演示每一层的形态变化，不是 V3 权重对这张图的真实推理结果。</p>
+    </aside>
+  </header>
+
+  <section aria-labelledby="flow-title">
+    <div class="sec-head">
+      <h2 id="flow-title">先看全貌：一张图走完 8 步</h2>
+      <p>橙色是神经网络在“想”，青色是写死的规则在“执行”。这个分工是理解 V3 的钥匙。</p>
+    </div>
+    <div class="panel flow" aria-label="V3 处理流程">
+      <div class="flow-step"><b>输入图片</b><span>192×192</span></div><div class="arrow">→</div>
+      <div class="flow-step hot"><b>CNN stem</b><span>192 → 48</span></div><div class="arrow">→</div>
+      <div class="flow-step hot"><b>插值到网格</b><span>48 → 32</span></div><div class="arrow">→</div>
+      <div class="flow-step hot"><b>加位置编码</b><span>告诉每格坐标</span></div><div class="arrow">→</div>
+      <div class="flow-step hot"><b>Transformer ×4</b><span>每格看全局</span></div><div class="arrow">→</div>
+      <div class="flow-step hot"><b>Lab + fg</b><span>颜色 + 前景掩码</span></div><div class="arrow">→</div>
+      <div class="flow-step cool"><b>确定性选豆</b><span>beadcore</span></div><div class="arrow">→</div>
+      <div class="flow-step cool"><b>成品图纸</b><span>色号矩阵 + 豆数</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="anim-title" id="anim">
+    <div class="sec-head">
+      <h2 id="anim-title">逐层动画：看图片一层层流过去</h2>
+      <p>按播放，同一只猫依次流过每一层，Transformer 的 4 层单独拆开。也可以拖进度条，或点任意一层直接跳过去。</p>
+    </div>
+    <div class="panel">
+      <div class="anim-chips" id="animChips" role="group" aria-label="跳转到某一层"></div>
+      <div class="anim">
+        <div class="anim-stage">
+          <div class="stage-top">
+            <span class="stage-badge" id="animBadge">输入</span>
+            <span class="stage-size" id="animSize">192×192</span>
+          </div>
+          <canvas id="animCanvas" width="760" height="760" role="img" aria-label="逐层动画：当前层的图片形态"></canvas>
+          <div class="anim-controls">
+            <button class="btn primary" id="animPlay" type="button">▶ 播放</button>
+            <button class="btn" id="animRestart" type="button">↺ 重播</button>
+            <input id="animScrub" type="range" min="0" max="1000" step="1" value="0" aria-label="动画进度" />
+          </div>
+        </div>
+        <div class="anim-info">
+          <h3 id="animTitle"></h3>
+          <p class="role" id="animRole"></p>
+          <div class="change"><b>这一层在做什么：</b><span id="animChange"></span></div>
+          <p class="anim-progress" id="animProgress"></p>
+        </div>
+      </div>
+      <p class="sim-note">动画按 V3 真实管线顺序模拟形态变化（32×32、去背景、≤14 色），Transformer 第 1–4 层的中间形态是按“逐层变清晰”推演的教学模拟，不是权重内部的真实激活图。</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="lab-title" id="lab">
+    <div class="sec-head">
+      <h2 id="lab-title">动手走一遍：图片每层变成什么样</h2>
+      <p>点“下一步”，盯住同一只猫。还可以改网格、背景模式和限色数，看最后几层怎么跟着变。</p>
+    </div>
+    <div class="panel">
+      <div class="layer-chips" id="layerChips" role="group" aria-label="选择层"></div>
+      <div class="lab">
+        <div class="stage-side">
+          <div class="stage-top">
+            <span class="stage-badge" id="stageBadge">第 0 步 / 7</span>
+            <span class="stage-size" id="stageSize">192×192</span>
+          </div>
+          <canvas class="stage" id="stageCanvas" width="760" height="760" role="img" aria-label="当前层的图片形态示意"></canvas>
+          <div class="stage-nav">
+            <button class="btn" id="prevBtn" type="button">← 上一层</button>
+            <button class="btn primary" id="nextBtn" type="button">下一层 →</button>
+          </div>
+        </div>
+        <div class="info-side">
+          <h3 id="infoTitle"></h3>
+          <p class="role" id="infoRole"></p>
+          <div class="analogy"><b>通俗类比：</b><span id="infoAnalogy"></span></div>
+          <div class="change"><b>这一层改了什么：</b><span id="infoChange"></span></div>
+          <div class="io">
+            <div class="io-box"><span>进这一层</span><code id="infoIn"></code></div>
+            <div class="arrow">→</div>
+            <div class="io-box"><span>出这一层</span><code id="infoOut"></code></div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control">
+          <label>目标网格 grid</label>
+          <div class="seg" id="gridSeg" role="group" aria-label="目标网格">
+            <button type="button" data-grid="29x29" aria-pressed="false">29×29</button>
+            <button type="button" data-grid="32x32" aria-pressed="true">32×32</button>
+            <button type="button" data-grid="52x52" aria-pressed="false">52×52</button>
+            <button type="button" data-grid="40x60" aria-pressed="false">40×60</button>
+          </div>
+          <div class="hint">原版训练方形 29/32；已改造为任意尺寸，含非方形。超过 48 格不会凭空多出细节。</div>
+        </div>
+        <div class="control">
+          <label>背景模式</label>
+          <div class="seg" id="bgSeg" role="group" aria-label="背景模式">
+            <button type="button" data-bg="cut" aria-pressed="true">去背景</button>
+            <button type="button" data-bg="full" aria-pressed="false">满格</button>
+          </div>
+          <div class="hint">影响最后选豆：去背景按 fg 掩码留空，满格把背景也填满。</div>
+        </div>
+        <div class="control">
+          <label for="budgetRange">限色 budget：<span class="budget-val" id="budgetVal">14 色</span></label>
+          <input id="budgetRange" type="range" min="6" max="24" step="1" value="14" />
+          <div class="hint">示意滑杆。颜色越少，近似色越会被合并，图纸越好备豆。</div>
+        </div>
+      </div>
+      <p class="sim-note">演示说明：画布按 V3 的真实管线顺序模拟形态变化（采样、插值、掩码、选豆），但没有加载 14.9MB 权重做真实推理；色号与豆数为示意。</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="cards-title">
+    <div class="sec-head">
+      <h2 id="cards-title">逐层拆开看</h2>
+      <p>点任意一张卡，上面的演示台会跳到那一层。</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section aria-labelledby="depth-title" id="depth">
+    <div class="sec-head">
+      <h2 id="depth-title">层数对比：Transformer 用 0 层到 4 层，差在哪？</h2>
+      <p>同一张图、同一条件（32×32、budget 24），只改 Transformer 层数。点任意一档放大看。</p>
+    </div>
+    <div class="depth-warn">
+      <b>真实截断消融实测：</b>下面的 ΔE 和豆数是把已训好的 4 层权重<b>直接截断</b>到 0–3 层、同一张图 32×32 / budget 24 跑出来的真实数字。注意这是<b>截断未重训</b>——输出头接在中间层特征上，分布对不上，所以少层档被低估了；<b>如果每种层数单独训练，0–3 层会比这里更好</b>。图里的猫仍是按退化程度推演的形态模拟，不是那张实测图的真实输出。最值得看的一条：<b>0/1 层 fg 掩码几乎全图填充、分不开主体背景</b>（豆数 1014/1008，接近满板 1024），<b>2 层起掩码恢复正常</b>。
+    </div>
+    <div class="depth-thumbs" id="depthThumbs" role="group" aria-label="选择 Transformer 层数"></div>
+    <div class="panel depth-detail">
+      <div class="depth-stage">
+        <div class="stage-top">
+          <span class="stage-badge" id="depthBadge">4 层 · 完整版</span>
+          <span class="stage-size">32×32 · budget 24 · 截断消融</span>
+        </div>
+        <canvas id="depthCanvas" width="760" height="760" role="img" aria-label="所选层数的成品效果模拟"></canvas>
+      </div>
+      <div class="depth-info">
+        <h3 id="depthTitle"></h3>
+        <p id="depthDesc"></p>
+        <div class="depth-bars" id="depthBars" aria-label="定性预期（教学示意，非实测）"></div>
+        <div class="depth-metrics">
+          <div class="depth-metric"><span>色差 ΔE_bead（实测）</span><b id="depthDE"></b></div>
+          <div class="depth-metric"><span>豆数（满板 1024）</span><b id="depthIso"></b></div>
+        </div>
+        <p class="note">ΔE_bead 与豆数：同一图 32×32 / budget 24 截断消融实测。豆数接近 1024 说明 fg 掩码把背景也填满了。三条横条是定性等级（教学示意），图片为形态模拟。</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="weights-title" id="weights">
+    <div class="sec-head">
+      <h2 id="weights-title">历史权重图鉴：每个权重长什么样</h2>
+      <p>从最早的 CNN、轮廓分割，到 BeadFormer-S、V3，再到大模型 S0——12 个权重逐个看架构、输入输出和效果形态。</p>
+    </div>
+    <div class="depth-warn">
+      <b>先分清实测与模拟：</b>卡片上标<span style="color:var(--teal);font-weight:700">「实测」</span>的指标是真实数字；标「未实测」的就是还没测，不要拿模拟图估。每张效果图都是同一只猫按该路线特点推演的<b>形态模拟</b>，不是该权重的真实输出；架构图是结构示意（V3 的层数是确切的，其余以仓库代码为准）。文件大小除注明外为按参数量估算。
+    </div>
+    <div class="w-filter" id="weightFilter" role="group" aria-label="按家族筛选权重">
+      <button type="button" data-filter="all" aria-pressed="true">全部 12 个</button>
+      <button type="button" data-filter="s" aria-pressed="false">BeadFormer-S</button>
+      <button type="button" data-filter="cnn" aria-pressed="false">CNN v01</button>
+      <button type="button" data-filter="outline" aria-pressed="false">OutlineNet</button>
+      <button type="button" data-filter="v3" aria-pressed="false">BeadFormer V3</button>
+      <button type="button" data-filter="s0" aria-pressed="false">BeadNet V2 S0</button>
+    </div>
+    <div class="weights-grid" id="weightGrid"></div>
+  </section>
+
+  <section aria-labelledby="bg-title">
+    <div class="sec-head">
+      <h2 id="bg-title">你问的“背景分框”，到底在哪一步？</h2>
+      <p>这是最容易误会的地方，单独说清楚。</p>
+    </div>
+    <div class="panel answer">
+      <h3>答案：没有先抠图。分框发生在输出端。</h3>
+      <p>V3 一开始<strong>不做</strong>背景分割，也不先把主体框出来。整张图原样进网络；到了最后一层，网络对每一格同时输出两样东西：<strong>Lab 颜色</strong>和 <strong>fg 前景掩码</strong>（这一格是主体还是背景）。所谓“分框”，就是这个 fg 掩码——它和颜色是同一层、同一时刻算出来的。</p>
+    </div>
+    <div class="bg-grid">
+      <article class="panel bg-card">
+        <span class="tag cut">模式一 · 去背景</span>
+        <h3>只拼主体，背景留空</h3>
+        <p>选豆层读 fg 掩码：主体格选豆，背景格直接空格（棋盘格表示空位）。适合做挂件、贴纸式成品。</p>
+        <canvas id="bgCutCanvas" width="640" height="640" role="img" aria-label="去背景模式示意：只有猫主体，背景为空"></canvas>
+      </article>
+      <article class="panel bg-card">
+        <span class="tag full">模式二 · 满格</span>
+        <h3>整板填满，连背景一起拼</h3>
+        <p>不使用 fg 留空，每一格都选豆，天空、草地也成为图案的一部分。适合做方形画、杯垫式成品。</p>
+        <canvas id="bgFullCanvas" width="640" height="640" role="img" aria-label="满格模式示意：猫和背景全部填满"></canvas>
+      </article>
+    </div>
+    <div class="steps">
+      <article class="panel step"><b class="num">1</b><h3>你先告诉它模式</h3><p>背景模式写进条件向量，随图片一起输入。网络从一开始就知道你想要去背景还是满格。</p></article>
+      <article class="panel step"><b class="num">2</b><h3>输出端给出 fg</h3><p>最后一层每格给出颜色和“是不是主体”。主体轮廓就是这样被一格一格判出来的，不是一个矩形框。</p></article>
+      <article class="panel step"><b class="num">3</b><h3>选豆层执行留空</h3><p>去背景时，fg 判为背景的格子不选豆；满格时全部选豆。执行者是 beadcore 规则层。</p></article>
+    </div>
+  </section>
+
+  <section aria-labelledby="io-title">
+    <div class="sec-head">
+      <h2 id="io-title">权重到底输入什么、输出什么</h2>
+      <p>先纠正一个说法：权重文件本身不输入也不输出。它是 372 万个学好的数字，装进网络结构后，网络才开始工作。</p>
+    </div>
+    <div class="io-layout">
+      <div class="panel" style="overflow:hidden">
+        <table>
+          <thead><tr><th>方向</th><th>东西</th><th>是什么</th></tr></thead>
+          <tbody>
+            <tr><td data-label="方向"><b>输入</b></td><td data-label="东西"><code>图片 192×192</code></td><td data-label="是什么">原图先统一缩放到 192×192 再进网络。</td></tr>
+            <tr><td data-label="方向"><b>输入</b></td><td data-label="东西"><code>avail[291]</code></td><td data-label="是什么">可用色卡掩码：MARD 291 色里哪些你有、哪些缺货。缺的色在选豆时直接排除。</td></tr>
+            <tr><td data-label="方向"><b>输入</b></td><td data-label="东西"><code>grid</code></td><td data-label="是什么">目标网格，如 32×32。原版方形 29/32，已改任意尺寸含非方形。</td></tr>
+            <tr><td data-label="方向"><b>输入</b></td><td data-label="东西"><code>条件向量</code></td><td data-label="是什么">把 grid/87、budget 限色、背景模式等要求打包，提前告诉网络。</td></tr>
+            <tr><td data-label="方向"><b>网络输出</b></td><td data-label="东西"><code>Lab 颜色 × 每格</code></td><td data-label="是什么">每格一个连续颜色。Lab 是更贴近人眼的颜色坐标：L 明暗、a 绿↔红、b 蓝↔黄。</td></tr>
+            <tr><td data-label="方向"><b>网络输出</b></td><td data-label="东西"><code>fg 前景掩码 × 每格</code></td><td data-label="是什么">每格“是主体还是背景”的判断，也就是背景分界。</td></tr>
+            <tr><td data-label="方向"><b>最终输出</b></td><td data-label="东西"><code>色号矩阵 + 豆数</code></td><td data-label="是什么">beadcore 把 Lab 换成最近的可用色号，合并限色、修复孤立豆后，给出可照着拼的图纸。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <aside class="panel weight-card">
+        <h3>14.9MB 权重里装的是什么？</h3>
+        <p>不是图片，也不是规则条文，而是 <b>3.72M 个数字</b>。训练时网络反复猜、反复被纠正，这些数字被一点点调到“猜得准”的位置。推理时图片流过这些数字，被逐层加工。</p>
+        <div class="matrix" id="matrix" aria-hidden="true"></div>
+        <p>类比：网络结构是“机器的图纸”，权重是“老师傅调好的旋钮位置”。同一张图纸，旋钮位置不同，成品天差地别——这就是为什么换权重等于换了个模型。</p>
+        <div class="cond" id="condBox" aria-label="当前条件向量示意"></div>
+      </aside>
+    </div>
+
+    <div class="panel avail">
+      <h3>avail 色卡掩码长什么样？</h3>
+      <p>291 个位置对应 291 种豆色。亮着 = 你有这色，可以选；变灰 = 缺货，选豆层绝不会用它。点下面按钮试试不同库存情况。</p>
+      <div class="seg" id="availSeg" role="group" aria-label="色卡可用情况">
+        <button type="button" data-avail="291" aria-pressed="true">291 色全有</button>
+        <button type="button" data-avail="221" aria-pressed="false">缺 70 色（剩 221）</button>
+        <button type="button" data-avail="120" aria-pressed="false">只剩 120 色</button>
+      </div>
+      <div class="dots" id="availDots" aria-hidden="true"></div>
+      <p id="availText" style="margin:0"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="vs-title">
+    <div class="sec-head">
+      <h2 id="vs-title">和传统算法差在哪？</h2>
+      <p>传统做法不是不能用，它输在“只看局部、不懂画面”。</p>
+    </div>
+    <div class="compare">
+      <article class="panel bg-card">
+        <span class="tag cut">传统：平均色 + 最近色</span>
+        <h3>每格只看自己那一小块</h3>
+        <p>把每格像素平均成一个色，再找最近的豆。眼睛、嘴巴这种小细节会被周围颜色平均掉，还容易冒出孤立豆。</p>
+        <canvas id="tradCanvas" width="640" height="640" role="img" aria-label="传统算法效果示意"></canvas>
+      </article>
+      <article class="panel bg-card">
+        <span class="tag full">V3：先理解，再选豆</span>
+        <h3>每格都看过整张图</h3>
+        <p>Transformer 让每格参考全局：知道这是眼睛就保住深色，知道这是背景就给出 fg。最后选豆再清掉孤立豆。</p>
+        <canvas id="v3Canvas" width="640" height="640" role="img" aria-label="V3 效果示意"></canvas>
+      </article>
+    </div>
+    <div class="panel vs-table">
+      <table>
+        <thead><tr><th>问题</th><th>传统算法</th><th>BeadFormer V3</th></tr></thead>
+        <tbody>
+          <tr><td data-label="问题"><b>小细节（眼睛、嘴）</b></td><td data-label="传统算法">被平均色冲淡，常常消失</td><td data-label="V3">全局注意力保住关键深色格</td></tr>
+          <tr><td data-label="问题"><b>限色合并</b></td><td data-label="传统算法">近似色乱合并，色块发脏</td><td data-label="V3">budget 作为条件提前告知，合并更合理</td></tr>
+          <tr><td data-label="问题"><b>孤立豆</b></td><td data-label="传统算法">容易出现单颗异色</td><td data-label="V3">选豆层修复，实测为 0</td></tr>
+          <tr><td data-label="问题"><b>主体 / 背景</b></td><td data-label="传统算法">分不清，去背景要另外抠图</td><td data-label="V3">fg 掩码同层输出，直接决定留空</td></tr>
+          <tr><td data-label="问题"><b>缺色</b></td><td data-label="传统算法">换色靠事后替换</td><td data-label="V3">avail 掩码输入，缺色从源头排除</td></tr>
+          <tr><td data-label="问题"><b>色差（32 格）</b></td><td data-label="传统算法">约 ΔE 6 量级</td><td data-label="V3">实测 ΔE ≈ 5.3</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-title">
+    <div class="sec-head"><h2 id="faq-title">几个常见误解</h2></div>
+    <details>
+      <summary>“神经网络”是不是把图片存进权重里了？</summary>
+      <p>没有。权重里只有 372 万个数字，记的是“什么样的局部纹理通常对应什么样的格子颜色”这类规律，不存任何一张具体的图。所以它能处理从没见过的新图片。</p>
+    </details>
+    <details>
+      <summary>网格开到 104 格，细节会不会更清楚？</summary>
+      <p>不会多出真实细节。stem 把图片压到 48×48 特征，这就是细节上限；更大的网格只是把 48×48 平滑放大。52、58 格还能用，104 格必然发糊。实测 ΔE 也随尺寸变大而上升。</p>
+    </details>
+    <details>
+      <summary>为什么网络不直接输出色号，非要先输出 Lab？</summary>
+      <p>因为色号是离散的、还随库存变化。网络输出连续的 Lab 颜色，等于先说清“理想颜色是什么”；选豆层再根据你实际有的色（avail）和限色（budget）去匹配。库存变了不用重训网络，换掩码就行。</p>
+    </details>
+    <details>
+      <summary>Transformer 的 6 个“头”是什么？</summary>
+      <p>可以理解为 6 个并行的观察角度，同时看同一张特征图：有的更关注边缘，有的更关注颜色区域，有的更关注对称结构（这是通俗类比，每个头具体学到什么并不完全可解释）。6 个角度的结果合并后，再由 FFN（768 维）逐格消化。这样的层一共叠了 4 层。</p>
+    </details>
+    <details>
+      <summary>去背景模式下，背景格的颜色去哪了？</summary>
+      <p>网络照样给背景格算了 Lab 颜色，但选豆层看到 fg 判它为背景，就不选豆、留空。满格模式则把这些颜色也翻译成豆子。所以两种模式共用同一次推理，差别只在最后执行。</p>
+    </details>
+  </section>
+
+  <footer>
+    <p>本页为教学图解：管线顺序、尺寸与参数来自 BeadFormer V3 的已核实事实（3.72M 参数、14.9MB 权重、192→48 stem、pos2d 87×87、4 层 Transformer d=192/6 头/FFN 768、32 格 ΔE≈5.3、孤立豆 0、CPU 约 0.4–1 秒）；画布中的猫图、色号与豆数是按同一管线做的形态模拟，非权重真实推理。</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var state = { stage:0, gw:32, gh:32, bg:"cut", budget:14, avail:291 };
+
+  /* ---------- 示例图：一只猫（程序绘制，保证每层形态可比） ---------- */
+  function drawCatShape(ctx,w,h,fill){
+    var cx=w/2;
+    ctx.fillStyle=fill;
+    // 身体
+    ctx.beginPath(); ctx.ellipse(cx,h*0.86,w*0.24,h*0.20,0,0,Math.PI*2); ctx.fill();
+    // 耳朵
+    ctx.beginPath();
+    ctx.moveTo(cx-w*0.24,h*0.34); ctx.lineTo(cx-w*0.27,h*0.10); ctx.lineTo(cx-w*0.05,h*0.22); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx+w*0.24,h*0.34); ctx.lineTo(cx+w*0.27,h*0.10); ctx.lineTo(cx+w*0.05,h*0.22); ctx.closePath(); ctx.fill();
+    // 头
+    ctx.beginPath(); ctx.ellipse(cx,h*0.44,w*0.30,h*0.27,0,0,Math.PI*2); ctx.fill();
+  }
+  function drawScene(ctx,w,h){
+    var sky=ctx.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,"#7ec3ee"); sky.addColorStop(0.62,"#cdeffb"); sky.addColorStop(0.63,"#8fd07a"); sky.addColorStop(1,"#5da84e");
+    ctx.fillStyle=sky; ctx.fillRect(0,0,w,h);
+    // 太阳
+    ctx.fillStyle="#ffd93b"; ctx.beginPath(); ctx.arc(w*0.84,h*0.15,w*0.075,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="#ffe98a"; ctx.beginPath(); ctx.arc(w*0.84,h*0.15,w*0.055,0,Math.PI*2); ctx.fill();
+    // 云
+    ctx.fillStyle="rgba(255,255,255,.95)";
+    [[0.18,0.14,0.10],[0.26,0.11,0.075],[0.62,0.22,0.07]].forEach(function(c){
+      ctx.beginPath(); ctx.ellipse(w*c[0],h*c[1],w*c[2],h*c[2]*0.45,0,0,Math.PI*2); ctx.fill();
+    });
+    // 草地花点
+    var flowers=["#ff7fa5","#ffffff","#ffd93b","#ff9d5c"];
+    for(var i=0;i<26;i++){
+      var fx=((i*137)%100)/100*w, fy=h*0.70+((i*89)%28)/100*h;
+      ctx.fillStyle=flowers[i%4]; ctx.beginPath(); ctx.arc(fx,fy,Math.max(2,w*0.008),0,Math.PI*2); ctx.fill();
+    }
+    var cx=w/2;
+    drawCatShape(ctx,w,h,"#f59b3c");
+    // 内耳
+    ctx.fillStyle="#ffb3c2";
+    ctx.beginPath(); ctx.moveTo(cx-w*0.225,h*0.30); ctx.lineTo(cx-w*0.24,h*0.16); ctx.lineTo(cx-w*0.10,h*0.235); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx+w*0.225,h*0.30); ctx.lineTo(cx+w*0.24,h*0.16); ctx.lineTo(cx+w*0.10,h*0.235); ctx.closePath(); ctx.fill();
+    // 头顶条纹
+    ctx.strokeStyle="#d9761f"; ctx.lineWidth=w*0.018; ctx.lineCap="round";
+    [-0.09,0,0.09].forEach(function(off){
+      ctx.beginPath(); ctx.moveTo(cx+w*off,h*0.185); ctx.lineTo(cx+w*off,h*0.26); ctx.stroke();
+    });
+    // 脸颊白区
+    ctx.fillStyle="#fff3e2";
+    ctx.beginPath(); ctx.ellipse(cx,h*0.545,w*0.17,h*0.115,0,0,Math.PI*2); ctx.fill();
+    // 肚皮
+    ctx.beginPath(); ctx.ellipse(cx,h*0.88,w*0.13,h*0.13,0,0,Math.PI*2); ctx.fill();
+    // 围巾
+    ctx.fillStyle="#0e9a8b";
+    ctx.beginPath(); ctx.ellipse(cx,h*0.705,w*0.20,h*0.045,0,0,Math.PI*2); ctx.fill();
+    ctx.fillRect(cx+w*0.10,h*0.70,w*0.075,h*0.17);
+    ctx.fillStyle="#0b7a6e"; ctx.fillRect(cx+w*0.10,h*0.82,w*0.075,h*0.02);
+    // 眼睛
+    [-1,1].forEach(function(s){
+      ctx.fillStyle="#26221f";
+      ctx.beginPath(); ctx.ellipse(cx+s*w*0.115,h*0.44,w*0.032,h*0.045,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#fff";
+      ctx.beginPath(); ctx.arc(cx+s*w*0.105,h*0.425,w*0.011,0,Math.PI*2); ctx.fill();
+    });
+    // 鼻子嘴巴
+    ctx.fillStyle="#f2718c";
+    ctx.beginPath(); ctx.moveTo(cx-w*0.028,h*0.515); ctx.lineTo(cx+w*0.028,h*0.515); ctx.lineTo(cx,h*0.55); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="#8a5a2b"; ctx.lineWidth=w*0.009;
+    ctx.beginPath(); ctx.arc(cx-w*0.035,h*0.55,w*0.035,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx+w*0.035,h*0.55,w*0.035,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
+    // 胡须
+    ctx.strokeStyle="rgba(90,60,30,.75)"; ctx.lineWidth=w*0.006;
+    [-1,1].forEach(function(s){
+      for(var k=0;k<3;k++){
+        ctx.beginPath();
+        ctx.moveTo(cx+s*w*0.16,h*(0.50+k*0.035));
+        ctx.lineTo(cx+s*w*0.34,h*(0.47+k*0.05));
+        ctx.stroke();
+      }
+    });
+    // 腮红
+    ctx.fillStyle="rgba(255,130,150,.55)";
+    [-1,1].forEach(function(s){
+      ctx.beginPath(); ctx.ellipse(cx+s*w*0.20,h*0.53,w*0.045,h*0.025,0,0,Math.PI*2); ctx.fill();
+    });
+  }
+  var SRC=384;
+  var sceneCanvas=document.createElement("canvas"); sceneCanvas.width=SRC; sceneCanvas.height=SRC;
+  drawScene(sceneCanvas.getContext("2d"),SRC,SRC);
+  var maskCanvas=document.createElement("canvas"); maskCanvas.width=SRC; maskCanvas.height=SRC;
+  (function(){ var c=maskCanvas.getContext("2d"); c.fillStyle="#000"; c.fillRect(0,0,SRC,SRC); drawCatShape(c,SRC,SRC,"#fff"); })();
+  var sceneData=sceneCanvas.getContext("2d").getImageData(0,0,SRC,SRC).data;
+  var maskData=maskCanvas.getContext("2d").getImageData(0,0,SRC,SRC).data;
+
+  function sampleAt(data,x,y){
+    var px=Math.min(SRC-1,Math.max(0,Math.floor(x*SRC)));
+    var py=Math.min(SRC-1,Math.max(0,Math.floor(y*SRC)));
+    var i=(py*SRC+px)*4;
+    return [data[i],data[i+1],data[i+2]];
+  }
+  // 平均采样（模拟 stem 汇总 / 传统平均）
+  function sampleAvg(data,x0,y0,x1,y1){
+    var r=0,g=0,b=0,n=0;
+    for(var j=0;j<3;j++)for(var i=0;i<3;i++){
+      var c=sampleAt(data,x0+(x1-x0)*(i+0.5)/3,y0+(y1-y0)*(j+0.5)/3);
+      r+=c[0];g+=c[1];b+=c[2];n++;
+    }
+    return [r/n,g/n,b/n];
+  }
+  function sampleGrid(gw,gh,avg){
+    // 非方形网格按目标比例居中裁切原图，而不是把画面拉伸变形
+    var aspect=gw/gh,x0=0,y0=0,xw=1,yh=1;
+    if(aspect<1){xw=aspect;x0=(1-xw)/2;}else{yh=1/aspect;y0=(1-yh)/2;}
+    function mx(u){return x0+u*xw;}
+    function my(v){return y0+v*yh;}
+    var cells=[],mask=[];
+    for(var y=0;y<gh;y++)for(var x=0;x<gw;x++){
+      cells.push(avg?sampleAvg(sceneData,mx(x/gw),my(y/gh),mx((x+1)/gw),my((y+1)/gh))
+                    :sampleAt(sceneData,mx((x+0.5)/gw),my((y+0.5)/gh)));
+      mask.push(sampleAt(maskData,mx((x+0.5)/gw),my((y+0.5)/gh))[0]>110);
+    }
+    return {cells:cells,mask:mask,gw:gw,gh:gh};
+  }
+  function rgb(c){return "rgb("+Math.round(c[0])+","+Math.round(c[1])+","+Math.round(c[2])+")";}
+  function boost(c,f){
+    var m=(c[0]+c[1]+c[2])/3;
+    return c.map(function(v){return Math.min(255,Math.max(0,m+(v-m)*f));});
+  }
+  function enhance(g){
+    var out=g.cells.map(function(c,i){
+      var x=i%g.gw,y=Math.floor(i/g.gw),edge=0;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx=x+d[0],ny=y+d[1];
+        if(nx<0||ny<0||nx>=g.gw||ny>=g.gh)return;
+        var o=g.cells[ny*g.gw+nx];
+        edge=Math.max(edge,Math.abs(o[0]-c[0])+Math.abs(o[1]-c[1])+Math.abs(o[2]-c[2]));
+      });
+      var v=boost(c,1.14);
+      if(edge>190)v=v.map(function(n){return n*0.82;});
+      return v;
+    });
+    return {cells:out,mask:g.mask,gw:g.gw,gh:g.gh};
+  }
+
+  /* ---------- Lab 距离选豆（模拟 beadcore） ---------- */
+  function rgbToLab(c){
+    function f(v){v/=255;return v>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92;}
+    var r=f(c[0]),g=f(c[1]),b=f(c[2]);
+    var x=(r*0.4124+g*0.3576+b*0.1805)/0.95047;
+    var y=(r*0.2126+g*0.7152+b*0.0722)/1.0;
+    var z=(r*0.0193+g*0.1192+b*0.9505)/1.08883;
+    function t(v){return v>0.008856?Math.cbrt(v):7.787*v+16/116;}
+    x=t(x);y=t(y);z=t(z);
+    return [116*y-16,500*(x-y),200*(y-z)];
+  }
+  var PALETTE=[
+    ["天蓝",[126,195,238]],["浅天蓝",[205,239,251]],["深蓝",[43,94,167]],["草绿",[143,208,122]],
+    ["深草绿",[93,168,78]],["橙",[245,155,60]],["深橙",[217,118,31]],["奶白",[255,243,226]],
+    ["纯白",[255,255,255]],["黑",[38,34,31]],["粉",[242,113,140]],["浅粉",[255,179,194]],
+    ["青",[14,154,139]],["深青",[11,122,110]],["黄",[255,217,59]],["浅黄",[255,233,138]],
+    ["棕",[138,90,43]],["浅棕",[196,150,105]],["红",[226,62,62]],["紫",[139,108,196]],
+    ["灰",[150,158,168]],["浅灰",[214,220,228]],["藏青",[31,52,92]],["米黄",[245,222,179]]
+  ].map(function(p){return {name:p[0],rgb:p[1],lab:rgbToLab(p[1])};});
+
+  function nearestIdx(lab,allowed){
+    var best=-1,bd=1e18;
+    allowed.forEach(function(idx){
+      var p=PALETTE[idx].lab;
+      var d=(lab[0]-p[0])*(lab[0]-p[0])+(lab[1]-p[1])*(lab[1]-p[1])+(lab[2]-p[2])*(lab[2]-p[2]);
+      if(d<bd){bd=d;best=idx;}
+    });
+    return best;
+  }
+  function beadSelect(g,bg,budget){
+    var all=PALETTE.map(function(_,i){return i;});
+    var idx=g.cells.map(function(c,i){
+      if(bg==="cut"&&!g.mask[i])return -1;
+      return nearestIdx(rgbToLab(c),all);
+    });
+    // budget 限色：只保留用量最高的 budget 种，其余并到最近的保留色
+    var counts={};
+    idx.forEach(function(v){if(v>=0)counts[v]=(counts[v]||0)+1;});
+    var used=Object.keys(counts).map(Number).sort(function(a,b){return counts[b]-counts[a];});
+    if(used.length>budget){
+      var keep=used.slice(0,budget);
+      idx=idx.map(function(v,i){
+        if(v<0||keep.indexOf(v)>=0)return v;
+        return nearestIdx(rgbToLab(g.cells[i]),keep);
+      });
+    }
+    // 去孤立豆：与四邻全不同则改成邻居多数色
+    var repaired=[];
+    var fixed=idx.slice();
+    for(var y=0;y<g.gh;y++)for(var x=0;x<g.gw;x++){
+      var i2=y*g.gw+x,v2=idx[i2];
+      if(v2<0)continue;
+      var nb=[];
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx=x+d[0],ny=y+d[1];
+        if(nx>=0&&ny>=0&&nx<g.gw&&ny<g.gh&&idx[ny*g.gw+nx]>=0)nb.push(idx[ny*g.gw+nx]);
+      });
+      if(nb.length&&nb.indexOf(v2)<0){
+        var freq={},bestN=nb[0];
+        nb.forEach(function(n){freq[n]=(freq[n]||0)+1;if(freq[n]>(freq[bestN]||0))bestN=n;});
+        fixed[i2]=bestN;repaired.push(i2);
+      }
+    }
+    var finalCounts={};
+    fixed.forEach(function(v){if(v>=0)finalCounts[v]=(finalCounts[v]||0)+1;});
+    return {idx:fixed,repaired:repaired,counts:finalCounts};
+  }
+
+  /* ---------- 绘制工具 ---------- */
+  function fitArea(canvas,gw,gh){
+    var W=canvas.width,H=canvas.height,pad=W*0.045;
+    var availW=W-pad*2,availH=H-pad*2;
+    var cell=Math.min(availW/gw,availH/gh);
+    return {x:(W-cell*gw)/2,y:(H-cell*gh)/2,cell:cell,w:cell*gw,h:cell*gh};
+  }
+  function checker(ctx,a,gw,gh){
+    for(var y=0;y<gh;y++)for(var x=0;x<gw;x++){
+      ctx.fillStyle=(x+y)%2?"#dfe5ee":"#f4f7fb";
+      ctx.fillRect(a.x+x*a.cell,a.y+y*a.cell,a.cell+0.5,a.cell+0.5);
+    }
+  }
+  function drawFlat(ctx,g,opts){
+    opts=opts||{};
+    var a=fitArea(ctx.canvas,g.gw,g.gh);
+    if(opts.checker)checker(ctx,a,g.gw,g.gh);
+    for(var y=0;y<g.gh;y++)for(var x=0;x<g.gw;x++){
+      var i=y*g.gw+x;
+      if(opts.skip&&opts.skip(i))continue;
+      ctx.fillStyle=opts.color?opts.color(i):rgb(g.cells[i]);
+      ctx.fillRect(a.x+x*a.cell,a.y+y*a.cell,a.cell+0.5,a.cell+0.5);
+    }
+    if(opts.grid){
+      ctx.strokeStyle="rgba(21,34,56,.16)";ctx.lineWidth=1;
+      for(var gx=0;gx<=g.gw;gx++){ctx.beginPath();ctx.moveTo(a.x+gx*a.cell,a.y);ctx.lineTo(a.x+gx*a.cell,a.y+a.h);ctx.stroke();}
+      for(var gy=0;gy<=g.gh;gy++){ctx.beginPath();ctx.moveTo(a.x,a.y+gy*a.cell);ctx.lineTo(a.x+a.w,a.y+gy*a.cell);ctx.stroke();}
+    }
+    return a;
+  }
+  function drawBeads(ctx,g,sel){
+    var a=fitArea(ctx.canvas,g.gw,g.gh);
+    checker(ctx,a,g.gw,g.gh);
+    for(var y=0;y<g.gh;y++)for(var x=0;x<g.gw;x++){
+      var i=y*g.gw+x,v=sel.idx[i];
+      if(v<0)continue;
+      var cx=a.x+(x+0.5)*a.cell,cy=a.y+(y+0.5)*a.cell,r=a.cell*0.46;
+      ctx.fillStyle=rgb(PALETTE[v].rgb);
+      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(21,34,56,.22)";ctx.lineWidth=Math.max(1,a.cell*0.045);ctx.stroke();
+      ctx.fillStyle="rgba(255,255,255,.85)";
+      ctx.beginPath();ctx.arc(cx,cy,r*0.34,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(21,34,56,.18)";ctx.stroke();
+      ctx.fillStyle="rgba(255,255,255,.5)";
+      ctx.beginPath();ctx.arc(cx-r*0.35,cy-r*0.4,r*0.18,0,Math.PI*2);ctx.fill();
+    }
+    return a;
+  }
+  function clearStage(ctx){
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  }
+  function label(ctx,text,x,y,align){
+    ctx.font="700 "+Math.round(ctx.canvas.width*0.032)+"px "+getComputedStyle(document.body).fontFamily;
+    ctx.textAlign=align||"center";
+    var w=ctx.measureText(text).width+22,h=ctx.canvas.width*0.052;
+    ctx.fillStyle="rgba(21,34,56,.88)";
+    var bx=align==="left"?x:x-w/2;
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(bx,y-h/2,w,h,10);else ctx.rect(bx,y-h/2,w,h);
+    ctx.fill();
+    ctx.fillStyle="#fff";ctx.textBaseline="middle";
+    ctx.fillText(text,align==="left"?x+11:x,y+1);
+  }
+
+  /* ---------- 每一层的渲染 ---------- */
+  function renderStage(canvas,stage,gw,gh,bg,budget,main){
+    var ctx=canvas.getContext("2d");
+    clearStage(ctx);
+    var grid=sampleGrid(gw,gh,false);
+    var smooth=sampleGrid(gw,gh,true);
+    if(stage===0){
+      var a=fitArea(canvas,1,1);
+      ctx.drawImage(sceneCanvas,a.x,a.y,a.w,a.h);
+      ctx.strokeStyle="rgba(21,34,56,.25)";ctx.strokeRect(a.x,a.y,a.w,a.h);
+      if(main)label(ctx,"原图 · 192×192 平滑照片",canvas.width/2,canvas.height*0.055);
+    }else if(stage===1){
+      var g48=sampleGrid(48,48,true);
+      var a1=drawFlat(ctx,g48,{grid:true,color:function(i){
+        var c=g48.cells[i];
+        // 特征图示意：用色相偏移表示“这格记住了什么特征”
+        return rgb([c[0]*0.75+40,c[1]*0.8+30,c[2]*0.85+55]);
+      }});
+      ctx.strokeStyle="rgba(37,99,235,.55)";ctx.lineWidth=2;ctx.strokeRect(a1.x,a1.y,a1.w,a1.h);
+      if(main)label(ctx,"特征图 48×48 · 每格是一个特征向量",canvas.width/2,canvas.height*0.055);
+    }else if(stage===2){
+      var a2=drawFlat(ctx,smooth,{grid:true});
+      ctx.strokeStyle="rgba(244,93,58,.7)";ctx.lineWidth=2;ctx.strokeRect(a2.x,a2.y,a2.w,a2.h);
+      if(main)label(ctx,"插值到 "+gw+"×"+gh+" · 和豆板对齐",canvas.width/2,canvas.height*0.055);
+    }else if(stage===3){
+      var a3=drawFlat(ctx,smooth,{grid:false});
+      // 位置编码热力叠加：横向/纵向渐变
+      var gradX=ctx.createLinearGradient(a3.x,0,a3.x+a3.w,0);
+      gradX.addColorStop(0,"rgba(37,99,235,.34)");gradX.addColorStop(1,"rgba(244,93,58,.34)");
+      ctx.fillStyle=gradX;ctx.fillRect(a3.x,a3.y,a3.w,a3.h);
+      var gradY=ctx.createLinearGradient(0,a3.y,0,a3.y+a3.h);
+      gradY.addColorStop(0,"rgba(255,217,59,.20)");gradY.addColorStop(1,"rgba(139,108,196,.26)");
+      ctx.fillStyle=gradY;ctx.fillRect(a3.x,a3.y,a3.w,a3.h);
+      ctx.fillStyle="rgba(21,34,56,.75)";
+      ctx.font="700 "+Math.round(canvas.width*0.026)+"px ui-monospace,monospace";
+      ctx.textAlign="left";ctx.textBaseline="top";
+      ctx.fillText("(0,0)",a3.x+6,a3.y+6);
+      ctx.textAlign="right";ctx.textBaseline="bottom";
+      ctx.fillText("("+ (gw-1) +","+ (gh-1) +")",a3.x+a3.w-6,a3.y+a3.h-6);
+      if(main)label(ctx,"每格被打上坐标 · 颜色没变，多了位置感",canvas.width/2,canvas.height*0.055);
+    }else if(stage===4){
+      var enh=enhance(smooth);
+      var a4=drawFlat(ctx,enh,{grid:true});
+      // 注意力示意：眼睛格看向耳朵、围巾、四周
+      var eyeX=a4.x+a4.w*0.385,eyeY=a4.y+a4.h*0.44;
+      var targets=[[0.24,0.16],[0.76,0.16],[0.5,0.71],[0.12,0.85],[0.88,0.85],[0.5,0.5]];
+      ctx.strokeStyle="rgba(244,93,58,.75)";ctx.lineWidth=Math.max(1.5,canvas.width*0.0035);
+      targets.forEach(function(t){
+        ctx.beginPath();ctx.moveTo(eyeX,eyeY);ctx.lineTo(a4.x+a4.w*t[0],a4.y+a4.h*t[1]);ctx.stroke();
+        ctx.fillStyle="#f45d3a";ctx.beginPath();ctx.arc(a4.x+a4.w*t[0],a4.y+a4.h*t[1],canvas.width*0.008,0,Math.PI*2);ctx.fill();
+      });
+      ctx.fillStyle="#fff";ctx.strokeStyle="#f45d3a";ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(eyeX,eyeY,canvas.width*0.02,0,Math.PI*2);ctx.fill();ctx.stroke();
+      if(main)label(ctx,"Transformer ×4 · 每格参考全局再决定",canvas.width/2,canvas.height*0.055);
+    }else if(stage===5){
+      var enh2=enhance(smooth);
+      var W=canvas.width,H=canvas.height,pad=W*0.045,gap=W*0.03;
+      var halfW=(W-pad*2-gap)/2;
+      var cell=Math.min(halfW/gw,(H-pad*2.6)/gh);
+      var y0=main?H*0.15:(H-cell*gh)/2;
+      var xL=pad+(halfW-cell*gw)/2,xR=pad+halfW+gap+(halfW-cell*gw)/2;
+      for(var y=0;y<gh;y++)for(var x=0;x<gw;x++){
+        var i=y*gw+x;
+        ctx.fillStyle=rgb(enh2.cells[i]);
+        ctx.fillRect(xL+x*cell,y0+y*cell,cell+0.5,cell+0.5);
+        ctx.fillStyle=enh2.mask[i]?"#152238":"#eef2f7";
+        ctx.fillRect(xR+x*cell,y0+y*cell,cell+0.5,cell+0.5);
+      }
+      ctx.strokeStyle="rgba(21,34,56,.25)";
+      ctx.strokeRect(xL,y0,cell*gw,cell*gh);ctx.strokeRect(xR,y0,cell*gw,cell*gh);
+      if(main){
+        label(ctx,"Lab 颜色",xL+cell*gw/2,H*0.075);
+        label(ctx,"fg 前景掩码",xR+cell*gw/2,H*0.075);
+        // 图例：解释 fg 黑白含义
+        var ly=y0+cell*gh+H*0.075,fs=Math.round(W*0.03);
+        ctx.font="600 "+fs+"px "+getComputedStyle(document.body).fontFamily;
+        ctx.textBaseline="middle";ctx.textAlign="left";
+        ctx.fillStyle="#152238";ctx.fillRect(W*0.16,ly-fs*0.55,fs*1.1,fs*1.1);
+        ctx.fillStyle="#33455e";ctx.fillText("黑 = 主体格（选豆）",W*0.16+fs*1.5,ly);
+        ctx.fillStyle="#eef2f7";ctx.fillRect(W*0.16,ly+fs*1.15,fs*1.1,fs*1.1);
+        ctx.strokeStyle="rgba(21,34,56,.3)";ctx.strokeRect(W*0.16,ly+fs*1.15,fs*1.1,fs*1.1);
+        ctx.fillStyle="#33455e";ctx.fillText("白 = 背景格（去背景时留空）",W*0.16+fs*1.5,ly+fs*1.7);
+      }
+    }else if(stage===6){
+      var enh3=enhance(smooth);
+      var sel=beadSelect(enh3,bg,budget);
+      var a6=drawFlat(ctx,enh3,{checker:true,grid:true,
+        skip:function(i){return sel.idx[i]<0;},
+        color:function(i){return rgb(PALETTE[sel.idx[i]].rgb);}});
+      ctx.strokeStyle="#f45d3a";ctx.lineWidth=Math.max(2,canvas.width*0.004);
+      sel.repaired.slice(0,40).forEach(function(i){
+        var x=i%gw,y=Math.floor(i/gw);
+        ctx.beginPath();ctx.arc(a6.x+(x+0.5)*a6.cell,a6.y+(y+0.5)*a6.cell,a6.cell*0.52,0,Math.PI*2);ctx.stroke();
+      });
+      if(main)label(ctx,"选豆：吸附到真实色号 · 红圈=修复孤立豆",canvas.width/2,canvas.height*0.055);
+    }else if(stage===7){
+      var enh4=enhance(smooth);
+      var sel2=beadSelect(enh4,bg,budget);
+      var a7=drawBeads(ctx,enh4,sel2);
+      ctx.strokeStyle="rgba(21,34,56,.35)";ctx.lineWidth=1.5;ctx.strokeRect(a7.x,a7.y,a7.w,a7.h);
+      if(main)label(ctx,"成品图纸 · "+gw+"×"+gh+" · "+(bg==="cut"?"去背景":"满格"),canvas.width/2,canvas.height*0.055);
+    }
+  }
+
+  /* ---------- 层说明数据 ---------- */
+  var STAGES=[
+    {chip:"0 输入",title:"第 0 步 · 输入准备",size:"192×192",
+     role:"原图先统一缩放到 192×192，同时把你的要求打包送进去：可用色卡 avail、目标网格 grid、限色 budget、背景模式。",
+     analogy:"像把照片和一张“订单要求”一起递给老师傅：拼多大、有哪些豆、要不要背景，全写在订单上。",
+     change:"图片本身还没被理解，只是被摆正尺寸、附上要求。此刻还没有任何背景分割。",
+     inn:"任意尺寸原图",out:"192×192 + 条件"},
+    {chip:"1 Stem",title:"第 1 层 · CNN stem 压缩",size:"192×192 → 48×48",
+     role:"卷积层把图片压小 4 倍：每格汇总原来 4×4 区域的信息，记下的不再是像素颜色，而是“这里有边缘 / 是毛发纹理 / 是天空”这类特征。",
+     analogy:"像眯起眼睛看画：细节糊了，但轮廓和大色块反而更清楚。",
+     change:"平滑照片变成 48×48 特征图（示意中带蓝紫色偏）。这一步决定了细节上限——后面再放大也找不回丢掉的细节。",
+     inn:"192×192 像素",out:"48×48 特征"},
+    {chip:"2 插值",title:"第 2 步 · 双线性插值到目标网格",size:"48×48 → grid",
+     role:"把 48×48 特征平滑地缩放成你要的豆板尺寸，比如 32×32、52×52，甚至 40×60 这种非方形。",
+     analogy:"像换一张格子纸：图案还是那个图案，格子数按你的板子来。",
+     change:"格子数和豆板一一对齐。注意：网格大于 48 时只是平滑放大，不会新增真实细节。",
+     inn:"48×48 特征",out:"grid×grid 特征"},
+    {chip:"3 位置",title:"第 3 步 · 加位置编码 pos2d",size:"grid 不变",
+     role:"给每格加上坐标信息。pos2d 是一张学好的 87×87 位置表，按当前网格插值采样后叠加到特征上。",
+     analogy:"像给每个座位贴上座位号。没有它，网络分不清左眼和右眼、头顶和脚底。",
+     change:"画面看起来只是蒙了层坐标渐变，但对网络来说，每格从此知道自己“在哪”。",
+     inn:"grid 特征",out:"grid 特征 + 坐标"},
+    {chip:"4 Transformer",title:"第 4 层 · Transformer ×4 全局思考",size:"d=192 · 6 头 · FFN 768",
+     role:"4 层 Transformer 让每一格都能参考整张图：眼睛格会看耳朵和脸型，背景格会看天空和草地。6 个注意力头并行从不同角度观察，FFN 再逐格消化。",
+     analogy:"像全班开会讨论：每格发言前先听完所有人的意见，而不是只盯着自己那一小块。",
+     change:"边缘被强化、关键细节（眼睛）被保住、颜色关系被理顺。这是 V3 赢过传统算法的核心一层。",
+     inn:"带坐标的特征",out:"想清楚的特征"},
+    {chip:"5 Lab+fg",title:"第 5 层 · 输出头：Lab + fg",size:"每格 2 个答案",
+     role:"最后一层对每格同时输出：Lab 连续颜色（理想颜色是什么）+ fg 前景掩码（是主体还是背景）。背景分界就是在这里产生的。",
+     analogy:"像老师傅交出两张纸：一张写每格该用什么颜色，一张圈出哪些格是主体。",
+     change:"左边是连续颜色（还没对应到具体豆子），右边黑白图就是 fg：黑=主体，白=背景。",
+     inn:"Transformer 特征",out:"Lab + fg 掩码"},
+    {chip:"6 选豆",title:"第 6 步 · beadcore 确定性选豆",size:"规则层 · 不学习",
+     role:"这一层不是神经网络，是写死的规则：把每格 Lab 换成最近的可用色号（缺色自动跳过），按 budget 合并近似色，再修复孤立豆。",
+     analogy:"像仓库管理员照单配货：理想颜色是“橙红”，他从你实际有的豆里挑最接近的那颗。",
+     change:"连续颜色被“吸附”到真实色号，颜色种类变少、色块变整齐；红圈标出被修复的孤立豆位置。",
+     inn:"Lab + fg + avail",out:"色号矩阵"},
+    {chip:"7 成品",title:"第 7 步 · 成品图纸",size:"色号矩阵 + 豆数",
+     role:"最终交付：每格用什么色号（或留空），以及每种颜色需要多少颗。照着拼即可。",
+     analogy:"像乐高说明书的最后一页：零件清单和位置图都齐了。",
+     change:"方格变成一颗颗带孔的豆。去背景模式下背景是空位，满格模式下整板填满。",
+     inn:"色号矩阵",out:"可拼的图纸"}
+  ];
+
+  /* ---------- 演示台交互 ---------- */
+  var stageCanvas=document.getElementById("stageCanvas");
+  var chipsBox=document.getElementById("layerChips");
+  STAGES.forEach(function(s,i){
+    var b=document.createElement("button");
+    b.type="button";b.textContent=s.chip;b.setAttribute("aria-pressed",i===0?"true":"false");
+    b.addEventListener("click",function(){setStage(i);});
+    chipsBox.appendChild(b);
+  });
+  function condText(){
+    return "条件向量（示意展开）= [ grid/87 = "+(Math.max(state.gw,state.gh)/87).toFixed(2)+
+      ", budget = "+state.budget+" 色, 背景 = "+(state.bg==="cut"?"去背景":"满格")+
+      ", avail 可用 = "+state.avail+"/291 ]";
+  }
+  function refresh(){
+    renderStage(stageCanvas,state.stage,state.gw,state.gh,state.bg,state.budget,true);
+    var s=STAGES[state.stage];
+    document.getElementById("stageBadge").textContent="第 "+state.stage+" 步 / 7";
+    var sizeText=s.size;
+    if(state.stage===2)sizeText="48×48 → "+state.gw+"×"+state.gh;
+    if(state.stage===7)sizeText=state.gw+"×"+state.gh+" · "+(state.bg==="cut"?"去背景":"满格")+" · ≤"+state.budget+" 色";
+    document.getElementById("stageSize").textContent=sizeText;
+    document.getElementById("infoTitle").textContent=s.title;
+    document.getElementById("infoRole").textContent=s.role;
+    document.getElementById("infoAnalogy").textContent=s.analogy;
+    document.getElementById("infoChange").textContent=s.change;
+    document.getElementById("infoIn").textContent=s.inn;
+    document.getElementById("infoOut").textContent=s.out;
+    document.getElementById("prevBtn").disabled=state.stage===0;
+    document.getElementById("nextBtn").disabled=state.stage===7;
+    Array.prototype.forEach.call(chipsBox.children,function(b,i){
+      b.setAttribute("aria-pressed",i===state.stage?"true":"false");
+    });
+    document.querySelectorAll(".card").forEach(function(card,i){
+      card.classList.toggle("active",i===state.stage);
+    });
+    document.getElementById("condBox").textContent=condText();
+    stageCanvas.setAttribute("aria-label",s.title+" 的图片形态示意");
+  }
+  function setStage(i){
+    state.stage=Math.max(0,Math.min(7,i));
+    refresh();
+  }
+  document.getElementById("prevBtn").addEventListener("click",function(){setStage(state.stage-1);});
+  document.getElementById("nextBtn").addEventListener("click",function(){setStage(state.stage+1);});
+
+  function segWire(id,attr,fn){
+    var box=document.getElementById(id);
+    box.addEventListener("click",function(e){
+      var btn=e.target.closest("button");if(!btn)return;
+      Array.prototype.forEach.call(box.children,function(b){b.setAttribute("aria-pressed","false");});
+      btn.setAttribute("aria-pressed","true");
+      fn(btn.getAttribute(attr));
+    });
+  }
+  segWire("gridSeg","data-grid",function(v){
+    var p=v.split("x");state.gw=+p[0];state.gh=+p[1];refresh();
+  });
+  segWire("bgSeg","data-bg",function(v){state.bg=v;refresh();renderBgCompare();});
+  var budgetRange=document.getElementById("budgetRange");
+  budgetRange.addEventListener("input",function(){
+    state.budget=+budgetRange.value;
+    document.getElementById("budgetVal").textContent=state.budget+" 色";
+    refresh();renderBgCompare();
+  });
+
+  /* ---------- 逐层卡片 ---------- */
+  var cardsBox=document.getElementById("cards");
+  STAGES.forEach(function(s,i){
+    var card=document.createElement("button");
+    card.type="button";card.className="card";
+    card.setAttribute("aria-label","查看"+s.title);
+    var cv=document.createElement("canvas");cv.width=360;cv.height=360;
+    var body=document.createElement("div");
+    body.innerHTML='<div class="num">STEP '+i+'</div><h3></h3><p class="role"></p><p class="like"></p><span class="size"></span>';
+    body.querySelector("h3").textContent=s.title.replace(/^第 \d+ [步层] · /,"");
+    body.querySelector(".role").textContent=s.role;
+    body.querySelector(".like").textContent="类比："+s.analogy;
+    body.querySelector(".size").textContent=s.size;
+    card.appendChild(cv);card.appendChild(body);
+    card.addEventListener("click",function(){
+      setStage(i);
+      document.getElementById("lab").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    cardsBox.appendChild(card);
+    renderStage(cv,i,32,32,"cut",14,false);
+  });
+
+  /* ---------- 背景两模式对比 ---------- */
+  function renderBgCompare(){
+    renderStage(document.getElementById("bgCutCanvas"),7,32,32,"cut",state.budget,false);
+    renderStage(document.getElementById("bgFullCanvas"),7,32,32,"full",state.budget,false);
+  }
+  renderBgCompare();
+
+  /* ---------- 传统 vs V3 ---------- */
+  (function(){
+    var trad=document.getElementById("tradCanvas");
+    var ctx=trad.getContext("2d");clearStage(ctx);
+    var g=sampleGrid(32,32,true);
+    // 传统：平均色冲淡细节 + 最近色 + 孤立噪点，不修复
+    var washed={cells:g.cells.map(function(c){
+      var m=(c[0]+c[1]+c[2])/3;
+      return c.map(function(v){return v*0.55+m*0.45;});
+    }),mask:g.mask,gw:32,gh:32};
+    var all=PALETTE.map(function(_,i){return i;});
+    var idx=washed.cells.map(function(c){return nearestIdx(rgbToLab(c),all);});
+    for(var k=0;k<26;k++){
+      var p=(k*197+53)%(32*32);
+      idx[p]=(idx[p]+7+k)%PALETTE.length;
+    }
+    drawFlat(ctx,washed,{grid:true,color:function(i){return rgb(PALETTE[idx[i]].rgb);}});
+    renderStage(document.getElementById("v3Canvas"),7,32,32,"full",14,false);
+  })();
+
+  /* ---------- 层数对比（数字为截断消融实测，图片为形态模拟） ---------- */
+  function hashNoise(i,seed){
+    var v=Math.sin(i*127.1+seed*311.7)*43758.5453;
+    return v-Math.floor(v);
+  }
+  function blurCells(cells,gw,gh,passes){
+    var cur=cells;
+    for(var p=0;p<passes;p++){
+      var next=cur.map(function(c,i){
+        var x=i%gw,y=Math.floor(i/gw),r=c[0]*2,g=c[1]*2,b=c[2]*2,n=2;
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+          var nx=x+d[0],ny=y+d[1];
+          if(nx<0||ny<0||nx>=gw||ny>=gh)return;
+          var o=cur[ny*gw+nx];r+=o[0];g+=o[1];b+=o[2];n++;
+        });
+        return [r/n,g/n,b/n];
+      });
+      cur=next;
+    }
+    return cur;
+  }
+  // 按层数推演的退化模拟：层数越少，越接近“只有 stem 局部特征”的形态
+  function depthGrid(L){
+    var base=sampleGrid(32,32,true);
+    var enh=enhance(base);
+    var P=[
+      {blur:3,wash:.50,noise:44,sat:.60,maskFlip:.16,enhMix:0,   tint:[.88,.82,1.10]},
+      {blur:2,wash:.34,noise:26,sat:.78,maskFlip:.09,enhMix:.25,tint:[.94,.90,1.05]},
+      {blur:1,wash:.18,noise:13,sat:.90,maskFlip:.045,enhMix:.55,tint:[.98,.96,1.02]},
+      {blur:0,wash:.07,noise:5, sat:.97,maskFlip:.015,enhMix:.85,tint:[1,1,1]},
+      {blur:0,wash:0,  noise:0, sat:1,  maskFlip:0,   enhMix:1,  tint:[1,1,1]}
+    ][L];
+    var blurred=blurCells(base.cells,32,32,P.blur);
+    var cells=blurred.map(function(c,i){
+      var e=enh.cells[i];
+      var mixed=[0,1,2].map(function(k){return c[k]*(1-P.enhMix)+e[k]*P.enhMix;});
+      var m=(mixed[0]+mixed[1]+mixed[2])/3;
+      var washed=mixed.map(function(v){return v*(1-P.wash)+m*P.wash;});
+      var sat=boost(washed,P.sat);
+      return sat.map(function(v,k){
+        var nz=(hashNoise(i,L*10+k)-0.5)*2*P.noise;
+        return Math.min(255,Math.max(0,v*P.tint[k]+nz));
+      });
+    });
+    var mask=base.mask.map(function(mk,i){
+      // 实测：0/1 层 fg 掩码几乎全图填充（豆数 1014/1008，满板 1024），2 层起恢复正常
+      if(L===0)return hashNoise(i,900)>0.01;
+      if(L===1)return hashNoise(i,901)>0.016;
+      if(!P.maskFlip)return mk;
+      var x=i%32,y=Math.floor(i/32),boundary=false;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx=x+d[0],ny=y+d[1];
+        if(nx>=0&&ny>=0&&nx<32&&ny<32&&base.mask[ny*32+nx]!==mk)boundary=true;
+      });
+      var prob=boundary?P.maskFlip*2.4:P.maskFlip*0.18;
+      return hashNoise(i,900+L)<prob?!mk:mk;
+    });
+    return {cells:cells,mask:mask,gw:32,gh:32};
+  }
+  function renderDepth(canvas,L){
+    var ctx=canvas.getContext("2d");clearStage(ctx);
+    var g=depthGrid(L);
+    var sel=beadSelect(g,"cut",24);
+    drawBeads(ctx,g,sel);
+  }
+  var DEPTHS=[
+    {short:"无全局理解 · fg 失效",title:"0 层 · 只有 stem，没有 Transformer",
+     desc:"特征从 stem 出来直接进输出头，<strong>每格只知道自己附近一小块</strong>。实测 ΔE_bead 高达 <strong>20.09</strong>，豆数 <strong>1014</strong>（满板 1024）——fg 掩码几乎全图填充，<strong>根本分不开主体和背景</strong>，去背景等于没去。",
+     bars:[["全局理解",4,"几乎没有"],["细节保留",10,"很弱"],["主体/背景",3,"分不开"]],
+     de:"20.09",iso:"1014"},
+    {short:"颜色好转 · fg 仍失效",title:"1 层 · 第一轮全局交流",
+     desc:"每格第一次参考整张图，颜色明显好转（ΔE <strong>15.55</strong>），但豆数仍有 <strong>1008</strong>：<strong>fg 掩码还是几乎全图填充</strong>。说明一层交流够改善颜色，却还不够学会“哪是主体、哪是背景”。",
+     bars:[["全局理解",26,"初步"],["细节保留",28,"偏弱"],["主体/背景",8,"仍分不开"]],
+     de:"15.55",iso:"1008"},
+    {short:"fg 恢复正常",title:"2 层 · 主体背景分开了",
+     desc:"质变点：豆数骤降到 <strong>501</strong>，接近完整版的 476——<strong>fg 掩码从这一层起恢复正常</strong>，主体轮廓分得清了。但颜色还差得远，ΔE <strong>10.81</strong> 约为完整版两倍，五官和色块精度仍不足。",
+     bars:[["全局理解",52,"较好"],["细节保留",46,"一般"],["主体/背景",88,"正常"]],
+     de:"10.81",iso:"501"},
+    {short:"掩码已对 · 差在颜色",title:"3 层 · 只差最后一轮打磨",
+     desc:"豆数 <strong>476</strong>，与完整版完全相同——掩码已经学对了。剩下的差距全在颜色精度：ΔE <strong>7.56</strong>，比完整版高约 42%。最后一层主要是在精修每格的颜色选择。",
+     bars:[["全局理解",78,"接近完整"],["细节保留",72,"接近完整"],["主体/背景",97,"正常"]],
+     de:"7.56",iso:"476"},
+    {short:"完整版",title:"4 层 · V3 完整版",
+     desc:"四轮全局交流全部用上，这就是实际交付的权重。实测 ΔE_bead <strong>5.32</strong>、豆数 <strong>476</strong>。回看全程：<strong>fg 掩码 2 层就学会，颜色精度到 4 层还在涨</strong>——这就是为什么 V3 叠了 4 层而不是 2 层。",
+     bars:[["全局理解",100,"完整"],["细节保留",100,"完整"],["主体/背景",100,"正常"]],
+     de:"5.32",iso:"476"}
+  ];
+  var depthThumbs=document.getElementById("depthThumbs");
+  var depthCanvas=document.getElementById("depthCanvas");
+  function setDepth(L){
+    var d=DEPTHS[L];
+    renderDepth(depthCanvas,L);
+    document.getElementById("depthBadge").textContent=L+" 层"+(L===4?" · 完整版":" · 截断消融");
+    document.getElementById("depthTitle").textContent=d.title;
+    document.getElementById("depthDesc").innerHTML=d.desc;
+    var bars=document.getElementById("depthBars");
+    bars.innerHTML="";
+    d.bars.forEach(function(b){
+      var row=document.createElement("div");row.className="depth-bar";
+      row.innerHTML='<span></span><div class="track"><div class="fill"></div></div><span class="lvl"></span>';
+      row.children[0].textContent=b[0];
+      row.querySelector(".fill").style.width=b[1]+"%";
+      row.children[2].textContent=b[2];
+      bars.appendChild(row);
+    });
+    var de=document.getElementById("depthDE"),iso=document.getElementById("depthIso");
+    de.textContent=d.de;iso.textContent=d.iso;
+    de.className="";iso.className="";
+    Array.prototype.forEach.call(depthThumbs.children,function(btn,i){
+      btn.setAttribute("aria-pressed",i===L?"true":"false");
+    });
+    depthCanvas.setAttribute("aria-label",d.title+" 的成品形态模拟，实测 ΔE "+d.de+"，豆数 "+d.iso);
+  }
+  DEPTHS.forEach(function(d,L){
+    var btn=document.createElement("button");
+    btn.type="button";btn.className="depth-thumb";
+    btn.setAttribute("aria-pressed","false");
+    btn.setAttribute("aria-label","查看 Transformer "+L+" 层效果");
+    var cv=document.createElement("canvas");cv.width=360;cv.height=360;
+    var num=document.createElement("div");num.className="d-num";
+    num.textContent=L+" 层 · ΔE "+d.de;
+    var short=document.createElement("span");short.className="d-short";short.textContent=d.short;
+    btn.appendChild(cv);btn.appendChild(num);btn.appendChild(short);
+    btn.addEventListener("click",function(){setDepth(L);});
+    depthThumbs.appendChild(btn);
+    renderDepth(cv,L);
+  });
+  setDepth(4);
+
+  /* ---------- 逐层动画 ---------- */
+  var ANIM=[
+    {chip:"输入",title:"输入 · 原图 192×192",size:"192×192",
+     role:"原图统一缩放到 192×192，连同订单要求（网格、限色、背景模式、可用色卡）一起送进网络。",
+     change:"此刻图片还是平滑照片，网络还没开始理解它，也没有做任何背景分割。"},
+    {chip:"CNN stem",title:"CNN stem · 压缩成特征",size:"192×192 → 48×48",
+     role:"卷积层把图片压小 4 倍，每格汇总原来 4×4 区域，记下边缘、纹理、色块这类特征。",
+     change:"照片变成 48×48 特征图（蓝紫色偏是示意）。细节上限在这一步定死，后面放大也找不回来。"},
+    {chip:"插值",title:"插值 · 对齐豆板网格",size:"48×48 → 32×32",
+     role:"把 48×48 特征平滑缩放成目标网格，让特征格和豆板格一一对应。",
+     change:"格子数对齐了，但每格只知道自己附近一小块，画面还糊、颜色还脏——这就是“0 层 Transformer”的状态。"},
+    {chip:"位置编码",title:"位置编码 pos2d · 打上坐标",size:"32×32 不变",
+     role:"给每格叠加坐标信息，网络从此分得清左眼右眼、头顶脚底。",
+     change:"颜色没变（渐变层是坐标示意），但每格知道了自己在哪，为下一步全局交流做准备。"},
+    {chip:"Transformer 1",title:"Transformer 第 1 层 · 初步全局",size:"d=192 · 6 头",
+     role:"每格第一次参考整张图：主体轮廓成形，大色块归位，主体和背景初步分开。",
+     change:"从一团糊色块变成“能看出是只猫”，但五官仍糊，边缘粗糙。"},
+    {chip:"Transformer 2",title:"Transformer 第 2 层 · 保住细节",size:"d=192 · 6 头",
+     role:"第二轮交流，每格结合上下文修正自己，关键细节开始被特意保住。",
+     change:"眼睛、耳朵、围巾预期变得可辨，轮廓明显变干净。"},
+    {chip:"Transformer 3",title:"Transformer 第 3 层 · 接近完整",size:"d=192 · 6 头",
+     role:"第三轮交流，颜色关系和主体边界基本理顺。",
+     change:"和最终效果只差细微处：个别格子的颜色、边缘零星偏差。"},
+    {chip:"Transformer 4",title:"Transformer 第 4 层 · 想清楚了",size:"d=192 · 6 头",
+     role:"最后一轮全局交流，特征已经“想清楚”每格该是什么颜色、是不是主体。",
+     change:"边缘强化、细节保住、色块整齐。下一步把特征翻译成明确答案。"},
+    {chip:"Lab+fg",title:"输出头 · Lab 颜色 + fg 掩码",size:"每格 2 个答案",
+     role:"每格同时输出 Lab 连续颜色（左）和 fg 前景掩码（右：黑=主体，白=背景）。",
+     change:"背景分界在这一步产生——不是一开始抠图，而是和颜色同一层算出来的。"},
+    {chip:"选豆",title:"beadcore 选豆 · 吸附到色号",size:"规则层 · 不学习",
+     role:"写死的规则把 Lab 换成最近的可用色号，合并限色、修复孤立豆，背景格按 fg 留空。",
+     change:"连续颜色变成真实豆色，颜色种类收敛到限色以内，棋盘格是空位。"},
+    {chip:"成品",title:"成品图纸 · 照着拼",size:"32×32 · 去背景",
+     role:"最终交付：每格的色号（或留空）加每种颜色的豆数。",
+     change:"方格变成一颗颗带孔的豆。整条管线走完：网络负责理解，规则负责执行。"}
+  ];
+  function animSnapshot(i){
+    var cv=document.createElement("canvas");cv.width=760;cv.height=760;
+    var ctx=cv.getContext("2d");
+    if(i===0||i===1||i===8||i===9||i===10){
+      renderStage(cv,[0,1,0,0,0,0,0,0,5,6,7][i],32,32,"cut",14,false);
+    }else if(i===2){
+      clearStage(ctx);drawFlat(ctx,depthGrid(0),{grid:true});
+    }else if(i===3){
+      clearStage(ctx);
+      var a=drawFlat(ctx,depthGrid(0),{grid:false});
+      var gx=ctx.createLinearGradient(a.x,0,a.x+a.w,0);
+      gx.addColorStop(0,"rgba(37,99,235,.34)");gx.addColorStop(1,"rgba(244,93,58,.34)");
+      ctx.fillStyle=gx;ctx.fillRect(a.x,a.y,a.w,a.h);
+      var gy=ctx.createLinearGradient(0,a.y,0,a.y+a.h);
+      gy.addColorStop(0,"rgba(255,217,59,.20)");gy.addColorStop(1,"rgba(139,108,196,.26)");
+      ctx.fillStyle=gy;ctx.fillRect(a.x,a.y,a.w,a.h);
+      ctx.fillStyle="rgba(21,34,56,.75)";
+      ctx.font="700 20px ui-monospace,monospace";
+      ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText("(0,0)",a.x+6,a.y+6);
+      ctx.textAlign="right";ctx.textBaseline="bottom";ctx.fillText("(31,31)",a.x+a.w-6,a.y+a.h-6);
+    }else{
+      clearStage(ctx);drawFlat(ctx,depthGrid(i-3),{grid:true});
+    }
+    return cv;
+  }
+  var animSnaps=ANIM.map(function(_,i){return animSnapshot(i);});
+  var animCanvas=document.getElementById("animCanvas");
+  var animCtx=animCanvas.getContext("2d");
+  var animChips=document.getElementById("animChips");
+  var animPos=0,animPlaying=false,animTween=null,animShown=-1,animLastDrawn=-1;
+  var animReduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var animStepTimer=0;
+  ANIM.forEach(function(s,i){
+    if(i>0){
+      var ar=document.createElement("span");ar.className="arrow";ar.textContent="→";
+      ar.setAttribute("aria-hidden","true");animChips.appendChild(ar);
+    }
+    var b=document.createElement("button");
+    b.type="button";b.textContent=s.chip;b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label","跳到"+s.title);
+    b.addEventListener("click",function(){
+      animPlaying=false;
+      if(animReduced){animPos=i;animTween=null;}
+      else animTween=i;
+    });
+    animChips.appendChild(b);
+  });
+  function drawAnim(){
+    var S=animCanvas.width,N=32,tile=S/N;
+    if(animPos>=ANIM.length-1){
+      animCtx.globalAlpha=1;
+      animCtx.drawImage(animSnaps[ANIM.length-1],0,0);
+      return;
+    }
+    var i=Math.floor(animPos),t=animPos-i;
+    animCtx.globalAlpha=1;
+    animCtx.drawImage(animSnaps[i],0,0);
+    if(t<=0)return;
+    // 像素格波浪过渡：格子按对角线顺序逐个翻到下一层形态
+    for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+      var delay=(x+y)/(2*(N-1))*0.55;
+      var p=(t-delay)/0.45;
+      if(p<=0)continue;
+      if(p>1)p=1;
+      p=p*p*(3-2*p);
+      var inset=(1-p)*tile*0.5;
+      animCtx.globalAlpha=p;
+      animCtx.drawImage(animSnaps[i+1],x*tile,y*tile,tile,tile,
+        x*tile+inset,y*tile+inset,tile-2*inset,tile-2*inset);
+    }
+    animCtx.globalAlpha=1;
+  }
+  function syncAnimUI(){
+    var nearest=Math.round(animPos);
+    if(nearest!==animShown){
+      animShown=nearest;
+      var s=ANIM[nearest];
+      document.getElementById("animBadge").textContent=s.chip;
+      document.getElementById("animSize").textContent=s.size;
+      document.getElementById("animTitle").textContent=s.title;
+      document.getElementById("animRole").textContent=s.role;
+      document.getElementById("animChange").textContent=s.change;
+      document.getElementById("animProgress").textContent=
+        "第 "+(nearest+1)+" / "+ANIM.length+" 层";
+      Array.prototype.forEach.call(animChips.querySelectorAll("button"),function(b,i){
+        b.setAttribute("aria-pressed",i===nearest?"true":"false");
+      });
+      animCanvas.setAttribute("aria-label","逐层动画："+s.title+" 的图片形态");
+    }
+    document.getElementById("animScrub").value=Math.round(animPos/(ANIM.length-1)*1000);
+    document.getElementById("animPlay").textContent=
+      animPlaying?"⏸ 暂停":(animPos>=ANIM.length-1?"▶ 再播一遍":"▶ 播放");
+  }
+  var animLastTs=null;
+  function animLoop(ts){
+    if(animLastTs===null)animLastTs=ts;
+    var dt=Math.min(0.05,(ts-animLastTs)/1000);animLastTs=ts;
+    if(animPlaying){
+      if(animReduced){
+        animStepTimer+=dt;
+        if(animStepTimer>1.2){
+          animStepTimer=0;
+          animPos=Math.min(ANIM.length-1,Math.floor(animPos)+1);
+          if(animPos>=ANIM.length-1)animPlaying=false;
+        }
+      }else{
+        animPos+=dt*0.72;
+        if(animPos>=ANIM.length-1){animPos=ANIM.length-1;animPlaying=false;}
+      }
+    }else if(animTween!==null){
+      var dist=animTween-animPos;
+      var speed=Math.min(6,Math.max(2,Math.abs(dist)*2));
+      var step=speed*dt;
+      if(Math.abs(dist)<=step){animPos=animTween;animTween=null;}
+      else animPos+=dist>0?step:-step;
+    }
+    if(animPos!==animLastDrawn){
+      animLastDrawn=animPos;
+      drawAnim();syncAnimUI();
+    }
+    requestAnimationFrame(animLoop);
+  }
+  document.getElementById("animPlay").addEventListener("click",function(){
+    if(animPlaying){animPlaying=false;}
+    else{
+      if(animPos>=ANIM.length-1)animPos=0;
+      animTween=null;animPlaying=true;animStepTimer=0;
+    }
+    animLastDrawn=-1;
+  });
+  document.getElementById("animRestart").addEventListener("click",function(){
+    animPos=0;animTween=null;animPlaying=true;animStepTimer=0;animLastDrawn=-1;
+  });
+  document.getElementById("animScrub").addEventListener("input",function(e){
+    animPlaying=false;animTween=null;
+    animPos=(+e.target.value)/1000*(ANIM.length-1);
+  });
+  drawAnim();syncAnimUI();
+  requestAnimationFrame(animLoop);
+
+  /* ---------- 历史权重图鉴（效果图为形态模拟，指标按实测标注） ---------- */
+  function simGrid(o){
+    var base=sampleGrid(32,32,true),enh=enhance(base);
+    var blurred=blurCells(base.cells,32,32,o.blur||0);
+    var cells=blurred.map(function(c,i){
+      var e=enh.cells[i],mix=o.enhMix||0;
+      var mixed=[0,1,2].map(function(k){return c[k]*(1-mix)+e[k]*mix;});
+      var m=(mixed[0]+mixed[1]+mixed[2])/3,wash=o.wash||0;
+      var washed=mixed.map(function(v){return v*(1-wash)+m*wash;});
+      return boost(washed,o.sat==null?1:o.sat).map(function(v,k){
+        return Math.min(255,Math.max(0,v+(hashNoise(i,500+k)-0.5)*2*(o.noise||0)));
+      });
+    });
+    var mask=base.mask.map(function(mk,i){
+      if(!o.maskFlip)return mk;
+      var x=i%32,y=Math.floor(i/32),boundary=false;
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx=x+d[0],ny=y+d[1];
+        if(nx>=0&&ny>=0&&nx<32&&ny<32&&base.mask[ny*32+nx]!==mk)boundary=true;
+      });
+      var prob=boundary?o.maskFlip*2.4:o.maskFlip*0.18;
+      return hashNoise(i,700)<prob?!mk:mk;
+    });
+    return {cells:cells,mask:mask,gw:32,gh:32};
+  }
+  function renderWeightSim(canvas,sim){
+    var ctx=canvas.getContext("2d");clearStage(ctx);
+    var g=simGrid(sim);
+    if(sim.type==="mask"){
+      var a=fitArea(canvas,32,32);
+      checker(ctx,a,32,32);
+      for(var y=0;y<32;y++)for(var x=0;x<32;x++){
+        var i=y*32+x;
+        if(!g.mask[i])continue;
+        var edge=false;
+        [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+          var nx=x+d[0],ny=y+d[1];
+          if(nx<0||ny<0||nx>=32||ny>=32||!g.mask[ny*32+nx])edge=true;
+        });
+        ctx.fillStyle=edge?"#f45d3a":"#26334a";
+        ctx.fillRect(a.x+x*a.cell,a.y+y*a.cell,a.cell+0.5,a.cell+0.5);
+      }
+    }else{
+      drawBeads(ctx,g,beadSelect(g,"cut",sim.budget||24));
+    }
+  }
+  var WEIGHTS=[
+    {name:"beadformer_s",fam:"s",famName:"BeadFormer-S",params:"3.74M",size:"约 15 MB（估算）",
+     arch:["图片","特征提取","Transformer","291 类分类头*"],ioIn:"图片",ioOut:"每格一个 291 色分类",
+     metric:"未单独实测",real:false,
+     note:"S 路线：网络直接在 291 种豆色里做分类选色，和 V3 的 Lab 回归是两种思路。分类的麻烦是缺色时没法自然换色。",
+     sim:{type:"beads",blur:1,wash:.16,noise:16,sat:.92,maskFlip:.04,enhMix:.45,budget:24}},
+    {name:"beadformer_ft",fam:"s",famName:"BeadFormer-S",params:"3.74M",size:"约 15 MB（估算）",
+     arch:["图片","特征提取","Transformer","291 类分类头*"],ioIn:"图片",ioOut:"每格一个 291 色分类",
+     metric:"未单独实测",real:false,
+     note:"S 的微调（fine-tune）版，结构不变、权重继续训。模拟图比初版略干净，真实差距未单独测。",
+     sim:{type:"beads",blur:1,wash:.12,noise:11,sat:.95,maskFlip:.03,enhMix:.58,budget:24}},
+    {name:"beadformer_ft_best",fam:"s",famName:"BeadFormer-S",params:"3.74M",size:"约 15 MB（估算）",
+     arch:["图片","特征提取","Transformer","291 类分类头*"],ioIn:"图片",ioOut:"每格一个 291 色分类",
+     metric:"实测（S 系列已知）acc 0.452 · ΔE 9.69",real:true,
+     note:"S 微调的最佳 checkpoint。ΔE 9.69 明显输给 V3 的 5.32——直接分类 291 色这条路，后来被 Lab 回归取代。",
+     sim:{type:"beads",blur:1,wash:.10,noise:9,sat:.96,maskFlip:.025,enhMix:.65,budget:24}},
+    {name:"v01",fam:"cnn",famName:"CNN",params:"0.42M",size:"约 1.7 MB（估算）",
+     arch:["图片","CNN 卷积堆叠*","网格颜色"],ioIn:"图片",ioOut:"网格颜色（早期规格未记录）",
+     metric:"未实测",real:false,
+     note:"最早的纯 CNN 尝试，只有 0.42M 参数。没有 Transformer 的全局理解，预期就是局部平均、细节糊——和层数对比里 0 层的状态类似。",
+     sim:{type:"beads",blur:3,wash:.42,noise:30,sat:.7,maskFlip:.12,enhMix:.05,budget:24}},
+    {name:"outline_baseline",fam:"outline",famName:"OutlineNet",params:"0.47–0.57M",size:"约 2 MB（估算）",
+     arch:["图片","CNN 编码*","解码上采样*","轮廓掩码"],ioIn:"图片",ioOut:"主体轮廓 / 前景掩码",
+     metric:"未实测",real:false,
+     note:"OutlineNet 只做一件事：把主体轮廓分出来（橙色边缘、深色主体），不管颜色。baseline 是第一版，预期边缘毛糙、有零星误判。",
+     sim:{type:"mask",maskFlip:.14}},
+    {name:"outline_improved",fam:"outline",famName:"OutlineNet",params:"0.47–0.57M",size:"约 2 MB（估算）",
+     arch:["图片","CNN 编码*","解码上采样*","轮廓掩码"],ioIn:"图片",ioOut:"主体轮廓 / 前景掩码",
+     metric:"未实测",real:false,
+     note:"改进版。模拟图边缘比 baseline 干净一档，真实提升幅度未测。",
+     sim:{type:"mask",maskFlip:.07}},
+    {name:"outline_improved_hard",fam:"outline",famName:"OutlineNet",params:"0.47–0.57M",size:"约 2 MB（估算）",
+     arch:["图片","CNN 编码*","解码上采样*","轮廓掩码"],ioIn:"图片",ioOut:"主体轮廓 / 前景掩码",
+     metric:"未实测",real:false,
+     note:"从命名看是针对难例（hard case）加强的版本，预期复杂边缘更稳。未实测。",
+     sim:{type:"mask",maskFlip:.045}},
+    {name:"outline_improved_rl",fam:"outline",famName:"OutlineNet",params:"0.47–0.57M",size:"约 2 MB（估算）",
+     arch:["图片","CNN 编码*","解码上采样*","轮廓掩码"],ioIn:"图片",ioOut:"主体轮廓 / 前景掩码",
+     metric:"未实测",real:false,
+     note:"从命名看是加了强化学习（RL）优化的版本。未实测，模拟图只表示“预期更干净”。",
+     sim:{type:"mask",maskFlip:.035}},
+    {name:"outline_toonout",fam:"outline",famName:"OutlineNet",params:"0.47–0.57M",size:"约 2 MB（估算）",
+     arch:["图片","CNN 编码*","解码上采样*","轮廓掩码"],ioIn:"图片",ioOut:"主体轮廓 / 前景掩码",
+     metric:"未实测",real:false,
+     note:"ToonOut 数据方向的版本，预期对人物/卡通主体轮廓更擅长。未实测。",
+     sim:{type:"mask",maskFlip:.03}},
+    {name:"outline_onnx_量化版",fam:"outline",famName:"OutlineNet · ONNX",params:"0.47–0.57M",size:"量化压缩（具体未记录）",
+     arch:["图片","OutlineNet（量化）","ONNX 推理","轮廓掩码"],ioIn:"图片",ioOut:"主体轮廓 / 前景掩码",
+     metric:"未实测",real:false,
+     note:"把 OutlineNet 导出成 ONNX 并量化，是部署形态：体积更小、推理更快，代价是精度略有损失（量化一般规律，本权重未实测）。",
+     sim:{type:"mask",maskFlip:.055}},
+    {name:"beadformer_v3",fam:"v3",famName:"BeadFormer V3",params:"3.72M",size:"14.9 MB（实测）",
+     arch:["192 图","CNN stem 48","插值","位置编码","Transformer ×4","Lab+fg","选豆"],
+     ioIn:"图片 + avail 色卡 + grid + 条件",ioOut:"Lab 颜色 + fg 掩码 → 色号图纸",
+     metric:"实测 ΔE 5.32 · 孤立豆 0（32 格）",real:true,
+     note:"当前主力：Lab 回归 + 确定性选豆，缺色靠 avail 掩码从源头排除。层数消融和逐层动画讲的都是它。",
+     sim:{type:"beads",blur:0,wash:0,noise:0,sat:1,maskFlip:0,enhMix:1,budget:24}},
+    {name:"BeadNet V2 S0 (best)",fam:"s0",famName:"BeadNet V2",params:"34.2M",size:"约 131 MB（实测）",
+     arch:["图片 + 色卡/条件","大模型编码*","逐格选色*"],ioIn:"图片 + 任意色板/尺寸/条件",ioOut:"每格选色",
+     metric:"实测 acc 0.593 · dE 16.68",real:true,
+     note:"参数是 V3 的 9 倍，架构为任意色板/任意尺寸/条件输入设计，上限高；但数据量和训练没跟上，dE 16.68 约为 V3 的 3 倍，现阶段不能用。模拟图表现的是颜色塌缩、发灰。",
+     sim:{type:"beads",blur:2,wash:.45,noise:18,sat:.62,maskFlip:.05,enhMix:.1,budget:8}}
+  ];
+  var weightGrid=document.getElementById("weightGrid");
+  WEIGHTS.forEach(function(w){
+    var card=document.createElement("article");
+    card.className="w-card";card.setAttribute("data-family",w.fam);
+    var head=document.createElement("div");head.className="w-head";
+    var h3=document.createElement("h3");h3.textContent=w.name;
+    var fam=document.createElement("span");fam.className="w-fam";fam.textContent=w.famName;
+    head.appendChild(h3);head.appendChild(fam);card.appendChild(head);
+    var cv=document.createElement("canvas");cv.width=420;cv.height=420;
+    cv.setAttribute("role","img");
+    cv.setAttribute("aria-label",w.name+" 效果形态模拟图（非真实输出）");
+    card.appendChild(cv);
+    var arch=document.createElement("div");arch.className="w-arch";
+    arch.setAttribute("aria-label",w.name+" 架构结构示意");
+    w.arch.forEach(function(step,i){
+      if(i>0){var ar=document.createElement("i");ar.textContent="→";arch.appendChild(ar);}
+      var s=document.createElement("span");s.textContent=step;
+      if(/Transformer|分类头|掩码|Lab/.test(step))s.className="hot";
+      arch.appendChild(s);
+    });
+    card.appendChild(arch);
+    var rows=document.createElement("div");rows.className="w-rows";
+    rows.innerHTML="<div><b>输入</b> </div><div><b>输出</b> </div><div><b>参数</b> </div><div><b>大小</b> </div>";
+    rows.children[0].appendChild(document.createTextNode(w.ioIn));
+    rows.children[1].appendChild(document.createTextNode(w.ioOut));
+    rows.children[2].appendChild(document.createTextNode(w.params));
+    rows.children[3].appendChild(document.createTextNode(w.size));
+    card.appendChild(rows);
+    var metric=document.createElement("div");
+    metric.className="w-metric "+(w.real?"real":"none");
+    metric.innerHTML=w.real?"<b></b>":"指标：<b>未实测</b>";
+    if(w.real)metric.querySelector("b").textContent=w.metric;
+    card.appendChild(metric);
+    var note=document.createElement("p");note.className="w-note";note.textContent=w.note;
+    card.appendChild(note);
+    weightGrid.appendChild(card);
+    renderWeightSim(cv,w.sim);
+  });
+  var archNote=document.createElement("p");
+  archNote.className="note";
+  archNote.textContent="架构图中带 * 的步骤为按家族路线画的结构示意，确切层数以仓库代码为准；V3 的结构为确切值。";
+  weightGrid.parentNode.insertBefore(archNote,weightGrid.nextSibling);
+  document.getElementById("weightFilter").addEventListener("click",function(e){
+    var btn=e.target.closest("button");if(!btn)return;
+    Array.prototype.forEach.call(this.children,function(b){b.setAttribute("aria-pressed","false");});
+    btn.setAttribute("aria-pressed","true");
+    var f=btn.getAttribute("data-filter");
+    Array.prototype.forEach.call(weightGrid.children,function(card){
+      card.style.display=(f==="all"||card.getAttribute("data-family")===f)?"":"none";
+    });
+  });
+
+  /* ---------- 权重矩阵装饰 ---------- */
+  (function(){
+    var m=document.getElementById("matrix");
+    for(var i=0;i<18*6;i++){
+      var cell=document.createElement("i");
+      var v=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;
+      cell.style.opacity=(0.15+v*0.85).toFixed(2);
+      if(v>0.82)cell.style.background="var(--coral)";
+      else if(v<0.2)cell.style.background="var(--teal)";
+      m.appendChild(cell);
+    }
+  })();
+
+  /* ---------- avail 掩码 ---------- */
+  var dotsBox=document.getElementById("availDots");
+  var dotEls=[];
+  for(var d=0;d<291;d++){
+    var dot=document.createElement("i");
+    dot.style.background="hsl("+Math.round(d/291*360)+",68%,55%)";
+    dotsBox.appendChild(dot);dotEls.push(dot);
+  }
+  function renderAvail(){
+    // 用确定性伪随机决定哪些色缺货，保证每次打开一致
+    var order=dotEls.map(function(_,i){return i;}).sort(function(a,b){
+      return ((a*2654435761)%1000)-((b*2654435761)%1000);
+    });
+    var offCount=291-state.avail;
+    var offSet={};
+    order.slice(0,offCount).forEach(function(i){offSet[i]=true;});
+    dotEls.forEach(function(el,i){el.classList.toggle("off",!!offSet[i]);});
+    document.getElementById("availText").textContent=
+      "当前可用 "+state.avail+" 色，缺货 "+(291-state.avail)+" 色。缺的色不会出现在图纸里，选豆层会自动改用最接近的可用色。";
+  }
+  segWire("availSeg","data-avail",function(v){state.avail=+v;renderAvail();refresh();});
+  renderAvail();
+
+  refresh();
+})();
+</script>
+</body>
+</html>

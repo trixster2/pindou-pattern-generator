@@ -1,0 +1,13 @@
+{
+  "schema_version": "hatch.probe_ui_summary.v1",
+  "slug": "pin-dou-quan-zhong-zhu-ceng-dui-bi",
+  "session_id": "6ddf0ab2-00b6-4fe8-8b20-89d831842ad3",
+  "observes": 2,
+  "acts": 4,
+  "acts_ok": 4,
+  "interactive_nodes": 26,
+  "viewports_seen": [
+    "mobile"
+  ],
+  "findings": []
+}

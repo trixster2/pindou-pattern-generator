@@ -1,0 +1,34 @@
+# 拼豆生成器 Netlify 部署配置（与 index.html / assets/ 同放发布根目录）
+#
+# 多线程（SharedArrayBuffer）需要跨源隔离：COOP + COEP。
+# 关键：头必须覆盖 /* 全部路径，尤其 /assets/ort-wasm-simd-threaded.js
+# 这个 em-pthread worker 脚本。只给 HTML 加头时，worker 脚本因 COEP
+# 不匹配被浏览器拦（ERR_BLOCKED_BY_RESPONSE），emscripten 永远等
+# worker 就绪，AI 初始化卡死不报错（v7 事故）。CORP same-origin
+# 让 require-corp 下同源资源（含 worker/wasm/onnx）明确放行。
+# 页面无任何跨源资源，require-corp 不会误伤；不支持 COEP 的浏览器
+# 自动退单线程（bead-ai.js probePthread 预检兜底，绝不卡死）。
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+    Cross-Origin-Resource-Policy = "same-origin"
+
+# 静态资产带 ?v= 版本号，内容不变 -> 一年不可变缓存，重复访问零下载；
+# HTML 不缓存，保证新版本立刻生效（资产靠 ?v= 递增失效）。
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"

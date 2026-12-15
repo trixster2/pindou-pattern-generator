@@ -1,0 +1,8 @@
+{
+  "description": "Static fuse-bead pattern generator for Netlify deployment with V3 ONNX inference.",
+  "entry": "index.html",
+  "name": "拼豆生成器静态版",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "pin-dou-sheng-cheng-qi-jing-tai-ban"
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": "hatch.probe_ui_session.v1",
+  "socket": "/home/hatch/workspace/ts-spaces/pin-dou-quan-zhong-zhu-ceng-dui-bi/.harness/probe-ui/sock",
+  "slug": "pin-dou-quan-zhong-zhu-ceng-dui-bi",
+  "url": "https://artifact-capture.invalid/spaces/v2/hatch-audit-22fe71ca-cc84-4338-bba5-4fe91a214334/",
+  "audit_session_id": "6ddf0ab2-00b6-4fe8-8b20-89d831842ad3",
+  "pid": 7601
+}

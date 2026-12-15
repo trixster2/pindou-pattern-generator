@@ -1,0 +1,13 @@
+{
+  "schema_version": "hatch.probe_ui_summary.v1",
+  "slug": "zhong-guo-pin-dou-shi-chang-diao-yan",
+  "session_id": "1ae668a6-524d-4870-9646-d261d03e4459",
+  "observes": 3,
+  "acts": 3,
+  "acts_ok": 3,
+  "interactive_nodes": 19,
+  "viewports_seen": [
+    "mobile"
+  ],
+  "findings": []
+}

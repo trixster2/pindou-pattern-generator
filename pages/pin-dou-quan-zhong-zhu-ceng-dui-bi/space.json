@@ -1,0 +1,8 @@
+{
+  "description": "A comparison page showing each fuse-bead model weight's architecture layers and per-layer effects side by side.",
+  "entry": "index.html",
+  "name": "拼豆权重逐层对比",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "pin-dou-quan-zhong-zhu-ceng-dui-bi"
+}

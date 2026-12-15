@@ -1,0 +1,8 @@
+{
+  "schema_version": "hatch.probe_ui_session.v1",
+  "socket": "/home/hatch/workspace/ts-spaces/beadformer-v3-zhu-ceng-tu-jie/.harness/probe-ui/sock",
+  "slug": "beadformer-v3-zhu-ceng-tu-jie",
+  "url": "https://artifact-capture.invalid/spaces/v2/hatch-audit-4964d038-92b7-4ba8-9298-595a75238d54/",
+  "audit_session_id": "205ff325-4c72-4367-b4fa-69ab66f8a276",
+  "pid": 6721
+}
