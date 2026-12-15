@@ -1,13 +1,5 @@
-# 测试产物与本地环境
-shots/
 __pycache__/
-*.py[cod]
-*.log
-.venv/
-venv/
+*.pyc
+.venv*/
 node_modules/
-
-# 临时/损坏副本
-web/js/*.corrupt
-web/js/*.recovered.js
-*.tmp
+*.zip
