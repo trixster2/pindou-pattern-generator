@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>中国拼豆市场调研</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f2f5f7;--surface:#ffffff;--surface2:#eaf0f3;--ink:#16222c;--muted:#5b6b78;--line:#d8e1e7;
+--coral:#e8483f;--teal:#0b8f7d;--yellow:#d99a00;--blue:#2f5fe3;--pink:#d94f8a;--purple:#7357c9;
+--coral-bg:#fdecea;--teal-bg:#e2f4f0;--yellow-bg:#fdf3d7;--blue-bg:#e7edfd;--shadow:0 10px 30px rgba(22,34,44,.08);
+}
+@media (prefers-color-scheme:dark){
+:root{--bg:#10161c;--surface:#18222c;--surface2:#202d39;--ink:#edf3f7;--muted:#a7b6c2;--line:#2d3d4b;
+--coral:#ff7a6e;--teal:#3ecbb4;--yellow:#f2c14e;--blue:#7ea2ff;--pink:#f08ab8;--purple:#ab97ec;
+--coral-bg:#3a2321;--teal-bg:#17352f;--yellow-bg:#38300f;--blue-bg:#1e2b4d;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,sans-serif;line-height:1.75;font-size:16px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{min-height:40px;font:inherit}
+a{color:var(--blue)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:"Noto Serif SC",serif;line-height:1.3;margin:0}
+h2{font-size:clamp(26px,4vw,38px);font-weight:900}
+h3{font-size:20px;font-weight:900}
+p{margin:0}
+.small{font-size:13px;color:var(--muted)}
+.src{font-size:12.5px;color:var(--muted);line-height:1.6}
+.tag{display:inline-flex;align-items:center;min-height:26px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--surface2);color:var(--muted)}
+.tag.fact{background:var(--teal-bg);color:var(--teal)}
+.tag.est{background:var(--yellow-bg);color:var(--yellow)}
+.tag.judge{background:var(--blue-bg);color:var(--blue)}
+.tag.warn{background:var(--coral-bg);color:var(--coral)}
+/* hero */
+.hero{background:var(--surface);border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:44px 0 40px}
+.hero h1{font-size:clamp(34px,5.6vw,58px);font-weight:900;letter-spacing:.01em}
+.hero h1 .hl{color:var(--coral)}
+.hero .sub{font-size:18px;color:var(--muted);margin-top:16px}
+.verdict{margin-top:22px;border:2px solid var(--ink);border-radius:16px;padding:18px 20px;background:var(--yellow-bg)}
+.verdict b{font-size:17px}
+.hero img{width:100%;height:auto;border-radius:20px;display:block;box-shadow:var(--shadow)}
+.dots{display:flex;gap:7px;margin-bottom:18px}
+.dots i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 3.5px rgba(255,255,255,.55)}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;gap:8px;flex-wrap:wrap;padding:10px 20px;max-width:1120px;margin:0 auto}
+.nav-in a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
+.nav-in a:hover{border-color:var(--coral);color:var(--coral)}
+section{padding:52px 0 8px;scroll-margin-top:70px}
+.sec-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
+.sec-no{flex:0 0 auto;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:19px;color:#fff;background:var(--coral)}
+.sec-head p{color:var(--muted);margin-top:6px;max-width:760px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.metric{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.metric .num{font-size:clamp(26px,3.4vw,36px);font-weight:900;line-height:1.15}
+.metric .lab{font-weight:700;margin-top:4px}
+.callout{border-radius:16px;padding:18px 20px;margin-top:18px}
+.callout.yellow{background:var(--yellow-bg)}
+.callout.coral{background:var(--coral-bg)}
+.callout.teal{background:var(--teal-bg)}
+.callout.blue{background:var(--blue-bg)}
+ul.tight{margin:8px 0 0;padding-left:20px}
+ul.tight li{margin:6px 0}
+/* bars */
+.bar-row{margin:16px 0}
+.bar-row .bl{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:700}
+.bar-row .bl span:last-child{white-space:nowrap}
+.track{height:16px;background:var(--surface2);border-radius:8px;overflow:hidden;margin-top:6px}
+.fill{height:100%;border-radius:8px}
+/* table as rows */
+.rows{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.row{display:grid;gap:6px 18px;padding:16px 18px;border-top:1px solid var(--line)}
+.row:first-child{border-top:none}
+.row.head{background:var(--surface2);font-weight:900;font-size:14px}
+.r-scale{grid-template-columns:1.3fr .9fr 1.2fr .8fr}
+.r-board{grid-template-columns:.7fr 1.1fr 1fr 1.6fr}
+.r-price{grid-template-columns:1.2fr 1.5fr 1.2fr}
+.r-opp{grid-template-columns:1.1fr .8fr 1.2fr 1.3fr 1.2fr}
+.cell b{display:block}
+.cred{font-weight:900}
+.cred.hi{color:var(--teal)}.cred.mid{color:var(--yellow)}.cred.lo{color:var(--coral)}
+/* timeline */
+.tl{position:relative;margin-left:10px;padding-left:28px;border-left:3px solid var(--line)}
+.tl-item{position:relative;padding:0 0 24px}
+.tl-item::before{content:"";position:absolute;left:-38px;top:7px;width:15px;height:15px;border-radius:50%;background:var(--coral);box-shadow:inset 0 0 0 3.5px rgba(255,255,255,.6)}
+.tl-item:nth-child(2)::before{background:var(--yellow)}
+.tl-item:nth-child(3)::before{background:var(--teal)}
+.tl-item:nth-child(4)::before{background:var(--blue)}
+.tl-item:nth-child(5)::before{background:var(--pink)}
+.tl-item:nth-child(6)::before{background:var(--purple)}
+.tl-item:nth-child(7)::before{background:var(--coral)}
+.tl-item:nth-child(8)::before{background:var(--teal)}
+.tl-date{font-weight:900;color:var(--coral)}
+/* filters / brands */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.filters button{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.brand{display:flex;flex-direction:column;gap:8px}
+.brand .pos{font-weight:700;color:var(--muted);font-size:14px}
+.brand .price{font-weight:900;color:var(--coral)}
+.brand p{font-size:14.5px}
+.brand .lab2{font-weight:900;font-size:13px}
+.hidden{display:none!important}
+/* calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.calc label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.calc input,.calc select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.calc-out{background:var(--surface2);border-radius:14px;padding:18px}
+.calc-out .big{font-size:30px;font-weight:900;line-height:1.3}
+/* toggle */
+.toggle{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.toggle button{padding:9px 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:900;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff}
+ol.advice{margin:0;padding-left:22px}
+ol.advice li{margin:10px 0}
+.sources{font-size:14px}
+.sources li{margin:10px 0;overflow-wrap:anywhere}
+.sources a{display:inline-block;padding:2px 0}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+@media(max-width:860px){
+.hero-grid{grid-template-columns:1fr;padding:32px 0}
+.grid2,.grid3,.calc{grid-template-columns:1fr}
+.grid4{grid-template-columns:1fr 1fr}
+.row.head{display:none}
+.r-scale,.r-board,.r-price,.r-opp{grid-template-columns:1fr}
+.cell::before{content:attr(data-l);display:block;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.04em}
+section{padding-top:40px}
+}
+@media(max-width:480px){.grid4{grid-template-columns:1fr}.wrap{padding:0 16px}.card{padding:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap hero-grid">
+<div>
+<div class="dots" aria-hidden="true"><i style="background:#e8483f"></i><i style="background:#f2b705"></i><i style="background:#0b8f7d"></i><i style="background:#2f5fe3"></i><i style="background:#d94f8a"></i><i style="background:#7357c9"></i></div>
+<h1>中国<span class="hl">拼豆</span>市场调研</h1>
+<p class="sub">融合豆 / Fuse Beads / Perler Beads —— 一个 2024 年 11 月点火、2025 年秋至 2026 年春节真正爆发的品类。视角：消费者 + 想入局的商家/创业者。调研日期：2026-12-13。</p>
+<div class="verdict">
+<b>一句话结论 <span class="tag judge">推测/建议</span></b>
+<p style="margin-top:6px">品类大概率留下来（耗材复购 + 情绪消费），但 2025—2026 的开店/白牌红利已过。现在入局应避开“纯拼豆店 + 低价白牌豆”正面战场，优先做合规材料品牌、图纸/IP 授权内容、工具设备、复合业态体验，或跨境——且先用小批量验证复购，而非重资产开店。</p>
+</div>
+<p class="src" style="margin-top:14px">标注规则：<span class="tag fact">事实</span> 有明确来源的报道/公告；<span class="tag est">估算</span> 机构/媒体估算，口径见注；<span class="tag judge">推测/建议</span> 本报告基于证据的判断。查不到可靠来源处明确写“查不到”。价格为 2026 年公开报道区间，非实时电商下单价，下单前须复核。</p>
+</div>
+<div><img src="assets/hero-beads.webp" alt="插图：镊子把彩色拼豆放上豆板，板上拼出粉色爱心与蓝黄星星图案，周围散落各色豆子"></div>
+</div>
+</header>
+
+<nav aria-label="章节导航"><div class="nav-in">
+<a href="#summary">执行摘要</a><a href="#scale">市场规模</a><a href="#users">用户画像</a><a href="#product">产品规格</a><a href="#brands">品牌竞争</a><a href="#price">价格体系</a><a href="#channels">渠道内容</a><a href="#supply">供应链</a><a href="#risk">风险监管</a><a href="#chance">机会建议</a><a href="#trend">未来趋势</a><a href="#sources">来源</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- 执行摘要 -->
+<section id="summary">
+<div class="sec-head"><div class="sec-no">摘</div><div><h2>执行摘要：八个判断</h2><p>先看结论，细节与出处在后面各章。每个数字都带着它的口径一起读。</p></div></div>
+<div class="grid4">
+<div class="metric"><div class="num" style="color:var(--coral)">15.7 亿元</div><div class="lab">2025-09—2026-08 三大平台线上销售额</div><p class="src">上年同期 0.81 亿元；销量 490 万→9400 万件，均价 16—17 元/件。魔镜洞察 Moojing，2026-10-04。</p></div>
+<div class="metric"><div class="num" style="color:var(--teal)">2.91 亿元</div><div class="lab">2025 自然年主流电商销售额，同比 +896%</div><p class="src">魔镜洞察观测，不含线下；经 China Daily / 36氪 / 共研网转引，2026。</p></div>
+<div class="metric"><div class="num" style="color:var(--blue)">77.78%</div><div class="lab">用户中女性占比</div><p class="src">艾媒咨询 2026 调查；样本量/抽样方法在公开摘要中未披露，引用须保留此 caveat。</p></div>
+<div class="metric"><div class="num" style="color:var(--yellow)">2.6mm</div><div class="lab">中国成人市场事实标准豆径</div><p class="src">配合 MARD 色号体系；5mm 是全球/儿童经典规格，1.2mm 微型豆是小众进阶。各规格占比 % 查不到可靠来源。</p></div>
+</div>
+<div class="card" style="margin-top:18px">
+<ol class="advice">
+<li><b>不是新发明，是老品类被点火。</b>拼豆 1971 年前后源于瑞典养老院康复训练，1980 年代被 Perler 引入北美，2000 年代初进入中国后长期在美术班/儿童手工课小众存在。2024 年 11 月《永夜星河》丁禹兮直播展示自制拼豆胸针，淘宝“拼豆”周搜索量同比涨超 20 倍；但魔镜复盘认为饭圈期（2024-11 至 2025-04）月销仅 300 万—700 万元，<b>大众爆发在 2025 年秋</b>，2026 年 1—2 月寒假首峰、7 月再创新高。<span class="src">投资界 2026-10-09；36氪；Moojing 2026-10-04</span></li>
+<li><b>规模口径极不一致，必须分开看。</b>义乌指数 2026-03 估算“国内整体市场约 10 亿元”，已被后来的线上观测值超过，说明早期估算偏低或口径不同，不能把几个数字相加。共研网称 2025 年 6.5 亿元、2027 年 13.5 亿元，方法未公开，可信度低。</li>
+<li><b>用户以年轻女性为绝对主力。</b>Z 世代 + 千禧一代合计超 90%，新一线 + 二线合计 70.99%，上班族 + 自由职业者 93.41%，客单价集中 51—100 元，频次以每月 1 次及以上为主。<span class="src">艾媒咨询 2026，caveat 同上</span> 线下个案更极端：成都多家店主称“00 后女性占比超 96%”（红星新闻经网易 2026-03）——场景不同，不应混用。</li>
+<li><b>竞争是“有品类、无品牌”的分层混战。</b>MARD 靠色卡成为“度量衡”但贵且难抢；优肯/Artkal 是 17 年外贸老厂；COCO、黄豆豆、咪小窝等中端质价比；义乌白牌低价走量；名创优品跨界、乐立克吃设备端。<b>各品牌市占率查不到可靠来源</b>，CR5 不足 20% 仅见共研网一说（估算）。</li>
+<li><b>赚钱逻辑不在豆子，在时间、内容与合规。</b>普通品牌豆 1.3—1.5 元/千颗、MARD 约 5.28 元/千颗；线下体验 15—30 元/小时、名义毛利率 80%—90%，但价格战已卷到 9.9 元不限时，报道称纯拼豆店存活率不足三成。代拼按颗计价本质卖苦力，时薪极低。<span class="src">投资界/钛媒体 2026</span></li>
+<li><b>监管已在 2026 年下半年实质收紧，这是入局者最大的变量。</b>2026-07 市场监管总局公告按 14 岁划线（详见风险章）；GB 6675-2025 玩具安全新国标 2026-11-01 实施，新增甲醛、TVOC 等 10 类有害物质限量。</li>
+</ol>
+</div>
+</section>
+
+<!-- 规模 -->
+<section id="scale">
+<div class="sec-head"><div class="sec-no" style="background:var(--teal)">1</div><div><h2>市场规模与增速</h2><p>口径不同，不可直接相加/比较。任何“2026 年市场 XX 亿”的单一数字，都必须追问：含不含线下体验店？含不含工具设备？是 GMV 还是零售额？</p></div></div>
+
+<div class="card">
+<h3>三大平台线上销售额：三年对照（同一口径）</h3>
+<p class="src">Moojing Market Intelligence，2026-10-04 发布；三大电商平台标题含“拼豆”的玩具/文具类目观测，不含实体店及部分小平台。方法公开，可信度较高。</p>
+<div class="bar-row"><div class="bl"><span>再上年同期（12 个月）</span><span>0.22 亿元</span></div><div class="track"><div class="fill" style="width:1.4%;background:var(--muted)"></div></div></div>
+<div class="bar-row"><div class="bl"><span>上年同期（12 个月）</span><span>0.81 亿元 · 490 万件</span></div><div class="track"><div class="fill" style="width:5.2%;background:var(--yellow)"></div></div></div>
+<div class="bar-row"><div class="bl"><span>2025-09 — 2026-08</span><span>15.7 亿元 · 9400 万件</span></div><div class="track"><div class="fill" style="width:100%;background:var(--coral)"></div></div></div>
+<p class="small">注：2.91 亿元是 2025 自然年、爆发只占下半年；15.7 亿元是完整 12 个月且含 2026 年寒暑假双峰，跳升合理，不代表“一年涨 19 倍是常态增速”。2026-07 单月线上峰值 2.37 亿元；内容电商占最新一年 36%、8 月超 50%（Moojing）。</p>
+</div>
+
+<div class="rows" style="margin-top:18px">
+<div class="row head r-scale"><div>数据</div><div>数值</div><div>口径 / 来源</div><div>可信度</div></div>
+<div class="row r-scale"><div class="cell" data-l="数据"><b>2025 年主流电商销售额</b></div><div class="cell" data-l="数值">2.91 亿元，同比 +896.46%</div><div class="cell" data-l="口径 / 来源">主流电商平台观测，不含线下。魔镜洞察，经 China Daily/36氪/共研网转引，2026</div><div class="cell cred hi" data-l="可信度">较高（多源一致）</div></div>
+<div class="row r-scale"><div class="cell" data-l="数据"><b>2025-09—2026-08 线上销售额</b></div><div class="cell" data-l="数值">15.7 亿元；9400 万件；均价 16—17 元/件</div><div class="cell" data-l="口径 / 来源">三大平台标题含“拼豆”类目观测。Moojing，2026-10-04</div><div class="cell cred hi" data-l="可信度">较高（方法公开）</div></div>
+<div class="row r-scale"><div class="cell" data-l="数据"><b>国内整体市场规模</b></div><div class="cell" data-l="数值">约 10 亿元，持续扩容</div><div class="cell" data-l="口径 / 来源">义乌·中国小商品指数估算，方法未详述，2026-03-11</div><div class="cell cred mid" data-l="可信度">中（已被后续线上观测超过）</div></div>
+<div class="row r-scale"><div class="cell" data-l="数据"><b>预测序列</b></div><div class="cell" data-l="数值">2025 年 6.5 亿 → 2026 年破 10 亿 → 2027 年 13.5 亿 → 2029 年 21.6 亿</div><div class="cell" data-l="口径 / 来源">共研产业研究院“公开信息+访谈+分析师判断”，2026 报告售卖页</div><div class="cell cred lo" data-l="可信度">低（卖报告机构，方法不透明）</div></div>
+<div class="row r-scale"><div class="cell" data-l="数据"><b>全球市场</b></div><div class="cell" data-l="数值">约 6.6 亿美元（2026）→ 10.7 亿（2035，CAGR 约 5.5%）；另一说全球约 200 亿元人民币</div><div class="cell" data-l="口径 / 来源">投资界 2026-10-09 引行业数据；共研网。口径冲突</div><div class="cell cred lo" data-l="可信度">低—中，两说不可并用</div></div>
+</div>
+
+<h3 style="margin:34px 0 18px">爆发时间线 <span class="tag fact">事实</span></h3>
+<div class="tl">
+<div class="tl-item"><span class="tl-date">1971 / 1980s / 2000s</span><p>瑞典康复工具 → Perler 北美儿童玩具 → 进入中国美术/手工课。<span class="src">投资界 2026-10-09</span></p></div>
+<div class="tl-item"><span class="tl-date">2014</span><p>马尔德（MARD）创立，推 2.6mm + 221 色体系。<span class="src">钛媒体/娱乐资本论 2026-06-13</span></p></div>
+<div class="tl-item"><span class="tl-date">2024-11</span><p>《永夜星河》事件：搜索涨 20 倍、材料包断货、腾讯官方同款挂件 39.9 元 vs 闲鱼 8.8—9.9 元包邮。<span class="src">36氪/电商在线</span></p></div>
+<div class="tl-item"><span class="tl-date">2024-12</span><p>淘宝天猫正式建立拼豆类目。<span class="src">共研网引述，未见淘宝官方原文，标注为二手</span></p></div>
+<div class="tl-item"><span class="tl-date">2025-06 起</span><p>品类全面爆发，下半年环比增速“超四位数”、平台商品数半年翻 6 倍；淘宝列拼豆为《2025 年度十大商品》第二、搜索量同比近 +500%。<span class="src">共研网引魔镜/平台数据；淘宝经多家媒体 2026</span></p></div>
+<div class="tl-item"><span class="tl-date">2026 春节</span><p>抖音生活服务 Z 世代拼豆团购订单同比 <b>+9018%</b>，为第二名宠物寄养增幅的 26 倍。注意：团购订单量、基数极低时的同比，不能外推为市场增速。<span class="src">抖音数据经浙江日报 2026-03-23、腾讯新闻 2026-04-02</span></p></div>
+<div class="tl-item"><span class="tl-date">2026 上半年</span><p>抖音“拼豆”主话题播放从 2025 年底 59 亿冲至 290 亿、衍生话题超 350 亿；小红书“我染上了拼豆”浏览量各时点报道为 28 亿（2026-03）→ 61.5 亿（2026-04）→ 110 亿+（2026-10）→ 117 亿。数字随时间增长、口径为话题浏览量，不等于用户数。<span class="src">投资界 2026-10-09；浙江日报；腾讯新闻；36氪</span></p></div>
+<div class="tl-item"><span class="tl-date">企业注册</span><p>企查查截至 2025-12 现存手作相关企业 1.72 万家、2025 年注册 6558 家；天眼查称近一年新增手作企业超 7000 家；投资界称现存拼豆相关企业 97.2% 成立不到 1 年、2026 年前 5 个月新注册 1476 家 vs 2016—2025 十年合计 157 家。三组口径（手作 vs 拼豆相关）不同，不可混用，但方向一致：<b>供给爆炸</b>。</p></div>
+</div>
+
+<div class="card">
+<h3>为什么火：五个驱动</h3>
+<ol class="advice">
+<li><b>低门槛 + 即时反馈。</b>1.3 元/千颗起、0.5—3 小时完工，对比乐高数百上千元、十字绣数周。中国青年报 2026-03 对 1669 名年轻人（以大学生为主）调查：拼豆爱好者中 66% 为“把喜欢的形象做成实物”、65% 为专注/放松（Moojing 转引）——<b>谷子/二次元/饭圈“自推实体化”是第一动机，解压紧随其后</b>，而非单纯“戒手机”（Moojing 明确说 screen fatigue 证据较薄）。</li>
+<li><b>情绪消费/悦己经济。</b>艾媒称 2025 年中国情绪经济市场 2.7 万亿元、2029 年破 4.5 万亿（经红星新闻转引）——这是大盘背景，不能证明拼豆份额。上海社科院曹祎遐归纳：门槛低成就感高、沉浸疗愈、自我表达与社交货币（上观新闻）。</li>
+<li><b>社交媒体闭环。</b>小红书种草晒图/交换图纸、抖音直播转化 + 团购、美团引流线下。内容电商份额快速上升（36% → 8 月超 50%）说明<b>需求由内容制造，而非货架搜索</b>。</li>
+<li><b>便宜供给。</b>义乌/宁波/汕头成熟塑料产业带、3—5 万元可开店、烫画机约 550 元量级，供给跟得上才有价格战。</li>
+<li><b>假期效应。</b>寒暑假双峰，线下店依赖学生假期。</li>
+</ol>
+</div>
+</section>
+
+<!-- 用户 -->
+<section id="users">
+<div class="sec-head"><div class="sec-no" style="background:var(--pink)">2</div><div><h2>用户画像</h2><p>主力数据来自艾媒咨询《2026 年中国“拼豆”行业发展状况与消费行为调查数据》公开摘要——样本量与抽样方法未披露，这是引用时必须保留的 caveat。</p></div></div>
+<div class="grid2">
+<div class="card">
+<h3>谁在买（艾媒 2026 调查）</h3>
+<div class="bar-row"><div class="bl"><span>女性占比</span><span>77.78%</span></div><div class="track"><div class="fill" style="width:77.78%;background:var(--pink)"></div></div></div>
+<div class="bar-row"><div class="bl"><span>Z 世代 + 千禧一代</span><span>超 90%</span></div><div class="track"><div class="fill" style="width:90%;background:var(--coral)"></div></div></div>
+<div class="bar-row"><div class="bl"><span>新一线 + 二线城市</span><span>70.99%</span></div><div class="track"><div class="fill" style="width:70.99%;background:var(--blue)"></div></div></div>
+<div class="bar-row"><div class="bl"><span>上班族 + 自由职业者</span><span>93.41%</span></div><div class="track"><div class="fill" style="width:93.41%;background:var(--teal)"></div></div></div>
+<p class="small">月入 5001—15000 元突出。学生在假期/线下占比高，与艾媒样本构成有关，勿绝对化。男性/亲子爸爸等细分占比<b>查不到可靠来源</b>。成人用户占比从 2022 年 20% 升至 2025 年 50% 以上一说来自共研网，低可信；儿童仍是重要人群（监管按玩具管），但增量在成人。</p>
+</div>
+<div class="card">
+<h3>花多少、多常买</h3>
+<ul class="tight">
+<li><b>客单价 51—100 元集中</b>（艾媒调查）；线上单件均价 16—17 元（Moojing，含补充包等小件）；线下 20—90 元/次（投资界）。三个数字口径完全不同：调查客单 vs 电商件均价 vs 门店人均。</li>
+<li><b>频次以每月 1 次及以上为主</b>（艾媒）；豆子是易耗品、补货刚需（投资界）；成都连锁个案门店复购率 10%—20%（红星 2026-03）。<b>全行业复购率查不到可靠来源</b>；材料复购与门店复购是两回事。</li>
+<li><b>城市两极：</b>线上调查偏高线（新一线+二线 70.99%），线下供给已下沉——三四线核心商圈 1 公里内超 5 家店（财闻 2026-03-31 查上饶、衢州等）。</li>
+<li><b>场景：</b>自玩解压、送礼、亲子、情侣/闺蜜社交、团建、摆摊/代拼变现、开体验店。亲子/送礼/摆摊各自占比<b>查不到可靠来源</b>。</li>
+<li><b>决策因素：</b>最看重优质原料、IP 联名、价格优惠；不满质量参差、山寨（艾媒）。安全已进入购买决策，不只是价格。</li>
+</ul>
+<div class="callout teal"><b>消费者路径共识：</b>新手先在线下花 20—50 元体验 1 次再决定是否入坑买全套，是多家报道中店主与玩家的共识；资深玩家在家建“工作台”花费近千元亦有报道个案（个案非均值）。</div>
+</div>
+</div>
+</section>
+
+<!-- 产品 -->
+<section id="product">
+<div class="sec-head"><div class="sec-no" style="background:var(--yellow)">3</div><div><h2>产品与规格格局</h2><p>中国成人市场以 2.6mm 小豆 + MARD 色号为事实标准。各规格市场占比百分比<b>查不到可靠来源</b>，下表只给主流程度判断。</p></div></div>
+<div class="grid3">
+<div class="card"><span class="tag warn">成人主力</span><h3 style="margin-top:10px">2.6mm 小豆（mini）</h3><p>MARD 以此建 221 色标准，中文图纸/生成器默认 2.6mm（如 mypindou 默认 MARD 2.6mm、52×52 板），成品精细、适合钥匙扣/耳饰/立牌。缺点：费眼、需镊子、儿童误吞风险更高、熨烫窗口窄。</p></div>
+<div class="card"><span class="tag fact">全球/儿童经典</span><h3 style="margin-top:10px">5mm 标准豆（midi）</h3><p>Perler / Hama Midi / Artkal S 的经典规格，儿童友好、手感好、适合杯垫/大挂件；中国成人圈相对次要，但亲子/学校/海外市场仍主流。<span class="tag judge">推测</span> 若做亲子或出口，5mm 权重应高于国内成人 C 端。</p></div>
+<div class="card"><span class="tag">小众进阶</span><h3 style="margin-top:10px">1.2mm 微型豆（micro）</h3><p>52 格约 6.2cm、104 格约 12.5cm，适合耳环吊饰；底板规格因品牌差异大（常见 52/104 钉），受热易移位。属小众进阶，未见规模销售数据。另有 10mm 大豆（Hama maxi 等），儿童低龄/特殊场景，非主流。</p></div>
+</div>
+
+<h3 style="margin:30px 0 14px">豆板规格（钉数命名，豆径必须匹配、不可混用）</h3>
+<div class="rows">
+<div class="row head r-board"><div>豆径</div><div>规格</div><div>成品边长约</div><div>定位</div></div>
+<div class="row r-board"><div class="cell" data-l="豆径">5mm</div><div class="cell" data-l="规格">14×14（196 钉）</div><div class="cell" data-l="成品边长">7cm</div><div class="cell" data-l="定位">小挂件/字母</div></div>
+<div class="row r-board"><div class="cell" data-l="豆径">5mm</div><div class="cell" data-l="规格"><b>29×29（841 钉）</b></div><div class="cell" data-l="成品边长">14.5cm</div><div class="cell" data-l="定位">5mm 新手主力，可 2×2 拼 58×58、3×3 拼 87×87</div></div>
+<div class="row r-board"><div class="cell" data-l="豆径">2.6mm</div><div class="cell" data-l="规格">50×50（2500 钉）</div><div class="cell" data-l="成品边长">13cm</div><div class="cell" data-l="定位">Artkal 经典小豆板，与 52 钉距不同不可互拼</div></div>
+<div class="row r-board"><div class="cell" data-l="豆径">2.6mm</div><div class="cell" data-l="规格"><b>52×52（2704 钉）</b></div><div class="cell" data-l="成品边长">13.5cm</div><div class="cell" data-l="定位">MARD 主力</div></div>
+<div class="row r-board"><div class="cell" data-l="豆径">2.6mm</div><div class="cell" data-l="规格">57×57（3249 钉）</div><div class="cell" data-l="成品边长">14.8cm</div><div class="cell" data-l="定位">Hama/Perler mini、Artkal CB02 大板</div></div>
+<div class="row r-board"><div class="cell" data-l="豆径">2.6mm</div><div class="cell" data-l="规格"><b>78×78（6084 钉）</b></div><div class="cell" data-l="成品边长">20cm</div><div class="cell" data-l="定位">MARD 中板</div></div>
+<div class="row r-board"><div class="cell" data-l="豆径">2.6mm</div><div class="cell" data-l="规格"><b>104×104（10816 钉）</b></div><div class="cell" data-l="成品边长">27cm</div><div class="cell" data-l="定位">MARD 大板</div></div>
+</div>
+<p class="src" style="margin-top:10px">来源：mypindou 底板指南、MakeBead 规格表（工具站，2026）。40×40 是图纸档位非主流板规。成品尺寸 = 格数 × 豆径，熨烫收缩约 2%—5%（工具站口径）。</p>
+
+<div class="card" style="margin-top:18px">
+<h3>试算：一幅图要多少豆、成品多大、豆子多少钱</h3>
+<p class="small">按“满格上限”估算（实际图纸有留白，用豆更少）。豆价用 2026 年报道区间：普通/白牌 1.3—1.5 元/千颗（义乌指数），MARD 约 5.28 元/千颗（钛媒体/义乌指数）。仅算豆子，不含板、工具与运费。</p>
+<div class="calc">
+<div>
+<label for="cw">图纸宽度（格）</label><input id="cw" type="number" min="1" max="300" value="52">
+<label for="ch">图纸高度（格）</label><input id="ch" type="number" min="1" max="300" value="52">
+<label for="cd">豆径</label>
+<select id="cd"><option value="2.6" selected>2.6mm 小豆</option><option value="5">5mm 标准豆</option><option value="1.2">1.2mm 微型豆</option></select>
+</div>
+<div class="calc-out" aria-live="polite">
+<p class="small">成品尺寸约</p><p class="big" id="out-size">13.5 × 13.5 cm</p>
+<p style="margin-top:10px">满格用豆上限：<b id="out-beads">2,704 颗</b></p>
+<p>普通/白牌豆成本约：<b id="out-cheap">3.5—4.1 元</b></p>
+<p>MARD 豆成本约：<b id="out-mard">14.3 元</b></p>
+<p class="src" style="margin-top:8px">熨烫后另有约 2%—5% 收缩（工具站口径）。这也解释了线下体验“单客豆成本不到 1 元（400 颗计）”的报道口径——卖的是时间，不是豆子。</p>
+</div>
+</div>
+</div>
+
+<div class="grid2" style="margin-top:18px">
+<div class="card"><h3>材质与软硬豆</h3>
+<ul class="tight">
+<li><b>硬豆 = PE/LDPE：</b>Perler、Hama、MARD、Artkal S（5mm）/C（2.6mm）；熨烫约 145—165℃（工具站参数，实际随设备差异大），成品挺括适合 3D 结构。</li>
+<li><b>软豆 = EVA：</b>Artkal R（5mm）/A（2.6mm）；约 120—135℃，柔韧抗折、适合手环/包挂。<b>软硬不可混拼同一作品</b>，熔点差导致一边塌陷一边未粘。</li>
+<li>正规产品多 PE/EVA（或 PP），劣质用 PS/ABS/回收塑料 + 过量助剂（北京市市场监管局 2026-06-04）。优肯宣传食品级 PE 新料、CE/CPC/CSA 认证（品牌自述，未独立核验）。</li>
+<li>特殊豆：珠光、夜光、温变、光变、透明/高透、荧光——明创高透豆上线 2 个月线上 8 万单（36氪 2026 引品牌主理人自述）。</li>
+</ul></div>
+<div class="card"><h3>色号体系与套装形态</h3>
+<ul class="tight">
+<li>MARD：字母 + 序号（如 A1、B13），221 色成名，现 264/291 色等口径并存；COCO 291 色、漫漫 278、盼盼 285、咪小窝 286、Artkal 225 等为工具站收录口径。<b>色数军备竞赛对决策拉动递减</b>（头豹/LeadLeo 报告经投资界转引）。</li>
+<li>各品牌色号<b>不通用</b>，图纸必须对品牌；生成器（BeadPattern 内置 11 品牌 291 色、OhMyBead、MARD 拼豆助手、mypindou 等）本质是色号转换 + 用量清单。</li>
+<li>套装形态：24/48 色入门盒（每色约 500—1000 颗）、96—264 色全色谱色盒、单色补充包（10g 约 1000 颗）、工具包、IP 联名材料包 + 教程、图纸（免费分享/付费/会员解锁）。</li>
+</ul></div>
+</div>
+</section>
+
+<!-- 品牌 -->
+<section id="brands">
+<div class="sec-head"><div class="sec-no" style="background:var(--blue)">4</div><div><h2>竞争格局与主要品牌</h2><p>“有品类、无品牌”的分层混战。各品牌市占率查不到可靠来源。价格带为 2026 年报道口径。点按钮按类型筛选。</p></div></div>
+<div class="filters" role="group" aria-label="品牌类型筛选">
+<button type="button" data-f="all" aria-pressed="true">全部</button>
+<button type="button" data-f="brand" aria-pressed="false">品牌豆</button>
+<button type="button" data-f="factory" aria-pressed="false">工厂/白牌</button>
+<button type="button" data-f="cross" aria-pressed="false">跨界/设备</button>
+</div>
+<div class="grid3" id="brand-grid">
+<article class="card brand" data-type="brand"><h3>MARD 马尔德 <span class="tag">2014</span></h3><p class="pos">高端品质 + 色号标准制定者</p><p class="price">5.28 元/千颗；225 元/斤直售、V4 会员 112 元/斤；24 色套装约 80 元、264 色全谱 700+ 元</p><p><span class="lab2">优势：</span>221 色默认标准、食品级 LDPE + CQC 报告、IP 联名链条（永夜星河/迪士尼/旺旺等）、图纸高频更新、月均产量 2 吨/淘宝补充装月销 20 万件。</p><p><span class="lab2">风险：</span>贵、限购秒空、代拍黄牛、仿冒店多、B 端店主嫌贵、产能瓶颈。</p></article>
+<article class="card brand" data-type="brand"><h3>优肯 / Artkal <span class="tag">2008 起</span></h3><p class="pos">出口代工 + 品牌双线，400+ 色（报告口径）</p><p class="price">中端（具体千颗价查不到统一口径）</p><p><span class="lab2">优势：</span>17 年外贸老厂、月均销量 90 吨量级、2025 国内首超出口、软硬豆全系列、海外渠道。</p><p><span class="lab2">风险：</span>国内 C 端心智弱于 MARD、色号体系复杂（S/C/R/A）。</p></article>
+<article class="card brand" data-type="brand"><h3>COCO</h3><p class="pos">中端质价比、淘宝人气店</p><p class="price">10g 约 1000 粒 1.4 元（电商数据经网易 2026）</p><p><span class="lab2">优势：</span>质感口碑、291 色对齐 MARD 图纸。</p><p><span class="lab2">风险：</span>量小（玩家评测）、品牌资产薄。</p></article>
+<article class="card brand" data-type="brand"><h3>黄豆豆</h3><p class="pos">中端质价比（与 Artkal 关系报道不一，有称 Artkal 黄豆/漫豆）</p><p class="price">查不到统一价</p><p><span class="lab2">优势：</span>淘宝人气店铺、爆款月销高。</p><p><span class="lab2">风险：</span>品牌归属/授权关系公开信息混乱，采购须核主体。</p></article>
+<article class="card brand" data-type="factory"><h3>明创 <span class="tag">金华工厂</span></h3><p class="pos">厂牌直供、专业级</p><p class="price">出厂逻辑（企业稿自述）</p><p><span class="lab2">优势：</span>264 常规 + 300 多全谱、高透豆爆款、称 EN71/REACH 检测、牵头行业标准（企业稿，未独立核验）、服务数千线下店。</p><p><span class="lab2">风险：</span>品牌认知后发、企业稿需打折看。</p></article>
+<article class="card brand" data-type="brand"><h3>咪小窝 / dodo / 小舞 / 漫漫 / 婆娑等</h3><p class="pos">中端 / 新锐</p><p class="price">婆娑 24 色带工具 25.8 元个案</p><p><span class="lab2">优势：</span>性价比、更新快。</p><p><span class="lab2">风险：</span>品控波动报道（高低豆、毛刺、熔点不稳）。</p></article>
+<article class="card brand" data-type="factory"><h3>义乌白牌 / “义乌豆”</h3><p class="pos">低价走量、B 端供货</p><p class="price">1.3—1.5 元/千颗；批发 35—50 元/斤</p><p><span class="lab2">优势：</span>成本、产能、混批小批量、一站式配套。</p><p><span class="lab2">风险：</span>质量不稳定、回收料/甲醛舆论、安全合规风险最高。</p></article>
+<article class="card brand" data-type="cross"><h3>名创优品 <span class="tag">2025-09 入局</span></h3><p class="pos">跨界零售 + 自有 IP</p><p class="price">48 色便携套装（价格查不到统一报道）</p><p><span class="lab2">优势：</span>全球门店网络、IP、渠道。</p><p><span class="lab2">风险：</span>非专业色号生态、深度玩家不认。</p></article>
+<article class="card brand" data-type="cross"><h3>乐立克 LOKLiK <span class="tag">肆玖科技</span></h3><p class="pos">设备端烫画机</p><p class="price">几十至数百上千元；2026-01—05 国内设备销售额近亿元（投资界）</p><p><span class="lab2">优势：</span>海外热转印积淀、温控标准化、门店标配。</p><p><span class="lab2">风险：</span>白牌山寨分食、设备非耗材复购弱。</p></article>
+</div>
+<div class="callout blue"><b>头部打法（MARD）：</b>每日 10 点放量 1500 份、单账号限购 100 包、15 天预售、累计消费升级会员（V4 需 4500 元享 3 折）、会员每月补豆资格、2025-11 注册中文商标更名马尔德、2026-05-27 天猫旗舰店开业（钛媒体）。这套“限购 + 会员 + 配货”制造稀缺与社群货币，但也催生代拍 8—50 元/次与诈骗。</div>
+<p class="src" style="margin-top:10px">来源：钛媒体 2026-06-13、投资界 2026-10-09、义乌指数 2026-03-11、网易/天下网商 2026。</p>
+</section>
+
+<!-- 价格 -->
+<section id="price">
+<div class="sec-head"><div class="sec-no" style="background:var(--purple)">5</div><div><h2>价格体系</h2><p>2026 年公开报道区间，非实时电商下单价。品牌豆/套装的真实毛利率查不到审计口径。</p></div></div>
+<div class="card">
+<h3>豆子单价：品牌溢价约 3.5—4 倍</h3>
+<div class="bar-row"><div class="bl"><span>普通/白牌豆</span><span>1.3—1.5 元/千颗</span></div><div class="track"><div class="fill" style="width:28%;background:var(--teal)"></div></div></div>
+<div class="bar-row"><div class="bl"><span>COCO</span><span>约 1.4 元/千颗</span></div><div class="track"><div class="fill" style="width:27%;background:var(--blue)"></div></div></div>
+<div class="bar-row"><div class="bl"><span>MARD</span><span>约 5.28 元/千颗</span></div><div class="track"><div class="fill" style="width:100%;background:var(--coral)"></div></div></div>
+<p class="src">义乌指数 2026-03-11；钛媒体 2026-06-13；电商数据经网易 2026。电商散豆另有 1.3—6 元/千颗口径（腾讯新闻 2026-04-02）。</p>
+</div>
+<div class="rows" style="margin-top:18px">
+<div class="row head r-price"><div>项目</div><div>区间（2026 报道）</div><div>来源</div></div>
+<div class="row r-price"><div class="cell" data-l="项目"><b>B 端批发豆</b></div><div class="cell" data-l="区间">35—50 元/斤（多数门店选择）</div><div class="cell" data-l="来源">钛媒体</div></div>
+<div class="row r-price"><div class="cell" data-l="项目"><b>24 色入门套装</b></div><div class="cell" data-l="区间">25.8 元（婆娑带工具个案）—80 元（MARD 24 色）；24 色每色 500 颗约 30—50 元</div><div class="cell" data-l="来源">网易；China Daily 2026</div></div>
+<div class="row r-price"><div class="cell" data-l="项目"><b>221 色套装（每色 10g/约 1000 粒）</b></div><div class="cell" data-l="区间">80—500 元，折 36—226 元/公斤，差价 6 倍</div><div class="cell" data-l="来源">腾讯新闻/经济观潮 2026-04</div></div>
+<div class="row r-price"><div class="cell" data-l="项目"><b>全套工具豪华套装</b></div><div class="cell" data-l="区间">几百至上千元；入门全套约 100 元可拿下</div><div class="cell" data-l="来源">多家媒体</div></div>
+<div class="row r-price"><div class="cell" data-l="项目"><b>豆板/镊子/烫纸等配件</b></div><div class="cell" data-l="区间">单件几元至几十元，多随套装附赠；智能拼豆板采购 200—400 元</div><div class="cell" data-l="来源">投资界；什么值得买 2026</div></div>
+<div class="row r-price"><div class="cell" data-l="项目"><b>熨斗/烫画机</b></div><div class="cell" data-l="区间">迷你熨斗几十元；专用烫画机几十至数百上千元，约 550 元为 Moojing 引述量级；社区称烫画机 200 元上下</div><div class="cell" data-l="来源">投资界；Moojing；SMZDM</div></div>
+<div class="row r-price"><div class="cell" data-l="项目"><b>线下体验</b></div><div class="cell" data-l="区间">15—30 元/小时或 50—70 元/天；团购 9.9 元不限时—59 元；三里屯 84.9 元/小时年售 5000+ 份个案</div><div class="cell" data-l="来源">投资界；腾讯新闻</div></div>
+<div class="row r-price"><div class="cell" data-l="项目"><b>成品钥匙扣/挂件</b></div><div class="cell" data-l="区间">官方 IP 款 39.9 元 vs 非官方 8.8—9.9 元包邮（2024-11 个案）；成品几十至上百元、定制溢价</div><div class="cell" data-l="来源">36氪；新浪财经 2026-04</div></div>
+<div class="row r-price"><div class="cell" data-l="项目"><b>代拼</b></div><div class="cell" data-l="区间">社区约 0.008—0.01 元/颗、另有 0.02—0.03 元/颗报道；400 颗约 8 元、900 颗约 18 元个案</div><div class="cell" data-l="来源">SMZDM 2026；新浪 2026-12-13 转述</div></div>
+</div>
+<div class="callout yellow"><b>毛利怎么读：</b>线下名义毛利率 80%—90%、材料成本不到服务费 10%、单客豆成本不到 1 元（400 颗计）——但<b>不含租金人工</b>，价格战下实际净利远低。石家庄个案月营收 15 万、净利 7.2 万（腾讯新闻 2026-04，个案不可外推）。工厂端有报道称厂家半年毛利率跌去近 5 成（极目新闻经搜狐 2026-12，未打开原文，标注二手）。</div>
+</section>
+
+<!-- 渠道 -->
+<section id="channels">
+<div class="sec-head"><div class="sec-no" style="background:var(--teal)">6</div><div><h2>销售渠道与内容生态</h2><p>需求由内容制造：内容电商占最新一年线上 36%、2026 年 8 月超 50%（Moojing）。</p></div></div>
+<div class="grid2">
+<div class="card"><h3>淘宝 / 天猫</h3><p>搜索 + 长尾复购、头部品牌扎堆；2025 销售额破 1 亿元、搜索 +近 500%（投资界）。适合色号补充包、图纸对版购买。</p></div>
+<div class="card"><h3>京东等</h3><p>2025 销售额超 7500 万元、同比近 +300%，卖品质与时效（投资界）。</p></div>
+<div class="card"><h3>拼多多</h3><p>低价套装铺下沉市场（投资界）；价格敏感、品控投诉风险同步放大。</p></div>
+<div class="card"><h3>抖音</h3><p>内容 + 直播 + 团购三合一；话题 290 亿播放、春节团购 +9018%、乐立克抖音店直播占销售额 67% 个案（蝉妈妈 2026-05 数据）。2026 年抖音办“拼豆学术交流大会”（36氪）。</p></div>
+<div class="card"><h3>小红书</h3><p>种草、图纸分享、返图交作业、避雷测评；“我染上了拼豆”百亿级浏览。<b>图纸生态的真正基础设施</b>，也是侵权纠纷主战场。</p></div>
+<div class="card"><h3>线下体验店 / 市集</h3><p>近 2 万家手作店七成以上主营/兼营拼豆（投资界）；杭州拱墅万达 1 公里近 10 家、人大中关村 1 公里 11 家（财闻 2026-03-31）。模式从“卖时间”向代拼（10—200 元/单，腾讯新闻）、团建、成品/衍生、社群会员演化。</p></div>
+<div class="card"><h3>闲鱼 / 二手</h3><p>代拍、退坑包、整店转让、成品低价——是热度退潮的先行指标（投资界）。</p></div>
+<div class="card"><h3>内容工具</h3><p>图纸生成器（照片转像素 + 色号 + 用量）、AI 转图、拼豆笔/电动笔/LED 智能板、教程博主与烫法创新（毛巾烫、亮片烫、华夫格等，上观新闻）。付费模式以会员订阅/流量为主，<b>尚未跑通</b>（投资界）。</p></div>
+</div>
+</section>
+
+<!-- 供应链 -->
+<section id="supply">
+<div class="sec-head"><div class="sec-no" style="background:var(--yellow)">7</div><div><h2>供应链与产业带</h2><p>壁垒不在原料，在色准、颗粒一致性、熔点稳定性、检测合规。</p></div></div>
+<div class="grid2">
+<div class="card"><h3>产地与工艺</h3><ul class="tight">
+<li><b>产地：</b>浙江义乌、宁波，广东汕头/澄海、东莞等玩具小商品集群。义乌国际商贸城一区 + 全球数贸中心约 50 余家经营主体，颗粒/拼板/模具/挂绳一站式、小批量混批、拿样试销（义乌指数 2026-03-11；Chinagoods 2026-04-15）。</li>
+<li><b>工艺：</b>原料颗粒→挤出成细管→切断成豆（河南新郑工厂报道，极目新闻 2026-12）；或注塑成型（投资界说法）。两种工艺并存，<b>哪种占主流查不到可靠占比</b>。</li>
+<li><b>上游：</b>PE/EVA 树脂、色母粒、模具均为大宗/通用产业，拼豆订单占比小、无议价权；材料成本约 30 元/斤量级（投资界）。</li>
+</ul></div>
+<div class="card"><h3>门槛与出口</h3><ul class="tight">
+<li><b>门槛：</b>开店 3—5 万元、一两周（投资界/钛媒体）；建生产线启动成本较高但模具一开无技术壁垒。代工普遍：义乌宸轩八成以上出口、优肯 OEM/ODM 兼营（头豹报告转引）。</li>
+<li><b>出口：</b>亚马逊跨境单日采购最高 2 万元个案（金华日报经财闻）；泰国/菲律宾受欢迎、欧美亲子 DIY 存量市场（钛媒体）。全球北美 38%、欧洲 29%（投资界引行业数据，口径未详）。</li>
+</ul></div>
+</div>
+</section>
+
+<!-- 风险 -->
+<section id="risk">
+<div class="sec-head"><div class="sec-no" style="background:var(--coral)">8</div><div><h2>风险与监管</h2><p>2026 年下半年监管实质收紧，这是入局者最大的变量。先合规，后营销。</p></div></div>
+<div class="callout coral" style="margin-top:0">
+<h3>监管三条红线 <span class="tag fact">事实</span></h3>
+<p style="margin-top:8px">市场监管总局 2026-07-16/17 公告按 14 岁划线：<b>14 岁以下</b>属玩具 CCC 范围须 CCC 认证、不得搭售家电；非 CCC 范围加热部件电压 ≤24V；<b>14 岁以上</b>产品不得把家用电熨斗作加热部件、不得用低龄儿童画面营销。（公告经腾讯/新浪 2026-07-17 报道）</p>
+<p style="margin-top:8px">GB 6675-2025 玩具安全新国标 <b>2026-11-01 实施</b>，新增甲醛、TVOC 等 10 类有害物质限量；旧库存过渡至 2027-10-31/11-01（BV/CIRS，日期细节各源略差，以标准原文为准）；GB 19865 电玩具电压 ≤24V。<b>行业专属拼豆标准仍缺失</b>，明创称牵头起草（企业自述，未核验发布状态）。</p>
+</div>
+<div class="grid2" style="margin-top:18px">
+<div class="card"><h3>化学安全</h3><p>劣质豆用回收塑料/ABS/PS + 过量着色剂/阻燃剂，加热释放甲醛、乙醛、苯系物、CO、邻苯二甲酸酯，重金属铅镉残留（北京市场监管局 2026-06-04；中消协警示经中国消费者报 2026）。正规 PE 在 150—220℃ 也产生极微量醛类，密闭空间长期大量熨烫有累积刺激——<b>通风、口罩、成品晾 3—5 天</b>是官方建议。已有消费者眼刺痛/喉咙干痒/皮疹等不良反应通报（中消协）。</p></div>
+<div class="card"><h3>电气 / 烫伤</h3><p>2026-03 贵阳女孩熨烫触电离世、山西运城熨斗起火烫伤（36氪 AB 面引央视等）；220V 无 CCC 迷你熨斗、无温控/防烫支架/自动断电是主因。套装“三无”、CCC 证书模糊/一证多用/拆分售卖规避认证（中国消费者报 3·15 调查 2026）。</p></div>
+<div class="card"><h3>误吞窒息</h3><p>2.6mm 豆粒细小，3 岁以下严禁接触，家长全程看护、玩后洗手（中消协/北京局）。</p></div>
+<div class="card"><h3>IP 版权</h3><p>双层权利——IP 形象归版权方、像素图纸归作者；二创图纸作者授权洗不白 IP 层；“禁商用/二传/二改”是社区规范 + 著作权主张，卖 IP 成品/代拼/摆摊风险最高（SMZDM 2026-08-20；上观新闻引律师：个人欣赏合理使用、售卖超范围侵权）。线下店不提供图纸、让顾客自找，是普遍避险动作。</p></div>
+<div class="card"><h3>环保</h3><p>PE 源于石油、成品寿命短、热熔后难回收、多填埋焚烧；免熨烫/水溶/替代材料在探索但缺公开可核验检测与回收方案（36氪 AB 面 2026）。</p></div>
+<div class="card"><h3>价格战与热度退潮</h3><p>9.9 元不限时、团购 15.9 元/天、门店半年超 2200 家新开占现存九成、纯拼豆店存活不足三成（投资界/北京商报转引）。低价倒逼用劣质豆，形成安全负循环。流体熊式 18 个月网红周期是空方论据；多方认为耗材复购 + 情绪刚需使品类留存、玩家换血。<b>哪一方对，2027 年假期数据与复购数据才能验证。</b></p></div>
+</div>
+</section>
+
+<!-- 机会 -->
+<section id="chance">
+<div class="sec-head"><div class="sec-no" style="background:var(--teal)">9</div><div><h2>机会与建议</h2><p>入局方式对比为<span class="tag judge">推测/建议</span>，门槛为报道量级。</p></div></div>
+<div class="rows">
+<div class="row head r-opp"><div>方式</div><div>门槛</div><div>赚钱点</div><div>主要风险</div><div>适合谁</div></div>
+<div class="row r-opp"><div class="cell" data-l="方式"><b>卖白牌豆子</b></div><div class="cell" data-l="门槛">低（义乌混批）</div><div class="cell" data-l="赚钱点">走量、补货复购</div><div class="cell" data-l="主要风险">价格战、安全合规、退货差评</div><div class="cell" data-l="适合谁">有电商流量/价格战能力者；<b>不推荐新手</b></div></div>
+<div class="row r-opp"><div class="cell" data-l="方式"><b>卖品牌套装</b>（合规材料+色号+图纸）</div><div class="cell" data-l="门槛">中（检测/包装/内容）</div><div class="cell" data-l="赚钱点">溢价、复购、会员</div><div class="cell" data-l="主要风险">色号已被 MARD 占位、获客贵</div><div class="cell" data-l="适合谁">能做内容与品控的团队</div></div>
+<div class="row r-opp"><div class="cell" data-l="方式"><b>卖成品/代拼</b></div><div class="cell" data-l="门槛">极低</div><div class="cell" data-l="赚钱点">定制溢价（头部）</div><div class="cell" data-l="主要风险">时薪极低、IP 侵权、不可规模化</div><div class="cell" data-l="适合谁">练手/副业，勿当主业算账</div></div>
+<div class="row r-opp"><div class="cell" data-l="方式"><b>开纯拼豆体验店</b></div><div class="cell" data-l="门槛">3—5 万起</div><div class="cell" data-l="赚钱点">时间收费、团购引流</div><div class="cell" data-l="主要风险">同质化、翻台低、存活率低</div><div class="cell" data-l="适合谁"><b>当前不推荐重仓</b>；已开者转复合</div></div>
+<div class="row r-opp"><div class="cell" data-l="方式"><b>复合业态</b>（咖啡/陶艺/谷子/文创+拼豆引流）</div><div class="cell" data-l="门槛">中</div><div class="cell" data-l="赚钱点">客单与停留、社群复购</div><div class="cell" data-l="主要风险">运营复杂度</div><div class="cell" data-l="适合谁">有场地/社群资源者</div></div>
+<div class="row r-opp"><div class="cell" data-l="方式"><b>工具设备</b>（烫画机/智能板/拼豆笔）</div><div class="cell" data-l="门槛">中高（研发/售后）</div><div class="cell" data-l="赚钱点">标准化占位、门店标配</div><div class="cell" data-l="主要风险">山寨、非耗材</div><div class="cell" data-l="适合谁">有硬件供应链者</div></div>
+<div class="row r-opp"><div class="cell" data-l="方式"><b>图纸/IP 授权/生成器服务</b></div><div class="cell" data-l="门槛">低—中</div><div class="cell" data-l="赚钱点">内容订阅、授权分成、导购</div><div class="cell" data-l="主要风险">免费图纸习惯、版权</div><div class="cell" data-l="适合谁">画手/产品/运营型团队</div></div>
+<div class="row r-opp"><div class="cell" data-l="方式"><b>跨境/出口品牌</b></div><div class="cell" data-l="门槛">中</div><div class="cell" data-l="赚钱点">海外溢价、欧美存量</div><div class="cell" data-l="主要风险">认证（CE/CPC）、渠道费</div><div class="cell" data-l="适合谁">有外贸经验者（优肯路径）</div></div>
+<div class="row r-opp"><div class="cell" data-l="方式"><b>免熨烫/水溶/亲子安全线</b></div><div class="cell" data-l="门槛">中（研发检测）</div><div class="cell" data-l="赚钱点">绕开加热监管痛点、亲子渠道</div><div class="cell" data-l="主要风险">效果/耐久未验证、教育成本</div><div class="cell" data-l="适合谁">能做检测背书者</div></div>
+</div>
+
+<div class="toggle" style="margin-top:28px" role="group" aria-label="建议视角切换">
+<button type="button" id="btn-consumer" aria-pressed="true">我是消费者</button>
+<button type="button" id="btn-merchant" aria-pressed="false">我是商家 / 创业者</button>
+</div>
+<div class="card" id="panel-consumer">
+<ol class="advice">
+<li>先线下体验再买全套（20—50 元体验 1 次）。</li>
+<li>认准一个色号体系买——图纸对版比便宜重要。</li>
+<li>看材质 PE/EVA、厂家、GB 6675、CCC（14 岁以下）、加热件 ≤24V，刺鼻味直接退。</li>
+<li>熨烫通风戴口罩、儿童只拼不烫；成品晾 3—5 天。</li>
+<li>新手 2.6mm 选 52×52 板 + 24—48 色，亲子选 5mm + 29×29 板。</li>
+</ol>
+</div>
+<div class="card hidden" id="panel-merchant">
+<ol class="advice">
+<li><b>先合规后营销</b>——年龄标注、CCC/24V、检测报告、不用低龄画面卖 14+ 产品，这是 2026 年 7 月后执法重点。</li>
+<li>不打 9.9 元价格战，用“合规豆 + 独家图纸/IP 授权 + 社群”做差异化，B 端供货拼色准与稳定性而非最低价。</li>
+<li>图纸只用原创或已授权 IP，留存授权凭证。</li>
+<li>开店先做快闪/市集/店中店验证周末满座与复购，再签长租。</li>
+<li>把复购设计进产品（补充包、月度图纸、会员补豆），单次体验不赚钱。</li>
+<li>关注 2027 年标准过渡期结束与假期峰值，作为扩产/退出的决策点。</li>
+</ol>
+</div>
+</section>
+
+<!-- 趋势 -->
+<section id="trend">
+<div class="sec-head"><div class="sec-no" style="background:var(--blue)">10</div><div><h2>未来趋势（1—3 年）</h2><p><span class="tag judge">推测</span> 附依据；机构预测偏乐观处已标注。</p></div></div>
+<div class="grid2">
+<div class="card"><h3>1. 增速从爆发回归常态</h3><p>9018%、896% 是低基数产物；机构预测 2026 破 10 亿、未来 20%+ 年均增速（投资界/共研）偏乐观，本报告认为 <b>2027 年大概率洗牌年</b>——供给出清、价格战收尾后，留下的是品牌与复合业态。</p></div>
+<div class="card"><h3>2. 合规分层</h3><p>CCC/24V/GB 6675-2025 落地后，回收料白牌加速出局，合规原料与检测成为卖点；亲子线与成人线产品明确分开。</p></div>
+<div class="card"><h3>3. 从卖豆到卖解决方案</h3><p>图纸内容、AI 转图、会员、IP 联名、工具设备占比上升，裸豆利润继续被压缩。</p></div>
+<div class="card"><h3>4. IP 正版化</h3><p>灰色复刻向授权材料包迁移，有授权能力者获渠道赋能（投资界）。</p></div>
+<div class="card"><h3>5. 产品创新</h3><p>高透/特殊质感豆、3D 立体、免熨烫水溶、智能板/电动笔；但免熨烫能否替代热熔的耐久与质感，尚无公开规模验证。</p></div>
+<div class="card"><h3>6. 出海与渠道</h3><p>东南亚增量 + 欧美存量，中国供应链走“代工→跨境→品牌”三级跳，色卡标准与原创设计决定溢价归属。内容电商份额继续升，线下从纯拼豆店转向复合体验与连锁化（或大量转让出清）。</p></div>
+</div>
+
+<div class="callout yellow">
+<h3>查不到可靠来源（开放问题）</h3>
+<ul class="tight">
+<li>2.6mm / 5mm / 1.2mm 各自市场占比 %；各品牌市占率/CR5（仅共研网一说）；全行业复购率；亲子/送礼/摆摊场景占比；品牌豆真实毛利率。</li>
+<li>名创优品拼豆具体销量与价格；COCO/黄豆豆主体与授权关系统一口径；免熨烫/水溶产品规模销量与耐久检测。</li>
+<li>艾媒调查样本量与抽样方法（公开摘要未披露）。</li>
+<li>实时电商价格未做下单级核验（平台需登录/风控），价格均为 2026 年媒体报道区间。</li>
+</ul>
+</div>
+</section>
+
+<!-- 来源 -->
+<section id="sources">
+<div class="sec-head"><div class="sec-no" style="background:var(--purple)">源</div><div><h2>来源</h2><p>2026-12-13 读取。index = 网页索引；verified live = 研究窗口实地打开。</p></div></div>
+<div class="card">
+<ol class="sources" style="margin:0;padding-left:22px">
+<li>Moojing Market Intelligence《China Online Fuse-Bead Sales Hit CN¥1.57 Billion》2026-10-04 — <a href="https://moojing-global.com/news-research/china-fuse-bead-sales-craft-hobby-boom" target="_blank" rel="noopener">moojing-global.com</a>（index）</li>
+<li>投资界《「拼豆」经济，会是下一个泡泡玛特？》2026-10-09 — <a href="https://news.pedaily.cn/202610/570000.shtml" target="_blank" rel="noopener">news.pedaily.cn</a>（index）</li>
+<li>钛媒体/娱乐资本论《十年蛰伏，年销百万：马尔德…》2026-06-13 — <a href="https://www.tmtpost.com/8026280.html" target="_blank" rel="noopener">tmtpost.com</a>（index）</li>
+<li>义乌·中国小商品指数《“小豆子、大生意”…》2026-03-11 — <a href="https://www.ywindex.com/report/2031613790896443393" target="_blank" rel="noopener">ywindex.com</a>（verified live）</li>
+<li>艾媒咨询《2026 年中国“拼豆”行业发展状况与消费行为调查数据》摘要 — <a href="https://report.iimedia.cn/tag/拼豆" target="_blank" rel="noopener">report.iimedia.cn</a>（index）</li>
+<li>北京市市场监督管理局《紧急提醒！买“拼豆”千万别只看颜值》2026-06-04 — <a href="https://scjgj.beijing.gov.cn/zwxx/scjgdt/202606/t20260604_4685459.html" target="_blank" rel="noopener">scjgj.beijing.gov.cn</a>（index）</li>
+<li>市场监管总局拼豆公告报道，腾讯新闻 2026-07-19 — <a href="https://news.qq.com/rain/a/20260719A067CU00" target="_blank" rel="noopener">news.qq.com</a>（index）</li>
+<li>36氪《拼豆的 AB 面》2026 — <a href="https://www.36kr.com/p/3935372705175174" target="_blank" rel="noopener">36kr.com</a>（index，原文打开遇安全检测，以搜索摘要为准）</li>
+<li>36氪/电商在线《搜索量增长 20 倍…》2024-11 — <a href="https://www.36kr.com/p/3057475853209992" target="_blank" rel="noopener">36kr.com</a>（index）</li>
+<li>腾讯新闻《狂揽 10 亿，订单暴增 9018%…》2026-04-02 — <a href="https://news.qq.com/rain/a/20260402A02Q6K00" target="_blank" rel="noopener">news.qq.com</a>（index）</li>
+<li>浙江日报/浙江在线《小小拼豆，指尖上的治愈经济》2026-03-23 — <a href="https://zjnews.zjol.com.cn/zjnews/202603/t20260323_31565646.shtml" target="_blank" rel="noopener">zjnews.zjol.com.cn</a>（index）</li>
+<li>央广网《拼豆“出圈”…》2026-01-24 — <a href="https://news.cnr.cn/kuaixun/20260124/t20260124_527504994.shtml" target="_blank" rel="noopener">news.cnr.cn</a>（index）</li>
+<li>China Daily《Handcrafting calmness…》2026-07-21 — <a href="https://www.chinadaily.com.cn/a/202607/21/WS6a5ec3e4a310986e2b466532_3.html" target="_blank" rel="noopener">chinadaily.com.cn</a>（index）</li>
+<li>共研网《2027 年中国拼豆市场规模将冲上 13.5 亿元》2026 — <a href="https://gonyn.com/news/1964472.html" target="_blank" rel="noopener">gonyn.com</a>（index，低可信预测）</li>
+<li>中国消费者报 3·15 调查经网易 — <a href="https://www.163.com/dy/article/KR6V7MOH0512AKQV.html?f=post2020_dy_recommends" target="_blank" rel="noopener">163.com</a>（index）</li>
+<li>上观新闻《上海“一桌难求”…拼豆热潮》 — <a href="https://www.jfdaily.com/sgh/detail?id=1698558" target="_blank" rel="noopener">jfdaily.com</a>（index）</li>
+<li>SMZDM《拼豆图纸上的“禁商用”…》2026-08-20 — <a href="https://post.smzdm.com/p/awwknewm/" target="_blank" rel="noopener">post.smzdm.com</a>（index）</li>
+<li>mypindou 底板/入门指南 — <a href="https://mypindou.com/guides/baseboard/" target="_blank" rel="noopener">mypindou.com/guides/baseboard</a>；<a href="https://mypindou.com/guides/beginner/" target="_blank" rel="noopener">mypindou.com/guides/beginner</a>（index）</li>
+<li>POMODIARY 品牌对比 — <a href="https://pomodiary.com/zh-CN/blog/perler-hama-artkal-mard-compared" target="_blank" rel="noopener">pomodiary.com</a>（index）</li>
+<li>fusebeadart 软硬豆指南 — <a href="https://fusebeadart.top/guides/soft-vs-hard-fuse-beads-artkal-s-c-r-a-guide" target="_blank" rel="noopener">fusebeadart.top</a>（index）</li>
+<li>Bureau Veritas GB 6675-2025 更新说明 — <a href="https://www.bureauveritas.cn/sites/default/files/media/document/China%20toy%20standards%20updated%20to%202025%20edition%20-%20CN%20D1.pdf" target="_blank" rel="noopener">bureauveritas.cn</a>（index）</li>
+<li>CIRS GB 6675-2025 实施倒计时 — <a href="https://www.cirs-testing.com/en/countdown-to-1-november-2026-china-revised-toy-safety-standards-gb-6675-2025-enter-into-force" target="_blank" rel="noopener">cirs-testing.com</a>（index）</li>
+</ol>
+</div>
+</section>
+
+</main>
+<footer><div class="wrap">中国拼豆市场调研 · 调研日期 2026-12-13 · 价格为 2026 年公开报道区间，非实时下单价，下单/入局前请复核最新价格与监管要求。查不到可靠来源的数据已在文中明确标注，不以无来源数字充数。</div></footer>
+
+<script>
+// brand filter
+var fbtns=document.querySelectorAll('.filters button');
+fbtns.forEach(function(b){b.addEventListener('click',function(){
+  fbtns.forEach(function(x){x.setAttribute('aria-pressed','false')});
+  b.setAttribute('aria-pressed','true');
+  var f=b.getAttribute('data-f');
+  document.querySelectorAll('#brand-grid .brand').forEach(function(c){
+    c.classList.toggle('hidden',f!=='all'&&c.getAttribute('data-type')!==f);
+  });
+})});
+// calculator
+function fmt(n){return n.toLocaleString('zh-CN')}
+function calc(){
+  var w=Math.max(1,Math.min(300,parseInt(document.getElementById('cw').value,10)||0));
+  var h=Math.max(1,Math.min(300,parseInt(document.getElementById('ch').value,10)||0));
+  var d=parseFloat(document.getElementById('cd').value);
+  var beads=w*h;
+  document.getElementById('out-size').textContent=(w*d/10).toFixed(1)+' × '+(h*d/10).toFixed(1)+' cm';
+  document.getElementById('out-beads').textContent=fmt(beads)+' 颗';
+  document.getElementById('out-cheap').textContent=(beads/1000*1.3).toFixed(1)+'—'+(beads/1000*1.5).toFixed(1)+' 元';
+  document.getElementById('out-mard').textContent=(beads/1000*5.28).toFixed(1)+' 元';
+}
+['cw','ch','cd'].forEach(function(id){document.getElementById(id).addEventListener('input',calc)});
+calc();
+// advice toggle
+var bc=document.getElementById('btn-consumer'),bm=document.getElementById('btn-merchant');
+function show(merchant){
+  bc.setAttribute('aria-pressed',String(!merchant));
+  bm.setAttribute('aria-pressed',String(merchant));
+  document.getElementById('panel-consumer').classList.toggle('hidden',merchant);
+  document.getElementById('panel-merchant').classList.toggle('hidden',!merchant);
+}
+bc.addEventListener('click',function(){show(false)});
+bm.addEventListener('click',function(){show(true)});
+</script>
+</body>
+</html>

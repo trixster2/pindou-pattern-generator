@@ -1,0 +1,52 @@
+--- /home/hatch/workspace/beadformer-weights/repo/beadformer/train_v3.py	2026-12-13 16:45:00.865297593 +0000
++++ train_v3_arbitrary.py	2026-12-13 16:47:21.209318233 +0000
+@@ -105,10 +105,11 @@
+     def batch(self, b, grid, dev):
+         x_np = self.x[b]
+         xf = torch.tensor(x_np.transpose(0, 3, 1, 2).astype(np.float32), device=dev) / 255.0
+-        cm = F.adaptive_avg_pool2d(xf * 255.0, (grid, grid)).permute(0, 2, 3, 1)
++        gh, gw = grid if isinstance(grid, (tuple, list)) else (grid, grid)
++        cm = F.adaptive_avg_pool2d(xf * 255.0, (gh, gw)).permute(0, 2, 3, 1)
+         gt_lab = srgb_to_lab_torch(cm, dev)
+         a = torch.tensor(self.fg[b].astype(np.float32), device=dev)[:, None]
+-        fg = (F.interpolate(a, size=(grid, grid), mode='area')[:, 0] > 0.5).float()
++        fg = (F.interpolate(a, size=(gh, gw), mode='area')[:, 0] > 0.5).float()
+         if self.mode is not None:
+             mode = torch.tensor(self.mode[b].astype(np.float32), device=dev)
+         else:
+@@ -225,7 +226,16 @@
+                 break
+             b = order[i:i + args.batch]
+             B = len(b)
+-            grid = 58 if rng.random() < args.p58 else int(rng.choice([29, 32, 32]))
++            # 多尺寸微调采样：方形多档 + 非方形（权重偏向未训大尺寸，保留29/32防遗忘）
++            _r = rng.random()
++            if _r < 0.30:
++                grid = int(rng.choice([29, 32, 32]))
++            elif _r < 0.75:
++                grid = int(rng.choice([40, 48, 52, 58, 64, 78]))
++            elif _r < 0.90:
++                grid = int(rng.choice([87, 104]))
++            else:
++                grid = (int(rng.choice([32, 40, 48, 58])), int(rng.choice([40, 52, 60, 78])))
+             x, gt, fgt, mode_t = data.batch(b, grid, dev)
+             if tier_avail:
+                 tier = int(rng.choice(TIERS))
+@@ -241,13 +251,15 @@
+                 for j in range(B):
+                     cand = torch.where(av[j])[0]
+                     dj = ((gt[j].reshape(-1, 1, 3) - pal_t[cand].reshape(1, -1, 3)) ** 2).sum(-1)
+-                    near_list.append(cand[dj.argmin(1)].reshape(grid, grid))
++                    gh, gw = grid if isinstance(grid, tuple) else (grid, grid)
++                    near_list.append(cand[dj.argmin(1)].reshape(gh, gw))
+                 near = torch.stack(near_list)
+             else:
+                 av = torch.ones(B, 291, dtype=torch.bool, device=dev)
+                 budget_t = torch.zeros(B, device=dev)
+                 dfull = ((gt.reshape(-1, 1, 3) - pal_t.reshape(1, -1, 3)) ** 2).sum(-1)
+-                near = dfull.argmin(1).reshape(B, grid, grid)
++                gh, gw = grid if isinstance(grid, tuple) else (grid, grid)
++                near = dfull.argmin(1).reshape(B, gh, gw)
+ 
+             with torch.autocast('cuda', dtype=torch.bfloat16, enabled=(dev == 'cuda')):
+                 lab, fg_logit, logits = model(x, av, grid, mode_t, budget_t)

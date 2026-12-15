@@ -1,0 +1,14 @@
+{
+ "beadformer_v3_old": {
+  "file": "/home/hatch/workspace/beadformer-weights/onnx/beadformer_v3_old_grid52.onnx",
+  "size": 14718973,
+  "maxdiff_lab": 0.00014352798461914062,
+  "maxdiff_fg": 3.159046173095703e-05
+ },
+ "beadformer_v3_arbitrary_new": {
+  "file": "/home/hatch/workspace/beadformer-weights/onnx/beadformer_v3_arbitrary_new_grid52.onnx",
+  "size": 14718973,
+  "maxdiff_lab": 0.00017642974853515625,
+  "maxdiff_fg": 2.3066997528076172e-05
+ }
+}

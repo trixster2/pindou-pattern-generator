@@ -1,0 +1,101 @@
+{
+ "image": "/home/hatch/workspace/your_files/beadnet-v2/dataset/images/toonout_0000.jpg",
+ "budget": 24,
+ "consistency": {
+  "consistency_29": 0.0,
+  "consistency_32": 0.0
+ },
+ "rows": [
+  {
+   "grid": "29x29",
+   "beads": 371,
+   "colors": 24,
+   "dE_lab": 1.12,
+   "dE_bead_vs_gt": 5.27,
+   "dE_record_after": 5.15,
+   "unsupported": 0,
+   "components": 3,
+   "articulation": 13,
+   "t_model_s": 0.495,
+   "t_gen_s": 0.174
+  },
+  {
+   "grid": "32x32",
+   "beads": 476,
+   "colors": 24,
+   "dE_lab": 1.07,
+   "dE_bead_vs_gt": 5.32,
+   "dE_record_after": 5.15,
+   "unsupported": 0,
+   "components": 3,
+   "articulation": 11,
+   "t_model_s": 0.411,
+   "t_gen_s": 0.139
+  },
+  {
+   "grid": "52x52",
+   "beads": 1242,
+   "colors": 24,
+   "dE_lab": 2.44,
+   "dE_bead_vs_gt": 5.53,
+   "dE_record_after": 5.07,
+   "unsupported": 0,
+   "components": 4,
+   "articulation": 15,
+   "t_model_s": 1.823,
+   "t_gen_s": 0.342
+  },
+  {
+   "grid": "58x58",
+   "beads": 1535,
+   "colors": 24,
+   "dE_lab": 2.83,
+   "dE_bead_vs_gt": 5.82,
+   "dE_record_after": 5.09,
+   "unsupported": 0,
+   "components": 3,
+   "articulation": 16,
+   "t_model_s": 2.926,
+   "t_gen_s": 0.521
+  },
+  {
+   "grid": "78x78",
+   "beads": 2776,
+   "colors": 24,
+   "dE_lab": 3.99,
+   "dE_bead_vs_gt": 6.54,
+   "dE_record_after": 5.09,
+   "unsupported": 0,
+   "components": 5,
+   "articulation": 19,
+   "t_model_s": 8.886,
+   "t_gen_s": 0.627
+  },
+  {
+   "grid": "104x104",
+   "beads": 4951,
+   "colors": 24,
+   "dE_lab": 4.77,
+   "dE_bead_vs_gt": 6.94,
+   "dE_record_after": 5.11,
+   "unsupported": 0,
+   "components": 4,
+   "articulation": 21,
+   "t_model_s": 29.034,
+   "t_gen_s": 1.113
+  },
+  {
+   "grid": "40x60",
+   "beads": 1096,
+   "colors": 24,
+   "dE_lab": 2.48,
+   "dE_bead_vs_gt": 5.68,
+   "dE_record_after": 5.11,
+   "unsupported": 0,
+   "components": 3,
+   "articulation": 16,
+   "t_model_s": 1.546,
+   "t_gen_s": 0.28
+  }
+ ]
+}

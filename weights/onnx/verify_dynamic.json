@@ -1,0 +1,16 @@
+{
+ "signature": {
+  "inputs": [["image","[1,3,192,192]","tensor(float)"],["avail","[1,291]","tensor(bool)"],["cond","[1,2]","tensor(float) [mode,budget]"],["grid_map","[1,1,grid_h,grid_w]","tensor(float) ones; H/W = target grid"]],
+  "outputs": [["lab","[1,3,grid_h,grid_w]"],["fg","[1,grid_h,grid_w]"]]
+ },
+ "files": {
+  "beadformer_v3_old_dynamic.onnx": 15038146,
+  "beadformer_v3_arbitrary_new_dynamic.onnx": 15004436
+ },
+ "ort_verified_shapes_both": ["29x29","32x32","52x52","58x58","78x78","40x60"],
+ "pt_numeric_maxdiff": {
+  "old": {"29":[0.000165,0.0000238],"32":[0.0000401,0.0000124],"52":[0.000146,0.0000309],"58":[0.000197,0.0000356],"78":[0.000177,0.0000334]},
+  "new": {"29":[0.000194,0.0000156],"32":[0.0000200,0.00000626],"52":[0.000174,0.0000231],"58":[0.000252,0.0000182]}
+ },
+ "104_note": "Graph is dynamic (grid_h/grid_w symbolic, shape inference propagates); ORT CPU run at 104x104 OOM-killed on this 6GB VM (10816 tokens, naive attention), not shape-verified by execution. 78x78 executed OK both."
+}
