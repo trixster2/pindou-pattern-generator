@@ -1,0 +1,398 @@
+{
+ "settings": "52格 限13色 去背景 黑框 MARD特殊色关; 传统contain+自动抠底/去白底/按透明度变体, AI居中裁方+u2netp",
+ "pool_size": 36,
+ "ranking": [
+  {
+   "rank": 1,
+   "name": "干净色块·路线2",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.081979695253838,
+   "isolated": 0,
+   "comps": 52,
+   "score": 4.320979695253838
+  },
+  {
+   "rank": 2,
+   "name": "抗噪·路线18",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.059717773889693,
+   "isolated": 3,
+   "comps": 43,
+   "score": 4.339563927735846
+  },
+  {
+   "rank": 3,
+   "name": "干净色块·路线4",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.1361183965674195,
+   "isolated": 0,
+   "comps": 49,
+   "score": 4.372579935028958
+  },
+  {
+   "rank": 4,
+   "name": "照片渐变·路线11",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.115135800881455,
+   "isolated": 4,
+   "comps": 67,
+   "score": 4.431443493189148
+  },
+  {
+   "rank": 5,
+   "name": "抗噪·路线17",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.1938127204059406,
+   "isolated": 1,
+   "comps": 45,
+   "score": 4.443043489636709
+  },
+  {
+   "rank": 6,
+   "name": "干净色块·路线3",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.3836733151275,
+   "isolated": 0,
+   "comps": 50,
+   "score": 4.6209810074351925
+  },
+  {
+   "rank": 7,
+   "name": "强轮廓·路线26",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.402829406520304,
+   "isolated": 1,
+   "comps": 52,
+   "score": 4.65798325267415
+  },
+  {
+   "rank": 8,
+   "name": "干净色块·路线6",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.537062117997079,
+   "isolated": 1,
+   "comps": 33,
+   "score": 4.7761390410740026
+  },
+  {
+   "rank": 9,
+   "name": "强轮廓·路线25",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.582556662293007,
+   "isolated": 0,
+   "comps": 47,
+   "score": 4.817325893062239
+  },
+  {
+   "rank": 10,
+   "name": "干净色块·路线5",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.622005342935713,
+   "isolated": 0,
+   "comps": 38,
+   "score": 4.849159189089559
+  },
+  {
+   "rank": 11,
+   "name": "干净色块·路线1",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.602968229339099,
+   "isolated": 1,
+   "comps": 50,
+   "score": 4.856429767800638
+  },
+  {
+   "rank": 12,
+   "name": "抗噪·路线20",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.652875427562648,
+   "isolated": 0,
+   "comps": 37,
+   "score": 4.879183119870341
+  },
+  {
+   "rank": 13,
+   "name": "强轮廓·路线27",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.586881654360929,
+   "isolated": 4,
+   "comps": 54,
+   "score": 4.892189346668622
+  },
+  {
+   "rank": 14,
+   "name": "纹理复古·路线22",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.668968436785806,
+   "isolated": 5,
+   "comps": 47,
+   "score": 4.984506898324268
+  },
+  {
+   "rank": 15,
+   "name": "照片渐变·路线10",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.29441951146015,
+   "isolated": 26,
+   "comps": 101,
+   "score": 4.9948810499216885
+  },
+  {
+   "rank": 16,
+   "name": "抗噪·路线19",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.323436790575775,
+   "isolated": 29,
+   "comps": 80,
+   "score": 5.05459063672962
+  },
+  {
+   "rank": 17,
+   "name": "人像肤色·路线13",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.817357971810568,
+   "isolated": 0,
+   "comps": 50,
+   "score": 5.054665664118261
+  },
+  {
+   "rank": 18,
+   "name": "人像肤色·路线16",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.881245878859399,
+   "isolated": 3,
+   "comps": 49,
+   "score": 5.166168955782476
+  },
+  {
+   "rank": 19,
+   "name": "高保真·路线32",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.552242313702711,
+   "isolated": 33,
+   "comps": 79,
+   "score": 5.347165390625787
+  },
+  {
+   "rank": 20,
+   "name": "人像肤色·路线15",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.954029285444472,
+   "isolated": 10,
+   "comps": 62,
+   "score": 5.3630292854444725
+  },
+  {
+   "rank": 21,
+   "name": "照片渐变·路线8",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.205565414916819,
+   "isolated": 54,
+   "comps": 127,
+   "score": 5.38033464568605
+  },
+  {
+   "rank": 22,
+   "name": "照片渐变·路线9",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.678029965489912,
+   "isolated": 27,
+   "comps": 90,
+   "score": 5.385337657797605
+  },
+  {
+   "rank": 23,
+   "name": "纹理复古·路线23",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 5.136563397538012,
+   "isolated": 6,
+   "comps": 55,
+   "score": 5.475024935999551
+  },
+  {
+   "rank": 24,
+   "name": "纹理复古·路线24",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.877917433062043,
+   "isolated": 24,
+   "comps": 66,
+   "score": 5.5164558946005045
+  },
+  {
+   "rank": 25,
+   "name": "人像肤色·路线14",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.7248752277631025,
+   "isolated": 33,
+   "comps": 88,
+   "score": 5.527413689301564
+  },
+  {
+   "rank": 26,
+   "name": "纹理复古·路线21",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 5.164063118278789,
+   "isolated": 8,
+   "comps": 58,
+   "score": 5.537370810586482
+  },
+  {
+   "rank": 27,
+   "name": "照片渐变·路线7",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.552532462665859,
+   "isolated": 44,
+   "comps": 105,
+   "score": 5.547147847281243
+  },
+  {
+   "rank": 28,
+   "name": "高保真·路线31",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.094748361680943,
+   "isolated": 72,
+   "comps": 125,
+   "score": 5.558594515527097
+  },
+  {
+   "rank": 29,
+   "name": "照片渐变·路线12",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.201330705975684,
+   "isolated": 84,
+   "comps": 145,
+   "score": 5.875946090591069
+  },
+  {
+   "rank": 30,
+   "name": "干净色块·路线1（去白底）",
+   "beads": 1665,
+   "colors": 13,
+   "meanDE": 6.301880935814637,
+   "isolated": 15,
+   "comps": 90,
+   "score": 6.994178233111934
+  },
+  {
+   "rank": 31,
+   "name": "高保真·路线30",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.181864999545117,
+   "isolated": 152,
+   "comps": 243,
+   "score": 7.037864999545118
+  },
+  {
+   "rank": 32,
+   "name": "人像肤色·路线13（去白底）",
+   "beads": 1665,
+   "colors": 13,
+   "meanDE": 6.715337779618964,
+   "isolated": 16,
+   "comps": 97,
+   "score": 7.442109551390736
+  },
+  {
+   "rank": 33,
+   "name": "照片渐变·路线7（去白底）",
+   "beads": 1665,
+   "colors": 13,
+   "meanDE": 6.432633963483743,
+   "isolated": 51,
+   "comps": 151,
+   "score": 8.113639969489748
+  },
+  {
+   "rank": 34,
+   "name": "强轮廓·路线25（去白底）",
+   "beads": 1665,
+   "colors": 13,
+   "meanDE": 7.5356483166022175,
+   "isolated": 15,
+   "comps": 82,
+   "score": 8.217375043328945
+  },
+  {
+   "rank": 35,
+   "name": "AI权重·v3.3.0-face",
+   "beads": 2028,
+   "colors": 13,
+   "meanDE": 6.717421432582118,
+   "isolated": 103,
+   "comps": 174,
+   "score": 9.234314923706378
+  },
+  {
+   "rank": 36,
+   "name": "高保真·路线29",
+   "beads": 2600,
+   "colors": 13,
+   "meanDE": 4.448098639097925,
+   "isolated": 364,
+   "comps": 469,
+   "score": 10.919944792944078
+  }
+ ],
+ "single_variable_mean": {
+  "pick": {
+   "pairs": 21,
+   "diff_pct": 23.4,
+   "abs_score_delta": 0.27
+  },
+  "merge": {
+   "pairs": 4,
+   "diff_pct": 18.8,
+   "abs_score_delta": 0.34
+  },
+  "dither": {
+   "pairs": 12,
+   "diff_pct": 25.8,
+   "abs_score_delta": 0.9
+  },
+  "algo": {
+   "pairs": 8,
+   "diff_pct": 32.6,
+   "abs_score_delta": 0.22
+  },
+  "despeckle": {
+   "pairs": 7,
+   "diff_pct": 19.0,
+   "abs_score_delta": 0.3
+  },
+  "stray": {
+   "pairs": 1,
+   "diff_pct": 6.5,
+   "abs_score_delta": 0.45
+  }
+ }
+}
